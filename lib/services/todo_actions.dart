@@ -6,15 +6,13 @@ import '../models/todo.dart';
 import '../providers/achievements_provider.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/todos_provider.dart';
+import '../widgets/todo_editor_sheet.dart';
 import 'analytics_service.dart';
 import 'calendar_sync_service.dart';
 import 'notifications_service.dart';
 
-/// Todo의 토글/삭제 같은 변경에 따라붙는 부가 효과(알림 취소, 반복 occurrence 생성,
-/// analytics, 캘린더 동기화, 업적 체크)를 한 곳에서 관리한다.
-///
-/// 모든 화면(HomeScreen / AllViewScreen / SearchScreen)이 같은 동작을 따라가도록
-/// 여기로 위임한다.
+/// Todo의 토글/삭제/복구/일정변경 등 변경에 따라붙는 부가 효과
+/// (알림 취소/재예약, 반복 occurrence 생성, analytics, 캘린더 동기화, 업적 체크)를 한 곳에서 관리한다.
 class TodoActions {
   TodoActions(this.ref);
   final WidgetRef ref;
@@ -27,8 +25,8 @@ class TodoActions {
     if (completeMode == 'delete' && !t.completed) {
       await repo.delete(t.id);
       unawaited(NotificationsService.instance.cancel(t.id));
-      unawaited(AnalyticsService.instance
-          .logTodoComplete(priority: t.priority));
+      unawaited(
+          AnalyticsService.instance.logTodoComplete(priority: t.priority));
       unawaited(_spawnNextOccurrence(t));
       _syncDelete(t.id);
       return;
@@ -36,10 +34,9 @@ class TodoActions {
 
     await repo.toggleComplete(t);
     if (!t.completed) {
-      // 막 완료된 케이스
       unawaited(NotificationsService.instance.cancel(t.id));
-      unawaited(AnalyticsService.instance
-          .logTodoComplete(priority: t.priority));
+      unawaited(
+          AnalyticsService.instance.logTodoComplete(priority: t.priority));
       unawaited(_spawnNextOccurrence(t));
     }
   }
@@ -50,6 +47,90 @@ class TodoActions {
     unawaited(NotificationsService.instance.cancel(t.id));
     unawaited(AnalyticsService.instance.logTodoDelete());
     _syncDelete(t.id);
+  }
+
+  /// 스와이프 삭제 후 실행 취소(Undo) 복구.
+  Future<String> restore(Todo t) async {
+    final repo = ref.read(todosRepositoryProvider);
+    final newId = await repo.add(
+      text: t.text,
+      description: t.description,
+      date: t.date,
+      time: t.time,
+      tags: t.tags,
+      priority: t.priority,
+      reminderOffset: t.reminderOffset,
+      subtasks: t.subtasks,
+      recurrence: t.recurrence,
+      recurrenceEnd: t.recurrenceEnd,
+      completed: t.completed,
+    );
+    final restored = Todo(
+      id: newId,
+      uid: t.uid,
+      text: t.text,
+      description: t.description,
+      date: t.date,
+      time: t.time,
+      tags: t.tags,
+      priority: t.priority,
+      completed: t.completed,
+      reminderOffset: t.reminderOffset,
+      subtasks: t.subtasks,
+      recurrence: t.recurrence,
+      recurrenceEnd: t.recurrenceEnd,
+    );
+    if (!restored.completed) {
+      unawaited(_rescheduleIfNeeded(restored));
+    }
+    _syncPush(restored);
+    return newId;
+  }
+
+  /// 특정 날짜로 일정 이동 (예: 내일로 미루기 / 오늘로 당기기).
+  Future<void> rescheduleTo(Todo t, String newDate) async {
+    if (t.date == newDate) return;
+    final updated = t.copyWith(date: newDate);
+    await ref.read(todosRepositoryProvider).update(updated);
+    unawaited(_rescheduleIfNeeded(updated));
+    _syncPush(updated);
+  }
+
+  /// 밀린 할 일을 오늘 날짜로 한 번에 이동.
+  Future<void> moveOverdueToToday(List<Todo> overdue) async {
+    if (overdue.isEmpty) return;
+    final today = dateKey(DateTime.now());
+    final ids = overdue.map((t) => t.id).toList();
+    await ref.read(todosRepositoryProvider).bulkUpdateDate(ids, today);
+    for (final t in overdue) {
+      final updated = t.copyWith(date: today);
+      unawaited(_rescheduleIfNeeded(updated));
+      _syncPush(updated);
+    }
+  }
+
+  /// 같은 날짜에 할 일 복제.
+  Future<void> duplicate(Todo t) async {
+    await ref.read(todosRepositoryProvider).add(
+          text: t.text,
+          description: t.description,
+          date: t.date,
+          time: t.time,
+          tags: t.tags,
+          priority: t.priority,
+          reminderOffset: t.reminderOffset,
+          subtasks: t.subtasks.map((s) => s.copyWith(completed: false)).toList(),
+          recurrence: t.recurrence,
+          recurrenceEnd: t.recurrenceEnd,
+        );
+  }
+
+  /// 우선순위 빠른 변경.
+  Future<void> setPriority(Todo t, String priority) async {
+    if (t.priority == priority) return;
+    final updated = t.copyWith(priority: priority);
+    await ref.read(todosRepositoryProvider).update(updated);
+    unawaited(_rescheduleIfNeeded(updated));
   }
 
   /// 서브태스크 한 개 토글 후 todo 업데이트.
@@ -65,8 +146,36 @@ class TodoActions {
     await repo.update(t.copyWith(subtasks: updated));
     unawaited(ref
         .read(achievementsProvider.notifier)
-        .checkAgainst(ref.read(todosStreamProvider).asData?.value ??
-            const <Todo>[]));
+        .checkAgainst(ref.read(todosListProvider)));
+  }
+
+  Future<void> _rescheduleIfNeeded(Todo todo) async {
+    if (todo.completed || todo.reminderOffset < 0) {
+      await NotificationsService.instance.cancel(todo.id);
+      return;
+    }
+    final s = ref.read(appSettingsProvider);
+    final when = scheduleAtFor(todo, s);
+    if (when == null || when.isBefore(DateTime.now())) {
+      await NotificationsService.instance.cancel(todo.id);
+      return;
+    }
+    final granted = await NotificationsService.instance.isPermissionGranted();
+    if (!granted) return;
+    await NotificationsService.instance.scheduleTodo(
+      todoId: todo.id,
+      title: todo.text,
+      body: todo.description.isEmpty ? todo.time : todo.description,
+      when: when,
+      priority: todo.priority,
+    );
+  }
+
+  void _syncPush(Todo todo) {
+    final s = ref.read(appSettingsProvider);
+    if (!s.calendarSyncEnabled) return;
+    unawaited(CalendarSyncService.instance
+        .pushTodo(todo, syncNoTimePolicy: s.calendarSyncNoTime));
   }
 
   void _syncDelete(String id) {

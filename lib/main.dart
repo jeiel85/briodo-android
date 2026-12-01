@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -25,23 +27,17 @@ const String _googleServerClientId =
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // 필수 초기화만 병렬 실행해 첫 프레임 진입 지연 최소화.
+  final results = await Future.wait<dynamic>([
+    Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    ),
+    SharedPreferences.getInstance(),
+  ]);
+  final prefs = results[1] as SharedPreferences;
 
-  await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
-
-  await NotificationsService.instance.init();
-
-  final prefs = await SharedPreferences.getInstance();
-
-  if (!kIsWeb) {
-    try {
-      await GoogleSignIn.instance.initialize(
-        serverClientId: _googleServerClientId,
-      );
-    } catch (_) {}
-  }
+  // 무거운 서비스(400+ 타임존 테이블 로딩 등)는 첫 프레임 이후 비동기로 지연 초기화.
+  unawaited(_initDeferredServices());
 
   runApp(
     ProviderScope(
@@ -51,6 +47,24 @@ Future<void> main() async {
       child: const BrioDoApp(),
     ),
   );
+}
+
+Future<void> _initDeferredServices() async {
+  try {
+    await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+  } catch (_) {}
+
+  try {
+    await NotificationsService.instance.init();
+  } catch (_) {}
+
+  if (!kIsWeb) {
+    try {
+      await GoogleSignIn.instance.initialize(
+        serverClientId: _googleServerClientId,
+      );
+    } catch (_) {}
+  }
 }
 
 ThemeMode _themeModeFor(String code) {
@@ -71,13 +85,21 @@ class BrioDoApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider);
-    final settings = ref.watch(appSettingsProvider);
+    final visual = ref.watch(
+      appSettingsProvider.select(
+        (s) => (s.themeMode, s.fontScale, s.accentTheme),
+      ),
+    );
+    final themeModeCode = visual.$1;
+    final fontScale = visual.$2;
+    final accent = visual.$3;
+
     return MaterialApp(
       title: 'BrioDo',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: _themeModeFor(settings.themeMode),
+      theme: AppTheme.light(accent: accent),
+      darkTheme: AppTheme.dark(accent: accent),
+      themeMode: _themeModeFor(themeModeCode),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -87,7 +109,7 @@ class BrioDoApp extends ConsumerWidget {
         final mq = MediaQuery.of(context);
         return MediaQuery(
           data: mq.copyWith(
-            textScaler: TextScaler.linear(settings.fontScale),
+            textScaler: TextScaler.linear(fontScale),
           ),
           child: child,
         );
@@ -97,7 +119,7 @@ class BrioDoApp extends ConsumerWidget {
   }
 }
 
-/// 첫 실행이면 OnboardingScreen, 아니면 HomeScreen.
+/// 첫 실행이면 OnboardingScreen, 아니면 MainShell.
 class _AppRoot extends ConsumerStatefulWidget {
   const _AppRoot();
 
@@ -111,7 +133,8 @@ class _AppRootState extends ConsumerState<_AppRoot> {
   @override
   void initState() {
     super.initState();
-    _done = ref.read(sharedPreferencesProvider).getBool('onboarding.done') ?? false;
+    _done =
+        ref.read(sharedPreferencesProvider).getBool('onboarding.done') ?? false;
   }
 
   @override

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as dev;
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -50,10 +51,10 @@ class ModelDownloadNotifier extends Notifier<ModelDownloadState> {
   }
 
   Future<void> startDownload() async {
-    print("ModelDownloadNotifier: startDownload called");
+    dev.log("ModelDownloadNotifier: startDownload called");
     final settings = ref.read(appSettingsProvider);
     final urlStr = settings.onDeviceModelUrl;
-    print("ModelDownloadNotifier: urlStr = '$urlStr'");
+    dev.log("ModelDownloadNotifier: urlStr = '$urlStr'");
     if (urlStr.isEmpty) {
       state = state.copyWith(error: "다운로드 URL이 비어 있습니다.");
       return;
@@ -63,7 +64,7 @@ class ModelDownloadNotifier extends Notifier<ModelDownloadState> {
     _client = http.Client();
 
     try {
-      print("ModelDownloadNotifier: getting application documents directory");
+      dev.log("ModelDownloadNotifier: getting application documents directory");
       final docDir = await getApplicationDocumentsDirectory();
       if (!docDir.existsSync()) {
         docDir.createSync(recursive: true);
@@ -131,7 +132,7 @@ class ModelDownloadNotifier extends Notifier<ModelDownloadState> {
         rethrow;
       }
     } catch (e, stackTrace) {
-      print("ModelDownloadNotifier error: $e\n$stackTrace");
+      dev.log("ModelDownloadNotifier error", error: e, stackTrace: stackTrace);
       state = state.copyWith(isDownloading: false, error: e.toString());
       if (_downloadingFile != null && _downloadingFile!.existsSync()) {
         try {

@@ -142,5 +142,14 @@ void main() {
       // '내일', '오후 2시에'가 날아가고 남는 조사 정제되어 '마트에서 우유 사기'가 되어야 함
       expect(r1.cleanedText, '마트에서 우유 사기');
     });
+
+    test('8. 명시적 #해시태그 추출 및 정제 검증', () {
+      final r1 = TodoParser.parse('내일 오후 3시 치과 !! #건강 #예약', baseDate: baseDate);
+      expect(r1.date, DateTime(2026, 5, 27));
+      expect(r1.time, '15:00');
+      expect(r1.priority, 'high');
+      expect(r1.tags, containsAll(['건강', '예약']));
+      expect(r1.cleanedText, '치과');
+    });
   });
 }

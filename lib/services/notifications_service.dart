@@ -23,30 +23,38 @@ class NotificationsService {
 
   Future<void> init() async {
     if (_initialized || kIsWeb) return;
-
-    tz_data.initializeTimeZones();
-    // 한국 기본 — 추후 사용자 설정으로 노출 예정.
-    tz.setLocalLocation(tz.getLocation('Asia/Seoul'));
-
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const ios = DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
-    );
-    await _plugin.initialize(
-      settings: const InitializationSettings(android: android, iOS: ios),
-    );
-
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      final androidImpl = _plugin
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
-      if (androidImpl != null) {
-        await _createChannels(androidImpl);
-      }
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS) {
+      return;
     }
-    _initialized = true;
+
+    try {
+      tz_data.initializeTimeZones();
+      // 한국 기본 — 추후 사용자 설정으로 노출 예정.
+      tz.setLocalLocation(tz.getLocation('Asia/Seoul'));
+
+      const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const ios = DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      );
+      await _plugin.initialize(
+        settings: const InitializationSettings(android: android, iOS: ios),
+      );
+
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        final androidImpl = _plugin
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>();
+        if (androidImpl != null) {
+          await _createChannels(androidImpl);
+        }
+      }
+      _initialized = true;
+    } catch (_) {
+      // 테스트 환경이나 플러그인 미등록 환경에서는 조용히 무시.
+    }
   }
 
   Future<void> _createChannels(
@@ -137,6 +145,7 @@ class NotificationsService {
     required String priority,
   }) async {
     if (!_initialized) await init();
+    if (!_initialized) return;
     final channelId = _channelFor(priority);
     final importance = _importanceFor(priority);
 
@@ -164,11 +173,13 @@ class NotificationsService {
 
   Future<void> cancel(String todoId) async {
     if (!_initialized) await init();
+    if (!_initialized) return;
     await _plugin.cancel(id: notificationIdFor(todoId));
   }
 
   Future<void> cancelAll() async {
     if (!_initialized) await init();
+    if (!_initialized) return;
     await _plugin.cancelAll();
   }
 
@@ -179,6 +190,7 @@ class NotificationsService {
     required String firstLine,
   }) async {
     if (!_initialized) await init();
+    if (!_initialized) return;
     final body = firstLine.isEmpty ? '오늘 할 일이 없어요' : firstLine;
     final title = activeCount > 0 ? '오늘 할 일 $activeCount개' : '오늘은 비어있어요';
     await _plugin.show(
@@ -203,6 +215,7 @@ class NotificationsService {
 
   Future<void> cancelOngoing() async {
     if (!_initialized) await init();
+    if (!_initialized) return;
     await _plugin.cancel(id: _ongoingId);
   }
 

@@ -13,6 +13,7 @@ class AppSettings {
     this.calendarSyncNoTime = 'allday',
     this.statusBarOngoingEnabled = false,
     this.themeMode = 'system',
+    this.accentTheme = 'indigo',
     this.fontScale = 1.0,
     this.defaultView = 'date',
     this.completeMode = 'toggle',
@@ -36,6 +37,9 @@ class AppSettings {
 
   /// 'system' | 'light' | 'dark'
   final String themeMode;
+
+  /// 'indigo' | 'ocean' | 'emerald' | 'coral' | 'mono'
+  final String accentTheme;
 
   /// 1.0 = 기본, 0.9 / 1.1 / 1.25 등
   final double fontScale;
@@ -62,6 +66,7 @@ class AppSettings {
     String? calendarSyncNoTime,
     bool? statusBarOngoingEnabled,
     String? themeMode,
+    String? accentTheme,
     double? fontScale,
     String? defaultView,
     String? completeMode,
@@ -78,6 +83,7 @@ class AppSettings {
         statusBarOngoingEnabled:
             statusBarOngoingEnabled ?? this.statusBarOngoingEnabled,
         themeMode: themeMode ?? this.themeMode,
+        accentTheme: accentTheme ?? this.accentTheme,
         fontScale: fontScale ?? this.fontScale,
         defaultView: defaultView ?? this.defaultView,
         completeMode: completeMode ?? this.completeMode,
@@ -94,6 +100,7 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
   static const _keyCalNoTime = 'settings.calendarSyncNoTime';
   static const _keyOngoing = 'settings.statusBarOngoing';
   static const _keyThemeMode = 'settings.themeMode';
+  static const _keyAccentTheme = 'settings.accentTheme';
   static const _keyFontScale = 'settings.fontScale';
   static const _keyDefaultView = 'settings.defaultView';
   static const _keyCompleteMode = 'settings.completeMode';
@@ -113,6 +120,7 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
       calendarSyncNoTime: _prefs.getString(_keyCalNoTime) ?? 'allday',
       statusBarOngoingEnabled: _prefs.getBool(_keyOngoing) ?? false,
       themeMode: _prefs.getString(_keyThemeMode) ?? 'system',
+      accentTheme: _prefs.getString(_keyAccentTheme) ?? 'indigo',
       fontScale: _prefs.getDouble(_keyFontScale) ?? 1.0,
       defaultView: _prefs.getString(_keyDefaultView) ?? 'date',
       completeMode: _prefs.getString(_keyCompleteMode) ?? 'toggle',
@@ -149,6 +157,11 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
   Future<void> setThemeMode(String mode) async {
     await _prefs.setString(_keyThemeMode, mode);
     state = state.copyWith(themeMode: mode);
+  }
+
+  Future<void> setAccentTheme(String accent) async {
+    await _prefs.setString(_keyAccentTheme, accent);
+    state = state.copyWith(accentTheme: accent);
   }
 
   Future<void> setFontScale(double scale) async {
