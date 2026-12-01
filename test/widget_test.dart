@@ -108,6 +108,15 @@ void main() {
       // 정제된 제목('치과')이 홈 리스트에 표시되는지 확인
       expect(find.text('치과'), findsOneWidget);
 
+      // 좌측 스와이프 삭제 후 실행 취소(Undo) 복구 검증 (언마운트된 타일 ref 비의존)
+      await tester.drag(find.text('치과'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('치과'), findsNothing);
+      expect(find.text('실행 취소'), findsOneWidget);
+      await tester.tap(find.text('실행 취소'));
+      await tester.pumpAndSettle();
+      expect(find.text('치과'), findsOneWidget);
+
       // 탭 전환: 전체 -> 컬렉션 -> 성장 -> 오늘
       await tester.tap(find.text('전체'));
       await tester.pumpAndSettle();

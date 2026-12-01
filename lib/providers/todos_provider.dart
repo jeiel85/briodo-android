@@ -418,10 +418,44 @@ final selectedDateTodosProvider = Provider<List<Todo>>((ref) {
   return byDate[selected] ?? const <Todo>[];
 });
 
+/// 자정 경과 및 앱 복귀 시 자동 갱신되는 오늘 날짜 키(YYYY-MM-DD).
+class CurrentDayNotifier extends Notifier<String> {
+  Timer? _midnightTimer;
+
+  @override
+  String build() {
+    ref.onDispose(() => _midnightTimer?.cancel());
+    _scheduleNextMidnight();
+    return dateKey(DateTime.now());
+  }
+
+  void _scheduleNextMidnight() {
+    _midnightTimer?.cancel();
+    final now = DateTime.now();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    final delay =
+        nextMidnight.difference(now) + const Duration(milliseconds: 50);
+    _midnightTimer = Timer(delay, () {
+      refresh();
+      _scheduleNextMidnight();
+    });
+  }
+
+  void refresh() {
+    final current = dateKey(DateTime.now());
+    if (state != current) {
+      state = current;
+    }
+  }
+}
+
+final currentDayProvider =
+    NotifierProvider<CurrentDayNotifier, String>(CurrentDayNotifier.new);
+
 /// 오늘 이전 날짜의 미완료(밀린) 할 일 목록.
 final overdueTodosProvider = Provider<List<Todo>>((ref) {
   final todos = ref.watch(todosListProvider);
-  final today = dateKey(DateTime.now());
+  final today = ref.watch(currentDayProvider);
   final overdue = todos
       .where((t) => !t.completed && t.date.compareTo(today) < 0)
       .toList()
@@ -487,9 +521,8 @@ class TodoStatsSummary {
 /// 통계/컬렉션/태그 자동완성/홈 스트릭을 한 번에 메모이즈 계산.
 final todoStatsSummaryProvider = Provider<TodoStatsSummary>((ref) {
   final todos = ref.watch(todosListProvider);
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final todayKey = dateKey(today);
+  final todayKey = ref.watch(currentDayProvider);
+  final today = parseDateKey(todayKey);
   final weekStart = today.subtract(Duration(days: today.weekday - 1));
   final weekEnd = weekStart.add(const Duration(days: 7));
 

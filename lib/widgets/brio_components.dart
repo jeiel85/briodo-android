@@ -6,8 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/todo.dart';
+import '../providers/app_settings_provider.dart';
 import '../providers/auth_provider.dart';
-import '../providers/todos_provider.dart' show dateKey, parseDateKey;
+import '../providers/todos_provider.dart'
+    show dateKey, parseDateKey, todosRepositoryProvider;
 import '../screens/settings_screen.dart';
 import '../services/todo_actions.dart';
 import '../theme.dart';
@@ -989,12 +991,21 @@ class BrioSwipeableTodoTile extends ConsumerWidget {
         }
         return true;
       },
-      onDismissed: (_) async {
+      onDismissed: (_) {
         final messenger = ScaffoldMessenger.of(context);
+        // 타일이 스트림에서 제거·언마운트된 뒤에도 삭제 부가 효과와 실행 취소가 동작하도록 의존성을 미리 캡처한다.
+        final repo = ref.read(todosRepositoryProvider);
+        final settings = ref.read(appSettingsProvider);
         final snapshot = todo;
-        await actions.delete(snapshot);
-        messenger.hideCurrentSnackBar();
-        messenger.showSnackBar(
+        unawaited(TodoActions.deleteTodo(
+          repo: repo,
+          settings: settings,
+          todo: snapshot,
+        ));
+        messenger
+          ..clearSnackBars()
+          ..removeCurrentSnackBar()
+          ..showSnackBar(
           SnackBar(
             duration: const Duration(seconds: 4),
             content: Text("'${snapshot.text}' 삭제됨"),
@@ -1002,7 +1013,11 @@ class BrioSwipeableTodoTile extends ConsumerWidget {
               label: '실행 취소',
               textColor: t.brand,
               onPressed: () {
-                unawaited(actions.restore(snapshot));
+                unawaited(TodoActions.restoreTodo(
+                  repo: repo,
+                  settings: settings,
+                  todo: snapshot,
+                ));
               },
             ),
           ),

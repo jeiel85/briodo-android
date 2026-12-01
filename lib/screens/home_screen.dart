@@ -82,7 +82,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ref.watch(todoStatsSummaryProvider.select((s) => s.streak));
     final dateStats = ref.watch(dateStatsMapProvider);
 
-    final today = dateKey(DateTime.now());
+    final today = ref.watch(currentDayProvider);
     final isToday = selected == today;
 
     final filtered = _applyFilter(dateTodos);
