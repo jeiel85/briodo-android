@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers/todos_provider.dart';
+import '../theme.dart';
+import '../widgets/brio_components.dart';
 
-/// 첫 실행 시 PageView로 노출.
-/// 끝나면 SharedPreferences에 'onboarding.done' = true 저장.
+/// 첫 실행 시 온보딩 화면 — 차분한 매트 아이콘 웰 + 애니메이션 인디케이터.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key, required this.onDone});
 
@@ -33,94 +34,120 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final t = context.brio;
     final l = AppLocalizations.of(context)!;
+
     final pages = [
       _OnboardPage(
-        icon: '👋',
+        icon: Icons.check_rounded,
         title: l.onboardTitle1,
         body: l.onboardBody1,
-        bg: theme.colorScheme.primaryContainer,
+        fill: t.brandFill,
+        well: t.surfaceSubtle,
       ),
       _OnboardPage(
-        icon: '📅',
+        icon: Icons.calendar_month_rounded,
         title: l.onboardTitle2,
         body: l.onboardBody2,
-        bg: theme.colorScheme.secondaryContainer,
+        fill: t.brandFill,
+        well: t.surfaceSubtle,
       ),
       _OnboardPage(
-        icon: '☁️',
+        icon: Icons.cloud_done_rounded,
         title: l.onboardTitle3,
         body: l.onboardBody3,
-        bg: theme.colorScheme.tertiaryContainer,
+        fill: t.success,
+        well: t.surfaceSubtle,
       ),
       _OnboardPage(
-        icon: '🏆',
+        icon: Icons.bar_chart_rounded,
         title: l.onboardTitle4,
         body: l.onboardBody4,
-        bg: theme.colorScheme.surfaceContainerHighest,
+        fill: t.warning,
+        well: t.surfaceSubtle,
       ),
     ];
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _finish,
-                child: Text(l.onboardSkip),
-              ),
-            ),
-            Expanded(
-              child: PageView(
-                controller: _pc,
-                onPageChanged: (i) => setState(() => _page = i),
-                children: pages,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < pages.length; i++)
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      width: i == _page ? 24 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: i == _page
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.outlineVariant,
-                        borderRadius: BorderRadius.circular(4),
+        child: BrioResponsiveCenter(
+          maxWidth: 540,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 12, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'BrioDo',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: t.inkPrimary,
                       ),
                     ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
+                    TextButton(
+                      onPressed: _finish,
+                      child: Text(l.onboardSkip),
+                    ),
+                  ],
                 ),
-                onPressed: () {
-                  if (_page < pages.length - 1) {
-                    _pc.nextPage(
-                      duration: const Duration(milliseconds: 280),
-                      curve: Curves.easeOutCubic,
-                    );
-                  } else {
-                    _finish();
-                  }
-                },
-                child: Text(
-                    _page < pages.length - 1 ? l.onboardNext : l.onboardStart),
               ),
-            ),
-          ],
+              Expanded(
+                child: PageView(
+                  controller: _pc,
+                  onPageChanged: (i) => setState(() => _page = i),
+                  children: pages,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < pages.length; i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        width: i == _page ? 24 : 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: i == _page ? t.brandFill : t.borderStrong,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: () {
+                    if (_page < pages.length - 1) {
+                      _pc.nextPage(
+                        duration: const Duration(milliseconds: 280),
+                        curve: Curves.easeOutCubic,
+                      );
+                    } else {
+                      _finish();
+                    }
+                  },
+                  child: Text(
+                    _page < pages.length - 1 ? l.onboardNext : l.onboardStart,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -132,46 +159,62 @@ class _OnboardPage extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.body,
-    required this.bg,
+    required this.fill,
+    required this.well,
   });
 
-  final String icon;
+  final IconData icon;
   final String title;
   final String body;
-  final Color bg;
+  final Color fill;
+  final Color well;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final t = context.brio;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 180,
-            height: 180,
+            width: 148,
+            height: 148,
             decoration: BoxDecoration(
-              color: bg,
               shape: BoxShape.circle,
+              color: well,
+              border: Border.all(color: t.borderSubtle),
             ),
             alignment: Alignment.center,
-            child: Text(icon, style: const TextStyle(fontSize: 80)),
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: fill,
+              ),
+              child: Icon(icon, size: 46, color: Colors.white),
+            ),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 36),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w600,
+            style: TextStyle(
+              fontSize: 23,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.5,
+              color: t.inkPrimary,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(
             body,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+            style: TextStyle(
+              fontSize: 14.5,
+              height: 1.5,
+              color: t.inkSecondary,
             ),
           ),
         ],

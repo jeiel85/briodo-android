@@ -1,17 +1,22 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/todo.dart';
 import '../providers/todos_provider.dart';
-import '../services/todo_actions.dart';
 import '../theme.dart';
 import '../widgets/brio_components.dart';
 import '../widgets/todo_editor_sheet.dart';
+import 'search_screen.dart';
 
-enum _Range { all, month, week }
+enum _Range { all, week, month }
 
-/// 모든 할 일 한 화면. 기간 필터 + 날짜 타임라인 그룹.
+enum _StatusFilter { all, active, important, done }
+
+/// 전체 타임라인 뷰 — 기간 & 상태 필터 + 가벼운 보더형 타임라인 그룹.
 class AllViewScreen extends ConsumerStatefulWidget {
   const AllViewScreen({super.key});
 
@@ -21,130 +26,209 @@ class AllViewScreen extends ConsumerStatefulWidget {
 
 class _AllViewScreenState extends ConsumerState<AllViewScreen> {
   _Range _range = _Range.all;
-  late final TodoActions _actions = TodoActions(ref);
+  _StatusFilter _status = _StatusFilter.all;
 
-  bool _inRange(Todo t) {
+  bool _matchesRange(Todo t, DateTime now, DateTime weekStart, DateTime weekEnd) {
     if (_range == _Range.all) return true;
     final d = parseDateKey(t.date);
-    final now = DateTime.now();
     if (_range == _Range.month) {
       return d.year == now.year && d.month == now.month;
     }
-    final today = DateTime(now.year, now.month, now.day);
-    final start = today.subtract(Duration(days: today.weekday - 1));
-    final end = start.add(const Duration(days: 7));
-    return !d.isBefore(start) && d.isBefore(end);
+    return !d.isBefore(weekStart) && d.isBefore(weekEnd);
+  }
+
+  bool _matchesStatus(Todo t) {
+    switch (_status) {
+      case _StatusFilter.active:
+        return !t.completed;
+      case _StatusFilter.important:
+        return !t.completed && (t.priority == 'urgent' || t.priority == 'high');
+      case _StatusFilter.done:
+        return t.completed;
+      case _StatusFilter.all:
+        return true;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
+    final t = context.brio;
     final todosAsync = ref.watch(todosStreamProvider);
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final weekStart = today.subtract(Duration(days: today.weekday - 1));
+    final weekEnd = weekStart.add(const Duration(days: 7));
+    final todayStr = dateKey(today);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          l.allView,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: BrioSegmentTabs<_Range>(
-              value: _range,
-              onChanged: (v) => setState(() => _range = v),
-              items: [
-                (_Range.all, l.filterAll),
-                (_Range.month, l.filterMonth),
-                (_Range.week, l.filterWeek),
-              ],
+        titleSpacing: 20,
+        title: Text(l.allView),
+        actions: [
+          IconButton(
+            tooltip: l.search,
+            icon: Icon(Icons.search_rounded, color: t.inkSecondary),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
             ),
           ),
-          Expanded(
-            child: todosAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) =>
-                  Center(child: Text(l.errorPrefix(e.toString()))),
-              data: (todos) {
-                final filtered = todos.where(_inRange).toList()
-                  ..sort((a, b) {
-                    final c = a.date.compareTo(b.date);
-                    if (c != 0) return c;
-                    final at = a.time.isEmpty ? '99:99' : a.time;
-                    final bt = b.time.isEmpty ? '99:99' : b.time;
-                    return at.compareTo(bt);
-                  });
-                if (filtered.isEmpty) {
-                  return BrioEmptyState(
-                    title: '해당하는 할 일이 없습니다',
-                    subtitle: '루틴을 추가해 BrioDo 캘린더를 풍성하게 메워보세요!',
-                    icon: Icon(
-                      Icons.event_busy,
-                      size: 54,
-                      color: cs.primary.withValues(alpha: 0.35),
-                    ),
-                  );
-                }
-                final grouped = <String, List<Todo>>{};
-                for (final t in filtered) {
-                  grouped.putIfAbsent(t.date, () => []).add(t);
-                }
-                final entries = grouped.entries.toList();
-                return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                  itemCount: entries.length,
-                  itemBuilder: (_, i) {
-                    final e = entries[i];
-                    return _DateGroup(
-                      date: e.key,
-                      todos: e.value,
-                      onTap: (t) => openTodoEditorSheet(
-                        context,
-                        ref: ref,
-                        initial: t,
-                      ),
-                      onToggle: _actions.toggle,
-                      onDelete: _actions.delete,
-                    );
-                  },
-                );
-              },
-            ),
-          ),
+          const BrioSettingsButton(),
+          const SizedBox(width: 6),
         ],
+      ),
+      body: BrioResponsiveCenter(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: BrioPillTabs<_Range>(
+                value: _range,
+                onChanged: (v) => setState(() => _range = v),
+                items: [
+                  (_Range.all, l.filterAll),
+                  (_Range.week, l.filterWeek),
+                  (_Range.month, l.filterMonth),
+                ],
+              ),
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+              child: Row(
+                children: [
+                  for (final entry in const [
+                    (_StatusFilter.all, '모두'),
+                    (_StatusFilter.active, '진행 중'),
+                    (_StatusFilter.important, '긴급 · 높음'),
+                    (_StatusFilter.done, '완료됨'),
+                  ]) ...[
+                    GestureDetector(
+                      onTap: () {
+                        unawaited(HapticFeedback.selectionClick());
+                        setState(() => _status = entry.$1);
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: _status == entry.$1 ? t.brandSoft : t.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: _status == entry.$1
+                                ? t.brand.withValues(alpha: 0.4)
+                                : t.borderSubtle,
+                          ),
+                        ),
+                        child: Text(
+                          entry.$2,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: _status == entry.$1
+                                ? t.brandOnSoft
+                                : t.inkSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: todosAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, _) =>
+                    Center(child: Text(l.errorPrefix(e.toString()))),
+                data: (todos) {
+                  final filtered = todos
+                      .where((item) =>
+                          _matchesRange(item, now, weekStart, weekEnd) &&
+                          _matchesStatus(item))
+                      .toList()
+                    ..sort((a, b) {
+                      final c = a.date.compareTo(b.date);
+                      return c != 0 ? c : compareTodos(a, b);
+                    });
+
+                  if (filtered.isEmpty) {
+                    return BrioEmptyState(
+                      iconData: Icons.view_timeline_outlined,
+                      title: '표시할 일정이 없어요',
+                      subtitle: '필터를 바꾸거나 새 일정을 추가해 타임라인을 채워보세요.',
+                      actionLabel: '할 일 추가',
+                      onAction: () => openTodoEditorSheet(context, ref: ref),
+                    );
+                  }
+
+                  final grouped = <String, List<Todo>>{};
+                  for (final item in filtered) {
+                    grouped.putIfAbsent(item.date, () => []).add(item);
+                  }
+                  final entries = grouped.entries.toList();
+
+                  return CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
+                        sliver: SliverList.builder(
+                          itemCount: entries.length,
+                          itemBuilder: (_, i) {
+                            final e = entries[i];
+                            return _DateTimelineGroup(
+                              date: e.key,
+                              todos: e.value,
+                              todayStr: todayStr,
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _DateGroup extends StatelessWidget {
-  const _DateGroup({
+class _DateTimelineGroup extends StatelessWidget {
+  const _DateTimelineGroup({
     required this.date,
     required this.todos,
-    required this.onTap,
-    required this.onToggle,
-    required this.onDelete,
+    required this.todayStr,
   });
 
   final String date;
   final List<Todo> todos;
-  final void Function(Todo) onTap;
-  final void Function(Todo) onToggle;
-  final void Function(Todo) onDelete;
+  final String todayStr;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isToday = date == dateKey(DateTime.now());
+    final t = context.brio;
+    final isToday = date == todayStr;
+    final doneCount = todos.where((e) => e.completed).length;
+    final isOverdueGroup =
+        date.compareTo(todayStr) < 0 && doneCount < todos.length;
+
+    final dotColor = isToday
+        ? t.brand
+        : isOverdueGroup
+            ? t.urgent
+            : t.borderStrong;
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 타임라인 헤더
           Row(
             children: [
               Container(
@@ -152,59 +236,66 @@ class _DateGroup extends StatelessWidget {
                 height: 10,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isToday ? BrioColors.primary : cs.primary,
+                  color: dotColor,
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                date,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: cs.onSurface,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  formatRelativeDateLabel(date),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: isToday
+                        ? t.brand
+                        : isOverdueGroup
+                            ? t.urgent
+                            : t.inkPrimary,
+                  ),
                 ),
               ),
-              const SizedBox(width: 6),
-              Text(
-                '(${todos.length}개)',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurface.withValues(alpha: 0.5),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: doneCount == todos.length
+                      ? t.successSoft
+                      : t.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '$doneCount/${todos.length}',
+                  style: BrioNumStyle.of(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: doneCount == todos.length
+                        ? t.successOnSoft
+                        : t.inkSecondary,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          Container(
+            margin: const EdgeInsets.only(left: 4),
+            padding: const EdgeInsets.only(left: 14),
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(
+                  color: isToday
+                      ? t.brand.withValues(alpha: 0.35)
+                      : t.borderSubtle,
+                  width: 2,
+                ),
+              ),
+            ),
+            child: Column(
               children: [
-                // 세로 라인
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: Container(
-                    width: 2,
-                    color: cs.onSurface.withValues(alpha: 0.1),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    children: [
-                      for (final t in todos)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: BrioTodoTile(
-                            todo: t,
-                            onToggle: () => onToggle(t),
-                            onTap: () => onTap(t),
-                            onDelete: () => onDelete(t),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                for (var i = 0; i < todos.length; i++) ...[
+                  BrioSwipeableTodoTile(todo: todos[i]),
+                  if (i != todos.length - 1) const SizedBox(height: 8),
+                ],
               ],
             ),
           ),

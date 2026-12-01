@@ -1,6 +1,7 @@
-import 'dart:async' show unawaited, Timer;
+import 'dart:async' show Timer, unawaited;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
@@ -14,8 +15,9 @@ import '../services/calendar_sync_service.dart';
 import '../services/notifications_service.dart';
 import '../services/todo_parser.dart';
 import '../theme.dart';
+import 'brio_components.dart';
 
-/// Todo의 알림 발송 시각 계산. HomeScreen의 동일 함수에서 이관.
+/// Todo의 알림 발송 시각 계산.
 DateTime? scheduleAtFor(Todo todo, AppSettings settings) {
   if (todo.reminderOffset < 0) return null;
   final dateParts = todo.date.split('-');
@@ -38,16 +40,18 @@ DateTime? scheduleAtFor(Todo todo, AppSettings settings) {
   final hh = int.tryParse(tp[0]);
   final mm = int.tryParse(tp[1]);
   if (hh == null || mm == null) return null;
-  return DateTime(y, m, d, hh, mm).subtract(Duration(minutes: todo.reminderOffset));
+  return DateTime(y, m, d, hh, mm)
+      .subtract(Duration(minutes: todo.reminderOffset));
 }
 
-/// 새 BottomSheet 형식의 Todo 에디터. 신규/편집 통합.
-/// 저장/업데이트 + 알림 재예약 + 캘린더 동기화 + 업적 체크까지 한 곳에서.
+/// 키보드 밀착형 초고속 스마트 입력 및 편집 바텀시트.
 Future<void> openTodoEditorSheet(
   BuildContext context, {
   required WidgetRef ref,
   Todo? initial,
   String? defaultDate,
+  List<String>? initialTags,
+  String? initialPriority,
 }) async {
   final String date = defaultDate ?? ref.read(selectedDateProvider);
   await showModalBottomSheet<void>(
@@ -55,14 +59,29 @@ Future<void> openTodoEditorSheet(
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
-    builder: (ctx) => _TodoEditorSheet(initial: initial, defaultDate: date),
+    builder: (_) => _TodoEditorSheet(
+      initial: initial,
+      defaultDate: date,
+      initialTags: initialTags,
+      initialPriority: initialPriority,
+    ),
   );
 }
 
+enum _QuickDrawer { none, date, time, priority, tags }
+
 class _TodoEditorSheet extends ConsumerStatefulWidget {
-  const _TodoEditorSheet({this.initial, required this.defaultDate});
+  const _TodoEditorSheet({
+    this.initial,
+    required this.defaultDate,
+    this.initialTags,
+    this.initialPriority,
+  });
+
   final Todo? initial;
   final String defaultDate;
+  final List<String>? initialTags;
+  final String? initialPriority;
 
   @override
   ConsumerState<_TodoEditorSheet> createState() => _TodoEditorSheetState();
@@ -71,17 +90,24 @@ class _TodoEditorSheet extends ConsumerStatefulWidget {
 class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
   late final TextEditingController _textCtrl;
   late final TextEditingController _descCtrl;
-  late final TextEditingController _tagsCtrl;
+  late final TextEditingController _customTagCtrl;
   late final TextEditingController _subInputCtrl;
+  late final FocusNode _titleFocus;
+
   late String _date;
   late String _time;
   late String _priority;
+  late List<String> _tags;
   late int _reminderOffset;
   late List<Subtask> _subtasks;
   late String _recurrence;
   late String _recurrenceEnd;
 
-  // 스마트 입력 파서 관련 상태 변수들
+  bool _showDetails = false;
+  _QuickDrawer _drawer = _QuickDrawer.none;
+  int _addedInSession = 0;
+
+  // 스마트 입력 파서 관련 상태
   ParsedTodoResult? _parsedResult;
   bool _cleanTitleOnSave = true;
   bool _isParsing = false;
@@ -95,6 +121,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
   static const _priorities = ['low', 'medium', 'high', 'urgent'];
   static const _reminderOffsets = [-1, 0, 10, 30, 60];
   static const _recurrences = ['none', 'daily', 'weekly', 'monthly'];
+  static const _starterTags = ['업무', '개인', '운동', '쇼핑', '건강', '약속', '학업'];
 
   @override
   void initState() {
@@ -102,18 +129,28 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
     final i = widget.initial;
     _textCtrl = TextEditingController(text: i?.text ?? '');
     _descCtrl = TextEditingController(text: i?.description ?? '');
-    _tagsCtrl =
-        TextEditingController(text: (i?.tags ?? const <String>[]).join(', '));
+    _customTagCtrl = TextEditingController();
     _subInputCtrl = TextEditingController();
+    _titleFocus = FocusNode();
+
     _date = i?.date ?? widget.defaultDate;
     _time = i?.time ?? '';
-    _priority = i?.priority ?? 'medium';
+    _priority = i?.priority ?? widget.initialPriority ?? 'medium';
+    _tags = List<String>.from(i?.tags ?? widget.initialTags ?? const <String>[]);
     _reminderOffset = i?.reminderOffset ?? -1;
     _subtasks = List<Subtask>.from(i?.subtasks ?? const <Subtask>[]);
     _recurrence = i?.recurrence ?? 'none';
     _recurrenceEnd = i?.recurrenceEnd ?? '';
 
-    // 실시간 파싱을 위한 리스너 등록 (신규 등록 시에만)
+    // 편집 모드에서 메모/서브태스크/알림/반복이 이미 있으면 세부 패널 자동 펼침
+    if (i != null &&
+        (i.description.isNotEmpty ||
+            i.subtasks.isNotEmpty ||
+            i.reminderOffset >= 0 ||
+            i.recurrence != 'none')) {
+      _showDetails = true;
+    }
+
     if (i == null) {
       _textCtrl.addListener(_onTextChanged);
     }
@@ -127,8 +164,9 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
     }
     _textCtrl.dispose();
     _descCtrl.dispose();
-    _tagsCtrl.dispose();
+    _customTagCtrl.dispose();
     _subInputCtrl.dispose();
+    _titleFocus.dispose();
     super.dispose();
   }
 
@@ -147,7 +185,6 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
       return;
     }
 
-    // 1. 먼저 로컬 정규식 파서로 즉시 동기식 프리뷰 제공
     final resultLocal = TodoParser.parse(text);
     setState(() {
       _parsedResult = resultLocal;
@@ -157,96 +194,72 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
     final settings = ref.read(appSettingsProvider);
     if (settings.smartInputEngine == 'local') {
       _debounceTimer?.cancel();
-      setState(() {
-        _isParsing = false;
-      });
+      if (_isParsing) setState(() => _isParsing = false);
       return;
     }
 
-    // 2. 비동기 AI 파서를 위한 디바운싱 적용
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 1200), () async {
+    _debounceTimer = Timer(const Duration(milliseconds: 900), () async {
       if (!mounted) return;
-
-      setState(() {
-        _isParsing = true;
-      });
-
+      setState(() => _isParsing = true);
       try {
         final resultSmart = await TodoParser.parseSmart(text, settings);
         if (!mounted || _textCtrl.text != text) return;
-
         setState(() {
           _parsedResult = resultSmart;
           _updateFieldsFromResult(resultSmart);
           _isParsing = false;
         });
-      } catch (e) {
-        if (mounted) {
-          setState(() {
-            _isParsing = false;
-          });
-        }
+      } catch (_) {
+        if (mounted) setState(() => _isParsing = false);
       }
     });
   }
 
   void _updateFieldsFromResult(ParsedTodoResult result) {
-    // 1. 날짜 바인딩 및 복원
     if (result.date != null) {
       if (_lastParsedDate != result.date) {
         _date = dateKey(result.date!);
         _lastParsedDate = result.date;
       }
-    } else {
-      if (_lastParsedDate != null) {
-        _date = widget.defaultDate;
-        _lastParsedDate = null;
-      }
+    } else if (_lastParsedDate != null) {
+      _date = widget.defaultDate;
+      _lastParsedDate = null;
     }
 
-    // 2. 시간 바인딩 및 복원
     if (result.time != null) {
       if (_lastParsedTime != result.time) {
         _time = result.time!;
         _lastParsedTime = result.time;
       }
-    } else {
-      if (_lastParsedTime != null) {
-        _time = '';
-        _lastParsedTime = null;
-      }
+    } else if (_lastParsedTime != null) {
+      _time = '';
+      _lastParsedTime = null;
     }
 
-    // 3. 우선순위 바인딩 및 복원
     if (result.priority != null) {
       if (_lastParsedPriority != result.priority) {
         _priority = result.priority!;
         _lastParsedPriority = result.priority;
       }
-    } else {
-      if (_lastParsedPriority != null) {
-        _priority = 'medium';
-        _lastParsedPriority = null;
-      }
+    } else if (_lastParsedPriority != null) {
+      _priority = widget.initialPriority ?? 'medium';
+      _lastParsedPriority = null;
     }
 
-    // 4. 태그 바인딩 (태그가 새로 생겼을 때만 태그 필드에 추가)
-    final newTags = result.tags.where((t) => !_lastParsedTags.contains(t)).toList();
+    final newTags =
+        result.tags.where((t) => !_lastParsedTags.contains(t)).toList();
     if (newTags.isNotEmpty) {
-      final currentTags = _tagsCtrl.text
-          .split(',')
-          .map((t) => t.trim())
-          .where((t) => t.isNotEmpty)
-          .toList();
       for (final tag in newTags) {
-        if (!currentTags.contains(tag)) {
-          currentTags.add(tag);
-        }
+        if (!_tags.contains(tag)) _tags = [..._tags, tag];
       }
-      _tagsCtrl.text = currentTags.join(', ');
       _lastParsedTags = List<String>.from(result.tags);
     }
+  }
+
+  void _toggleDrawer(_QuickDrawer d) {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() => _drawer = _drawer == d ? _QuickDrawer.none : d);
   }
 
   Future<void> _pickDate() async {
@@ -256,7 +269,12 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
-    if (picked != null) setState(() => _date = dateKey(picked));
+    if (picked != null) {
+      setState(() {
+        _date = dateKey(picked);
+        _drawer = _QuickDrawer.none;
+      });
+    }
   }
 
   Future<void> _pickTime() async {
@@ -276,11 +294,10 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
       setState(() {
         _time =
             '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+        _drawer = _QuickDrawer.none;
       });
     }
   }
-
-  void _clearTime() => setState(() => _time = '');
 
   Future<void> _pickRecurrenceEnd() async {
     final base = _recurrenceEnd.isNotEmpty
@@ -293,6 +310,26 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
       lastDate: DateTime(2100),
     );
     if (picked != null) setState(() => _recurrenceEnd = dateKey(picked));
+  }
+
+  void _toggleTag(String tag) {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() {
+      if (_tags.contains(tag)) {
+        _tags = _tags.where((e) => e != tag).toList();
+      } else {
+        _tags = [..._tags, tag];
+      }
+    });
+  }
+
+  void _addCustomTag() {
+    final raw = _customTagCtrl.text.trim().replaceAll('#', '');
+    if (raw.isEmpty) return;
+    setState(() {
+      if (!_tags.contains(raw)) _tags = [..._tags, raw];
+      _customTagCtrl.clear();
+    });
   }
 
   void _addSubtask() {
@@ -331,20 +368,17 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
     });
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({bool keepOpen = false}) async {
     String text = _textCtrl.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      unawaited(HapticFeedback.vibrate());
+      return;
+    }
+    unawaited(HapticFeedback.lightImpact());
 
-    // 스마트 파서 결과 정제 활성화 시 제목 치환
     if (widget.initial == null && _cleanTitleOnSave && _parsedResult != null) {
       text = _parsedResult!.cleanedText;
     }
-
-    final tags = _tagsCtrl.text
-        .split(',')
-        .map((t) => t.trim())
-        .where((t) => t.isNotEmpty)
-        .toList();
 
     final repo = ref.read(todosRepositoryProvider);
     final isEdit = widget.initial != null;
@@ -355,7 +389,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
         description: _descCtrl.text.trim(),
         date: _date,
         time: _time,
-        tags: tags,
+        tags: _tags,
         priority: _priority,
         reminderOffset: _reminderOffset,
         subtasks: _subtasks,
@@ -364,7 +398,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
       );
       unawaited(AnalyticsService.instance.logTodoCreate(
         priority: _priority,
-        tagCount: tags.length,
+        tagCount: _tags.length,
       ));
       resultTodo = Todo(
         id: newId,
@@ -373,7 +407,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
         description: _descCtrl.text.trim(),
         date: _date,
         time: _time,
-        tags: tags,
+        tags: _tags,
         priority: _priority,
         reminderOffset: _reminderOffset,
         subtasks: _subtasks,
@@ -386,7 +420,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
         description: _descCtrl.text.trim(),
         date: _date,
         time: _time,
-        tags: tags,
+        tags: _tags,
         priority: _priority,
         reminderOffset: _reminderOffset,
         subtasks: _subtasks,
@@ -395,10 +429,44 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
       );
       await repo.update(resultTodo);
     }
-    await _rescheduleNotification(resultTodo);
+
+    unawaited(_rescheduleNotification(resultTodo));
     unawaited(_syncToCalendar(resultTodo));
-    unawaited(ref.read(achievementsProvider.notifier).checkAgainst(
-        ref.read(todosStreamProvider).asData?.value ?? const <Todo>[]));
+    unawaited(ref
+        .read(achievementsProvider.notifier)
+        .checkAgainst(ref.read(todosListProvider)));
+
+    if (!mounted) return;
+    if (keepOpen && !isEdit) {
+      setState(() {
+        _addedInSession += 1;
+        _textCtrl.clear();
+        _descCtrl.clear();
+        _subtasks = const [];
+        _parsedResult = null;
+        _lastParsedDate = null;
+        _lastParsedTime = null;
+        _lastParsedPriority = null;
+        _lastParsedTags = const [];
+        _date = widget.defaultDate;
+        _time = '';
+        _priority = widget.initialPriority ?? 'medium';
+        _tags = List<String>.from(widget.initialTags ?? const <String>[]);
+      });
+      _titleFocus.requestFocus();
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _deleteCurrent() async {
+    final initial = widget.initial;
+    if (initial == null) return;
+    await ref.read(todosRepositoryProvider).delete(initial.id);
+    unawaited(NotificationsService.instance.cancel(initial.id));
+    if (ref.read(appSettingsProvider).calendarSyncEnabled) {
+      unawaited(CalendarSyncService.instance.deleteTodo(initial.id));
+    }
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -435,6 +503,21 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
         .pushTodo(todo, syncNoTimePolicy: s.calendarSyncNoTime);
     unawaited(
         ref.read(achievementsProvider.notifier).setFlag('calendarUsed'));
+  }
+
+  String _humanDateLabel(String key) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = parseDateKey(key);
+    final diff = DateTime(target.year, target.month, target.day)
+        .difference(today)
+        .inDays;
+    if (diff == 0) return '오늘';
+    if (diff == 1) return '내일';
+    if (diff == 2) return '모레';
+    if (diff == -1) return '어제';
+    const wd = ['월', '화', '수', '목', '금', '토', '일'];
+    return '${target.month}/${target.day} (${wd[(target.weekday - 1) % 7]})';
   }
 
   String _priLabel(AppLocalizations l, String p) {
@@ -481,257 +564,253 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final t = context.brio;
     final l = AppLocalizations.of(context)!;
     final isEdit = widget.initial != null;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.85,
-      minChildSize: 0.5,
-      maxChildSize: 0.95,
-      expand: false,
-      builder: (ctx, scrollController) => Container(
-        decoration: BoxDecoration(
-          color: cs.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
+    final userTags = ref.watch(todoStatsSummaryProvider.select((s) => s.allTags));
+    final allSuggestedTags = <String>[
+      ..._tags,
+      ...userTags.where((e) => !_tags.contains(e)),
+      ..._starterTags.where((e) => !_tags.contains(e) && !userTags.contains(e)),
+    ];
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 620),
         child: Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          child: SingleChildScrollView(
-            controller: scrollController,
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      isEdit ? l.editTodo : l.addTodo,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: Container(
+            decoration: BoxDecoration(
+              color: t.surfaceElevated,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border(
+                top: BorderSide(color: t.borderSubtle),
+                left: BorderSide(color: t.borderSubtle),
+                right: BorderSide(color: t.borderSubtle),
+              ),
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 드래그 핸들
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: t.borderStrong,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _textCtrl,
-                  autofocus: !isEdit,
-                  decoration: InputDecoration(
-                    labelText: l.fieldText,
-                    hintText: l.fieldTextHint,
                   ),
-                ),
-                _buildSmartPreview(context, cs),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _descCtrl,
-                  decoration: InputDecoration(labelText: l.fieldNote),
-                  minLines: 1,
-                  maxLines: 3,
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _ChipButton(
-                        icon: Icons.calendar_today,
-                        label: _date,
-                        onTap: _pickDate,
+                  const SizedBox(height: 10),
+                  // 헤더
+                  Row(
+                    children: [
+                      Text(
+                        isEdit ? l.editTodo : l.addTodo,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: t.inkSecondary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _ChipButton(
-                        icon: Icons.access_time,
-                        label: _time.isEmpty ? l.fieldAllDay : _time,
-                        onTap: _pickTime,
-                      ),
-                    ),
-                    if (_time.isNotEmpty)
+                      if (_addedInSession > 0) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: t.successSoft,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '+$_addedInSession 추가됨',
+                            style: BrioNumStyle.of(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: t.successOnSoft,
+                            ),
+                          ),
+                        ),
+                      ],
+                      const Spacer(),
+                      if (isEdit)
+                        IconButton(
+                          tooltip: '삭제',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: _deleteCurrent,
+                          icon: Icon(Icons.delete_outline_rounded,
+                              color: t.urgent, size: 20),
+                        ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        tooltip: l.fieldClearTime,
-                        onPressed: _clearTime,
-                        icon: const Icon(Icons.close, size: 18),
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(Icons.close_rounded,
+                            color: t.inkSecondary, size: 20),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _SectionLabel(label: l.fieldPriority),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    for (var i = 0; i < _priorities.length; i++) ...[
-                      Expanded(
-                        child: GestureDetector(
+                    ],
+                  ),
+                  // 제목 입력 (보더리스 대형 입력창 — Enter 로 즉시 등록)
+                  TextField(
+                    controller: _textCtrl,
+                    focusNode: _titleFocus,
+                    autofocus: !isEdit,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _submit(),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: t.inkPrimary,
+                    ),
+                    decoration: InputDecoration(
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      hintText: "할 일 입력 (예: 내일 오후 3시 치과 !! #건강)",
+                      hintStyle: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: t.inkMuted,
+                      ),
+                    ),
+                    minLines: 1,
+                    maxLines: 3,
+                  ),
+                  _buildSmartPreview(t),
+                  const SizedBox(height: 10),
+                  // 1탭 퀵 컨트롤 바 (키보드 바로 위)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _QuickPillButton(
+                          icon: Icons.calendar_today_rounded,
+                          label: _humanDateLabel(_date),
+                          active: _drawer == _QuickDrawer.date,
+                          tinted: true,
+                          tintColor: t.brandFill,
+                          tintSoft: t.brandSoft,
+                          tintOnSoft: t.brandOnSoft,
+                          onTap: () => _toggleDrawer(_QuickDrawer.date),
+                        ),
+                        const SizedBox(width: 8),
+                        _QuickPillButton(
+                          icon: Icons.access_time_rounded,
+                          label: _time.isEmpty ? l.fieldAllDay : _time,
+                          active: _drawer == _QuickDrawer.time,
+                          tinted: _time.isNotEmpty,
+                          tintColor: t.brandFill,
+                          tintSoft: t.brandSoft,
+                          tintOnSoft: t.brandOnSoft,
+                          onClear: _time.isNotEmpty
+                              ? () => setState(() => _time = '')
+                              : null,
+                          onTap: () => _toggleDrawer(_QuickDrawer.time),
+                        ),
+                        const SizedBox(width: 8),
+                        _QuickPillButton(
+                          icon: Icons.flag_rounded,
+                          label: _priLabel(l, _priority),
+                          active: _drawer == _QuickDrawer.priority,
+                          tinted: _priority == 'high' || _priority == 'urgent',
+                          tintColor: _priority == 'urgent'
+                              ? t.urgent
+                              : t.warning,
+                          tintSoft: _priority == 'urgent'
+                              ? t.urgentSoft
+                              : t.warningSoft,
+                          tintOnSoft: _priority == 'urgent'
+                              ? t.urgentOnSoft
+                              : t.warningOnSoft,
+                          onTap: () => _toggleDrawer(_QuickDrawer.priority),
+                        ),
+                        const SizedBox(width: 8),
+                        _QuickPillButton(
+                          icon: Icons.tag_rounded,
+                          label: _tags.isEmpty
+                              ? '태그'
+                              : '태그 ${_tags.length}',
+                          active: _drawer == _QuickDrawer.tags,
+                          tinted: _tags.isNotEmpty,
+                          tintColor: t.brandFill,
+                          tintSoft: t.brandSoft,
+                          tintOnSoft: t.brandOnSoft,
+                          onTap: () => _toggleDrawer(_QuickDrawer.tags),
+                        ),
+                        const SizedBox(width: 8),
+                        _QuickPillButton(
+                          icon: _showDetails
+                              ? Icons.expand_less_rounded
+                              : Icons.tune_rounded,
+                          label: _showDetails ? '간단히' : '더 보기',
+                          active: _showDetails,
+                          tinted: _descCtrl.text.isNotEmpty ||
+                              _subtasks.isNotEmpty ||
+                              _reminderOffset >= 0 ||
+                              _recurrence != 'none',
+                          tintColor: t.brandFill,
+                          tintSoft: t.surfaceSubtle,
+                          tintOnSoft: t.inkPrimary,
                           onTap: () =>
-                              setState(() => _priority = _priorities[i]),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: _priority == _priorities[i]
-                                  ? cs.primary
-                                  : cs.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Center(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  _priLabel(l, _priorities[i]),
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: _priority == _priorities[i]
-                                        ? Colors.white
-                                        : cs.onSurface,
-                                  ),
-                                ),
+                              setState(() => _showDetails = !_showDetails),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // 인라인 퀵 선택 드로어
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    child: _buildQuickDrawer(t, l, allSuggestedTags),
+                  ),
+                  // 확장 세부 패널 (메모, 하위 작업, 알림, 반복)
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    child: _showDetails
+                        ? _buildDetailsSection(t, l)
+                        : const SizedBox.shrink(),
+                  ),
+                  const SizedBox(height: 14),
+                  // 하단 액션 버튼
+                  Row(
+                    children: [
+                      if (!isEdit) ...[
+                        OutlinedButton.icon(
+                          onPressed: () => _submit(keepOpen: true),
+                          icon: const Icon(Icons.playlist_add_rounded, size: 18),
+                          label: const Text('연속 추가'),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: FilledButton(
+                            onPressed: () => _submit(),
+                            child: Text(
+                              isEdit ? l.actionSave : '할 일 추가',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
                         ),
                       ),
-                      if (i != _priorities.length - 1)
-                        const SizedBox(width: 6),
                     ],
-                  ],
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _tagsCtrl,
-                  decoration: InputDecoration(
-                    labelText: l.fieldTags,
-                    hintText: l.fieldTagsHint,
-                    prefixIcon: const Icon(Icons.label_outline, size: 18),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _SubtasksPanel(
-                  subtasks: _subtasks,
-                  inputCtrl: _subInputCtrl,
-                  onAdd: _addSubtask,
-                  onToggle: _toggleSubtask,
-                  onRemove: _removeSubtask,
-                  hint: l.subtaskHint,
-                  addLabel: l.addSubtask,
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _SectionLabel(label: l.fieldReminder),
-                          const SizedBox(height: 6),
-                          DropdownButtonFormField<int>(
-                            initialValue: _reminderOffset,
-                            isExpanded: true,
-                            decoration: const InputDecoration(
-                              isDense: true,
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                            ),
-                            items: [
-                              for (final o in _reminderOffsets)
-                                DropdownMenuItem(
-                                  value: o,
-                                  child: Text(_remLabel(l, o)),
-                                ),
-                            ],
-                            onChanged: (v) =>
-                                setState(() => _reminderOffset = v ?? -1),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _SectionLabel(label: l.fieldRecurrence),
-                          const SizedBox(height: 6),
-                          DropdownButtonFormField<String>(
-                            initialValue: _recurrence,
-                            isExpanded: true,
-                            decoration: const InputDecoration(
-                              isDense: true,
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                            ),
-                            items: [
-                              for (final r in _recurrences)
-                                DropdownMenuItem(
-                                  value: r,
-                                  child: Text(_recLabel(l, r)),
-                                ),
-                            ],
-                            onChanged: (v) =>
-                                setState(() => _recurrence = v ?? 'none'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                if (_recurrence != 'none') ...[
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: _pickRecurrenceEnd,
-                    icon: const Icon(Icons.event, size: 18),
-                    label: Text(_recurrenceEnd.isEmpty
-                        ? l.recurrenceEndNone
-                        : '${l.recurrenceEnd}: $_recurrenceEnd'),
                   ),
                 ],
-                if (_reminderOffset >= 0 && _time.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      l.noTimeNoReminderHint,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: cs.onSurface.withValues(alpha: 0.55),
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  height: 48,
-                  child: FilledButton(
-                    onPressed: _submit,
-                    child: Text(
-                      isEdit
-                          ? l.actionSave
-                          : '${l.actionAdd}  🚀',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
+              ),
             ),
           ),
         ),
@@ -739,7 +818,279 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
     );
   }
 
-  Widget _buildSmartPreview(BuildContext context, ColorScheme cs) {
+  Widget _buildQuickDrawer(
+    BrioThemeTokens t,
+    AppLocalizations l,
+    List<String> allSuggestedTags,
+  ) {
+    if (_drawer == _QuickDrawer.none) return const SizedBox.shrink();
+
+    final now = DateTime.now();
+    final todayKey = dateKey(now);
+    final tomorrowKey = dateKey(now.add(const Duration(days: 1)));
+    final weekendDays = (6 - now.weekday) <= 0 ? 7 + (6 - now.weekday) : 6 - now.weekday;
+    final weekendKey = dateKey(now.add(Duration(days: weekendDays)));
+    final nextWeekKey = dateKey(now.add(const Duration(days: 7)));
+
+    Widget content;
+    switch (_drawer) {
+      case _QuickDrawer.date:
+        content = Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final preset in [
+              (todayKey, '오늘'),
+              (tomorrowKey, '내일'),
+              (weekendKey, '이번 주말'),
+              (nextWeekKey, '다음 주'),
+            ])
+              ChoiceChip(
+                label: Text(preset.$2),
+                selected: _date == preset.$1,
+                onSelected: (_) => setState(() {
+                  _date = preset.$1;
+                  _drawer = _QuickDrawer.none;
+                }),
+              ),
+            ActionChip(
+              avatar: const Icon(Icons.date_range_rounded, size: 15),
+              label: const Text('달력 선택…'),
+              onPressed: _pickDate,
+            ),
+          ],
+        );
+        break;
+      case _QuickDrawer.time:
+        content = Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            ChoiceChip(
+              label: Text(l.fieldAllDay),
+              selected: _time.isEmpty,
+              onSelected: (_) => setState(() {
+                _time = '';
+                _drawer = _QuickDrawer.none;
+              }),
+            ),
+            for (final preset in const ['09:00', '12:00', '14:00', '19:00', '21:00'])
+              ChoiceChip(
+                label: Text(preset, style: BrioNumStyle.of(fontSize: 12)),
+                selected: _time == preset,
+                onSelected: (_) => setState(() {
+                  _time = preset;
+                  _drawer = _QuickDrawer.none;
+                }),
+              ),
+            ActionChip(
+              avatar: const Icon(Icons.schedule_rounded, size: 15),
+              label: const Text('직접 선택…'),
+              onPressed: _pickTime,
+            ),
+          ],
+        );
+        break;
+      case _QuickDrawer.priority:
+        content = Row(
+          children: [
+            for (var i = 0; i < _priorities.length; i++) ...[
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    unawaited(HapticFeedback.selectionClick());
+                    setState(() {
+                      _priority = _priorities[i];
+                      _drawer = _QuickDrawer.none;
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: _priority == _priorities[i]
+                          ? t.brandFill
+                          : t.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: _priority == _priorities[i]
+                            ? t.brandFill
+                            : t.borderSubtle,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      _priLabel(l, _priorities[i]),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: _priority == _priorities[i]
+                            ? Colors.white
+                            : t.inkPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (i != _priorities.length - 1) const SizedBox(width: 6),
+            ],
+          ],
+        );
+        break;
+      case _QuickDrawer.tags:
+        content = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final tag in allSuggestedTags)
+                  FilterChip(
+                    label: Text('#$tag'),
+                    selected: _tags.contains(tag),
+                    onSelected: (_) => _toggleTag(tag),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _customTagCtrl,
+                    decoration: const InputDecoration(
+                      hintText: '새 태그 입력',
+                      isDense: true,
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    ),
+                    style: const TextStyle(fontSize: 13),
+                    onSubmitted: (_) => _addCustomTag(),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.tonal(
+                  onPressed: _addCustomTag,
+                  child: const Text('추가'),
+                ),
+              ],
+            ),
+          ],
+        );
+        break;
+      case _QuickDrawer.none:
+        content = const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: t.surfaceSubtle.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: t.borderSubtle),
+      ),
+      child: content,
+    );
+  }
+
+  Widget _buildDetailsSection(BrioThemeTokens t, AppLocalizations l) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 14),
+        TextField(
+          controller: _descCtrl,
+          decoration: InputDecoration(
+            labelText: l.fieldNote,
+            isDense: true,
+          ),
+          minLines: 1,
+          maxLines: 3,
+        ),
+        const SizedBox(height: 12),
+        _SubtasksPanel(
+          subtasks: _subtasks,
+          inputCtrl: _subInputCtrl,
+          onAdd: _addSubtask,
+          onToggle: _toggleSubtask,
+          onRemove: _removeSubtask,
+          hint: l.subtaskHint,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          l.fieldReminder,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: t.inkSecondary,
+          ),
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final o in _reminderOffsets) ...[
+                ChoiceChip(
+                  label: Text(_remLabel(l, o)),
+                  selected: _reminderOffset == o,
+                  onSelected: (_) => setState(() => _reminderOffset = o),
+                ),
+                const SizedBox(width: 6),
+              ],
+            ],
+          ),
+        ),
+        if (_reminderOffset >= 0 && _time.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              l.noTimeNoReminderHint,
+              style: TextStyle(fontSize: 11.5, color: t.inkSecondary),
+            ),
+          ),
+        const SizedBox(height: 12),
+        Text(
+          l.fieldRecurrence,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: t.inkSecondary,
+          ),
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final r in _recurrences) ...[
+                ChoiceChip(
+                  label: Text(_recLabel(l, r)),
+                  selected: _recurrence == r,
+                  onSelected: (_) => setState(() => _recurrence = r),
+                ),
+                const SizedBox(width: 6),
+              ],
+            ],
+          ),
+        ),
+        if (_recurrence != 'none') ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _pickRecurrenceEnd,
+            icon: const Icon(Icons.event_rounded, size: 17),
+            label: Text(_recurrenceEnd.isEmpty
+                ? l.recurrenceEndNone
+                : '${l.recurrenceEnd}: $_recurrenceEnd'),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildSmartPreview(BrioThemeTokens t) {
     if (widget.initial != null) return const SizedBox.shrink();
 
     final settings = ref.read(appSettingsProvider);
@@ -749,27 +1100,23 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
     if (isOndevice && modelMissing) {
       final l = AppLocalizations.of(context)!;
       return Container(
-        margin: const EdgeInsets.only(top: 10, bottom: 4),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: cs.errorContainer.withValues(alpha: 0.2),
+          color: t.urgentSoft,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: cs.error.withValues(alpha: 0.3),
-            width: 1,
-          ),
         ),
         child: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, size: 16, color: cs.error),
+            Icon(Icons.warning_amber_rounded, size: 16, color: t.urgentOnSoft),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 l.modelNotDownloadedWarning,
                 style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: cs.error,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: t.urgentOnSoft,
                 ),
               ),
             ),
@@ -781,87 +1128,67 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
     if (_parsedResult == null) return const SizedBox.shrink();
 
     final r = _parsedResult!;
-    // 날짜, 시간, 태그, 우선순위가 하나라도 파싱되었는지 확인
-    final hasAny = r.date != null || r.time != null || r.priority != null || r.tags.isNotEmpty;
+    final hasAny = r.date != null ||
+        r.time != null ||
+        r.priority != null ||
+        r.tags.isNotEmpty;
     if (!hasAny) return const SizedBox.shrink();
 
     return Container(
-      margin: const EdgeInsets.only(top: 10, bottom: 4),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: cs.primaryContainer.withValues(alpha: 0.15),
+        color: t.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: cs.primary.withValues(alpha: 0.15),
-          width: 1,
-        ),
+        border: Border.all(color: t.borderStrong),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.lightbulb_outline, size: 14, color: cs.primary),
-                  const SizedBox(width: 4),
-                  Text(
-                    '스마트 입력',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: cs.primary,
-                    ),
-                  ),
-                  if (_isParsing) ...[
-                    const SizedBox(width: 6),
-                    SizedBox(
-                      width: 10,
-                      height: 10,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 1.5,
-                        color: cs.primary,
-                      ),
-                    ),
-                  ],
-                ],
+              Icon(Icons.bolt_rounded, size: 14, color: t.brand),
+              const SizedBox(width: 4),
+              Text(
+                '자동 인식',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: t.inkSecondary,
+                ),
               ),
-              // 키워드 제외 체크박스
+              if (_isParsing) ...[
+                const SizedBox(width: 6),
+                SizedBox(
+                  width: 10,
+                  height: 10,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1.5,
+                    color: t.brand,
+                  ),
+                ),
+              ],
+              const Spacer(),
               GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _cleanTitleOnSave = !_cleanTitleOnSave;
-                  });
-                },
+                onTap: () =>
+                    setState(() => _cleanTitleOnSave = !_cleanTitleOnSave),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                      height: 16,
-                      width: 16,
-                      child: Checkbox(
-                        value: _cleanTitleOnSave,
-                        onChanged: (v) {
-                          setState(() {
-                            _cleanTitleOnSave = v ?? true;
-                          });
-                        },
-                        activeColor: cs.primary,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
+                    Icon(
+                      _cleanTitleOnSave
+                          ? Icons.check_box_rounded
+                          : Icons.check_box_outline_blank_rounded,
+                      size: 15,
+                      color: t.inkSecondary,
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      '키워드 정제 저장',
+                      '제목 정리',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: cs.onSurface.withValues(alpha: 0.6),
+                        color: t.inkSecondary,
                       ),
                     ),
                   ],
@@ -869,59 +1196,41 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          // 파싱 내용 칩스 가로 배치
+          const SizedBox(height: 6),
           Wrap(
             spacing: 6,
-            runSpacing: 6,
+            runSpacing: 5,
             children: [
               if (r.date != null)
-                _buildPreviewChip(
-                  cs,
-                  Icons.calendar_today,
-                  _formatPreviewDate(r.date!),
+                _PreviewChip(
+                  icon: Icons.calendar_today_rounded,
+                  text: _humanDateLabel(dateKey(r.date!)),
+                  t: t,
                 ),
               if (r.time != null)
-                _buildPreviewChip(
-                  cs,
-                  Icons.access_time,
-                  '⏰ ${r.time}',
+                _PreviewChip(
+                  icon: Icons.access_time_rounded,
+                  text: r.time!,
+                  t: t,
                 ),
               if (r.priority != null)
-                _buildPreviewChip(
-                  cs,
-                  Icons.flag,
-                  '🚨 ${_priText(r.priority!)}',
+                _PreviewChip(
+                  icon: Icons.flag_rounded,
+                  text: _priText(r.priority!),
+                  t: t,
                 ),
               for (final tag in r.tags)
-                _buildPreviewChip(
-                  cs,
-                  Icons.label_outline,
-                  '#$tag',
-                  isTag: true,
-                ),
+                BrioTagChip(tag: tag),
             ],
           ),
-          if (_cleanTitleOnSave) ...[
-            const SizedBox(height: 8),
-            Divider(color: cs.primary.withValues(alpha: 0.1), height: 1),
+          if (_cleanTitleOnSave && r.cleanedText != r.originalText.trim()) ...[
             const SizedBox(height: 6),
-            RichText(
-              text: TextSpan(
-                style: TextStyle(
-                  fontSize: 11,
-                  color: cs.onSurface.withValues(alpha: 0.55),
-                ),
-                children: [
-                  const TextSpan(text: '저장될 제목: '),
-                  TextSpan(
-                    text: '"${r.cleanedText}"',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: cs.primary,
-                    ),
-                  ),
-                ],
+            Text(
+              '저장될 제목: "${r.cleanedText}"',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: t.inkSecondary,
               ),
             ),
           ],
@@ -930,62 +1239,14 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
     );
   }
 
-  Widget _buildPreviewChip(ColorScheme cs, IconData icon, String text, {bool isTag = false}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: isTag 
-            ? cs.secondaryContainer.withValues(alpha: 0.6) 
-            : cs.surfaceContainerHighest.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon, 
-            size: 12, 
-            color: isTag ? cs.onSecondaryContainer : cs.onSurfaceVariant,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: isTag ? cs.onSecondaryContainer : cs.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _formatPreviewDate(DateTime d) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final target = DateTime(d.year, d.month, d.day);
-    final diff = target.difference(today).inDays;
-
-    String relative = '';
-    if (diff == 0) {
-      relative = '(오늘)';
-    } else if (diff == 1) {
-      relative = '(내일)';
-    } else if (diff == 2) {
-      relative = '(모레)';
-    } else if (diff == -1) {
-      relative = '(어제)';
-    }
-    
-    return '📅 ${d.month}월 ${d.day}일 $relative';
-  }
-
   String _priText(String p) {
     switch (p) {
-      case 'urgent': return '긴급';
-      case 'high': return '높음';
-      case 'low': return '낮음';
+      case 'urgent':
+        return '긴급';
+      case 'high':
+        return '높음';
+      case 'low':
+        return '낮음';
       case 'medium':
       default:
         return '보통';
@@ -993,60 +1254,117 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.label});
-  final String label;
+class _PreviewChip extends StatelessWidget {
+  const _PreviewChip({
+    required this.icon,
+    required this.text,
+    required this.t,
+  });
+
+  final IconData icon;
+  final String text;
+  final BrioThemeTokens t;
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Text(
-      label,
-      style: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w800,
-        color: cs.onSurface.withValues(alpha: 0.6),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 11, color: t.brand),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: BrioNumStyle.of(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: t.inkPrimary,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _ChipButton extends StatelessWidget {
-  const _ChipButton({
+class _QuickPillButton extends StatelessWidget {
+  const _QuickPillButton({
     required this.icon,
     required this.label,
+    required this.active,
+    required this.tinted,
+    required this.tintColor,
+    required this.tintSoft,
+    required this.tintOnSoft,
     required this.onTap,
+    this.onClear,
   });
+
   final IconData icon;
   final String label;
+  final bool active;
+  final bool tinted;
+  final Color tintColor;
+  final Color tintSoft;
+  final Color tintOnSoft;
   final VoidCallback onTap;
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final t = context.brio;
+    final bg = active
+        ? tintColor
+        : tinted
+            ? tintSoft
+            : t.surfaceSubtle;
+    final fg = active
+        ? Colors.white
+        : tinted
+            ? tintOnSoft
+            : t.inkSecondary;
+
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: EdgeInsets.fromLTRB(10, 7, onClear != null ? 6 : 10, 7),
         decoration: BoxDecoration(
-          color: cs.secondaryContainer,
+          color: bg,
           borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: active
+                ? tintColor
+                : tinted
+                    ? tintColor.withValues(alpha: 0.25)
+                    : t.borderSubtle,
+          ),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: cs.onSecondaryContainer),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSecondaryContainer,
-                ),
-                overflow: TextOverflow.ellipsis,
+            Icon(icon, size: 14, color: fg),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: BrioNumStyle.of(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: fg,
               ),
             ),
+            if (onClear != null) ...[
+              const SizedBox(width: 4),
+              GestureDetector(
+                onTap: onClear,
+                child: Icon(Icons.close_rounded, size: 14, color: fg),
+              ),
+            ],
           ],
         ),
       ),
@@ -1062,7 +1380,6 @@ class _SubtasksPanel extends StatelessWidget {
     required this.onToggle,
     required this.onRemove,
     required this.hint,
-    required this.addLabel,
   });
 
   final List<Subtask> subtasks;
@@ -1071,17 +1388,17 @@ class _SubtasksPanel extends StatelessWidget {
   final void Function(int index) onToggle;
   final void Function(int index) onRemove;
   final String hint;
-  final String addLabel;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final t = context.brio;
     final completed = subtasks.where((s) => s.completed).length;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
+        color: t.surfaceSubtle.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: t.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1091,27 +1408,22 @@ class _SubtasksPanel extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: cs.onSurface.withValues(alpha: 0.7),
+              color: t.inkSecondary,
             ),
           ),
           for (var i = 0; i < subtasks.length; i++)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: 6),
               child: Row(
                 children: [
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onPressed: () => onToggle(i),
-                    icon: Icon(
+                  GestureDetector(
+                    onTap: () => onToggle(i),
+                    child: Icon(
                       subtasks[i].completed
-                          ? Icons.check_circle
-                          : Icons.radio_button_unchecked,
-                      size: 20,
-                      color: subtasks[i].completed
-                          ? BrioColors.success
-                          : cs.onSurface.withValues(alpha: 0.4),
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      size: 19,
+                      color: subtasks[i].completed ? t.success : t.inkMuted,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1123,18 +1435,16 @@ class _SubtasksPanel extends StatelessWidget {
                         decoration: subtasks[i].completed
                             ? TextDecoration.lineThrough
                             : null,
-                        color: subtasks[i].completed
-                            ? cs.onSurface.withValues(alpha: 0.4)
-                            : null,
+                        color: subtasks[i].completed ? t.inkMuted : t.inkPrimary,
                       ),
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => onRemove(i),
-                    icon: Icon(
-                      Icons.close,
-                      size: 18,
-                      color: cs.error.withValues(alpha: 0.7),
+                  GestureDetector(
+                    onTap: () => onRemove(i),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(Icons.close_rounded,
+                          size: 16, color: t.inkMuted),
                     ),
                   ),
                 ],
@@ -1149,17 +1459,17 @@ class _SubtasksPanel extends StatelessWidget {
                   decoration: InputDecoration(
                     hintText: hint,
                     isDense: true,
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                   ),
+                  style: const TextStyle(fontSize: 13),
                   onSubmitted: (_) => onAdd(),
                 ),
               ),
               const SizedBox(width: 8),
-              FilledButton(
+              FilledButton.tonal(
                 onPressed: onAdd,
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                ),
-                child: Text(addLabel.contains('Enter') ? '추가' : '추가'),
+                child: const Text('추가'),
               ),
             ],
           ),

@@ -1,21 +1,28 @@
+import 'dart:async' show Timer, unawaited;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../l10n/app_localizations.dart';
 import '../models/achievement.dart';
+import '../models/todo.dart';
 import '../providers/achievements_provider.dart';
+import '../providers/app_settings_provider.dart';
 import '../providers/locale_provider.dart';
+import '../providers/todos_provider.dart';
 import '../screens/achievements_screen.dart';
 import '../screens/all_view_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/lists_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/stats_screen.dart';
+import '../services/home_widget_service.dart';
+import '../services/notifications_service.dart';
 import '../theme.dart';
+import 'brio_components.dart';
 import 'todo_editor_sheet.dart';
 
-/// 5탭 BottomNav 메인 셸.
-/// 탭: 홈 / 전체 / 태그 / 성장(통계+업적) / 설정
+/// 4탭 매트 플로팅 셸 (오늘 / 전체 / 컬렉션 / 성장) + 단색 `+` 버튼.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -23,35 +30,75 @@ class MainShell extends ConsumerStatefulWidget {
   ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends ConsumerState<MainShell> {
+class _MainShellState extends ConsumerState<MainShell>
+    with WidgetsBindingObserver {
   int _index = 0;
+
+  /// 처음 방문하는 탭만 지연 마운트해 초기 프레임 생성 비용 최소화.
+  final Set<int> _mountedTabs = {0};
+  Timer? _sideEffectTimer;
 
   @override
   void initState() {
     super.initState();
-    // 업적 잠금 해제 스트림 listen — 홈 탭이 아니어도 알림이 보이도록 셸에서 처리.
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(achievementsProvider.notifier).unlockStream.listen(_onUnlock);
     });
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _sideEffectTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(currentDayProvider.notifier).refresh();
+    }
+  }
+
   void _onUnlock(AchievementDef def) {
     if (!mounted) return;
+    final t = context.brio;
     final localeCode = ref.read(localeProvider)?.languageCode ?? 'ko';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        duration: const Duration(seconds: 4),
         content: Row(
           children: [
-            Text(def.icon, style: const TextStyle(fontSize: 22)),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: t.surfaceSubtle,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(def.icon, style: const TextStyle(fontSize: 18)),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(def.name.forLocale(localeCode)),
-                  Text(def.desc.forLocale(localeCode),
-                      style: const TextStyle(fontSize: 12)),
+                  Text(
+                    '업적 달성 · ${def.name.forLocale(localeCode)}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: t.inkPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    def.desc.forLocale(localeCode),
+                    style: TextStyle(fontSize: 12, color: t.inkSecondary),
+                  ),
                 ],
               ),
             ),
@@ -61,118 +108,334 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
-  void _goToTab(int i) => setState(() => _index = i);
+  void _scheduleSideEffects(List<Todo> todos) {
+    _sideEffectTimer?.cancel();
+    _sideEffectTimer = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      unawaited(ref.read(achievementsProvider.notifier).checkAgainst(todos));
+      unawaited(HomeWidgetService.instance.updateFromTodos(todos));
+      unawaited(_syncOngoingNotification(todos));
+    });
+  }
+
+  Future<void> _syncOngoingNotification(List<Todo> todos) async {
+    final s = ref.read(appSettingsProvider);
+    if (!s.statusBarOngoingEnabled) {
+      await NotificationsService.instance.cancelOngoing();
+      return;
+    }
+    final todayKey = dateKey(DateTime.now());
+    final active = todos
+        .where((t) => t.date == todayKey && !t.completed)
+        .toList()
+      ..sort(compareTodos);
+    await NotificationsService.instance.showOngoing(
+      activeCount: active.length,
+      firstLine: active.isEmpty ? '' : active.first.text,
+    );
+  }
+
+  void _goToTab(int i) {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() {
+      _index = i;
+      _mountedTabs.add(i);
+    });
+  }
 
   Future<void> _openQuickAdd() async {
+    unawaited(HapticFeedback.lightImpact());
     await openTodoEditorSheet(context, ref: ref);
+  }
+
+  Widget _buildTab(int idx) {
+    if (!_mountedTabs.contains(idx)) return const SizedBox.shrink();
+    switch (idx) {
+      case 0:
+        return HomeScreen(onTagToHome: _goToTab);
+      case 1:
+        return const AllViewScreen();
+      case 2:
+        return ListsScreen(onSelectTagDate: (_) => _goToTab(0));
+      case 3:
+      default:
+        return const GrowthScreen();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final t = context.brio;
+
+    ref.listen(todosStreamProvider, (_, next) {
+      final list = next.asData?.value;
+      if (list != null) _scheduleSideEffects(list);
+    });
+
+    final size = MediaQuery.sizeOf(context);
+    final isWide = size.width >= 760 ||
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     final bodyContent = IndexedStack(
       index: _index,
       children: [
-        HomeScreen(onTagToHome: _goToTab),
-        const AllViewScreen(),
-        ListsScreen(onSelectTagDate: (date) {
-          // 태그에서 날짜를 누르면 홈 탭으로 점프 → HomeScreen이 selectedDate를 듣고 있음.
-          _goToTab(0);
-        }),
-        const GrowthScreen(),
-        const SettingsScreen(),
+        for (var i = 0; i < 4; i++) _buildTab(i),
       ],
     );
 
+    if (isWide) {
+      return Scaffold(
+        body: Row(
+          children: [
+            _SideRail(
+              selectedIndex: _index,
+              onSelect: _goToTab,
+              onQuickAdd: _openQuickAdd,
+            ),
+            VerticalDivider(width: 1, color: t.borderSubtle),
+            Expanded(child: bodyContent),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
-      body: isLandscape
-          ? Row(
-              children: [
-                Expanded(child: bodyContent),
-                const VerticalDivider(width: 1, thickness: 0.6),
-                NavigationRail(
-                  selectedIndex: _index,
-                  onDestinationSelected: _goToTab,
-                  destinations: [
-                    const NavigationRailDestination(
-                      icon: Icon(Icons.calendar_today_outlined),
-                      selectedIcon: Icon(Icons.calendar_today),
-                      label: Text('홈'),
-                    ),
-                    const NavigationRailDestination(
-                      icon: Icon(Icons.format_list_bulleted_outlined),
-                      selectedIcon: Icon(Icons.format_list_bulleted),
-                      label: Text('전체'),
-                    ),
-                    const NavigationRailDestination(
-                      icon: Icon(Icons.label_outline),
-                      selectedIcon: Icon(Icons.label),
-                      label: Text('태그'),
-                    ),
-                    const NavigationRailDestination(
-                      icon: Icon(Icons.emoji_events_outlined),
-                      selectedIcon: Icon(Icons.emoji_events),
-                      label: Text('성장'),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.settings_outlined),
-                      selectedIcon: const Icon(Icons.settings),
-                      label: Text(l.settings),
+      extendBody: true,
+      body: bodyContent,
+      bottomNavigationBar: _FloatingBottomDock(
+        selectedIndex: _index,
+        onSelect: _goToTab,
+        onQuickAdd: _openQuickAdd,
+      ),
+    );
+  }
+}
+
+class _NavItem {
+  const _NavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+}
+
+const List<_NavItem> _kNavItems = [
+  _NavItem(
+    icon: Icons.wb_sunny_outlined,
+    selectedIcon: Icons.wb_sunny_rounded,
+    label: '오늘',
+  ),
+  _NavItem(
+    icon: Icons.view_agenda_outlined,
+    selectedIcon: Icons.view_agenda_rounded,
+    label: '전체',
+  ),
+  _NavItem(
+    icon: Icons.grid_view_outlined,
+    selectedIcon: Icons.grid_view_rounded,
+    label: '컬렉션',
+  ),
+  _NavItem(
+    icon: Icons.bar_chart_outlined,
+    selectedIcon: Icons.bar_chart_rounded,
+    label: '성장',
+  ),
+];
+
+class _FloatingBottomDock extends StatelessWidget {
+  const _FloatingBottomDock({
+    required this.selectedIndex,
+    required this.onSelect,
+    required this.onQuickAdd,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onQuickAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.brio;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Container(
+                height: 58,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: BoxDecoration(
+                  color: t.surfaceElevated,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: t.borderSubtle),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: t.isDark ? 0.28 : 0.06,
+                      ),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-              ],
-            )
-          : bodyContent,
-      bottomNavigationBar: isLandscape
-          ? null
-          : NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: _goToTab,
-              destinations: [
-                const NavigationDestination(
-                  icon: Icon(Icons.calendar_today_outlined),
-                  selectedIcon: Icon(Icons.calendar_today),
-                  label: '홈',
+                child: Row(
+                  children: [
+                    for (var i = 0; i < _kNavItems.length; i++)
+                      Expanded(
+                        child: _DockButton(
+                          item: _kNavItems[i],
+                          selected: selectedIndex == i,
+                          onTap: () => onSelect(i),
+                        ),
+                      ),
+                  ],
                 ),
-                const NavigationDestination(
-                  icon: Icon(Icons.format_list_bulleted_outlined),
-                  selectedIcon: Icon(Icons.format_list_bulleted),
-                  label: '전체',
-                ),
-                const NavigationDestination(
-                  icon: Icon(Icons.label_outline),
-                  selectedIcon: Icon(Icons.label),
-                  label: '태그',
-                ),
-                const NavigationDestination(
-                  icon: Icon(Icons.emoji_events_outlined),
-                  selectedIcon: Icon(Icons.emoji_events),
-                  label: '성장',
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.settings_outlined),
-                  selectedIcon: const Icon(Icons.settings),
-                  label: l.settings,
-                ),
-              ],
-            ),
-      floatingActionButton: (_index == 0 || _index == 1)
-          ? FloatingActionButton.extended(
-              onPressed: _openQuickAdd,
-              icon: const Icon(Icons.add),
-              label: const Text(
-                '빠른 추가',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
               ),
-            )
-          : null,
-      floatingActionButtonLocation: isLandscape
-          ? FloatingActionButtonLocation.startFloat
-          : null,
-      // Search bar는 홈 탭의 AppBar에서.
+            ),
+            const SizedBox(width: 10),
+            // 단색 매트 빠른 추가 버튼 (네온 발광/그라데이션 없음)
+            Material(
+              color: t.brandFill,
+              shape: const CircleBorder(),
+              elevation: t.isDark ? 2 : 3,
+              shadowColor: Colors.black.withValues(alpha: 0.25),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onQuickAdd,
+                child: const SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: Icon(
+                    Icons.add_rounded,
+                    color: Colors.white,
+                    size: 27,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DockButton extends StatelessWidget {
+  const _DockButton({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _NavItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.brio;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+        decoration: BoxDecoration(
+          color: selected ? t.surfaceSubtle : Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              selected ? item.selectedIcon : item.icon,
+              size: 20,
+              color: selected ? t.inkPrimary : t.inkMuted,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              item.label,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                color: selected ? t.inkPrimary : t.inkMuted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SideRail extends StatelessWidget {
+  const _SideRail({
+    required this.selectedIndex,
+    required this.onSelect,
+    required this.onQuickAdd,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onQuickAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.brio;
+    return Container(
+      width: 82,
+      color: t.surface,
+      child: SafeArea(
+        right: false,
+        child: Column(
+          children: [
+            const SizedBox(height: 14),
+            Material(
+              color: t.brandFill,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: onQuickAdd,
+                child: const SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(Icons.add_rounded, color: Colors.white, size: 25),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            for (var i = 0; i < _kNavItems.length; i++)
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                child: SizedBox(
+                  height: 54,
+                  width: double.infinity,
+                  child: _DockButton(
+                    item: _kNavItems[i],
+                    selected: selectedIndex == i,
+                    onTap: () => onSelect(i),
+                  ),
+                ),
+              ),
+            const Spacer(),
+            IconButton(
+              tooltip: '설정',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+              ),
+              icon: Icon(Icons.tune_rounded, color: t.inkSecondary),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -190,94 +453,29 @@ class _GrowthScreenState extends State<GrowthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          '성장',
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
+        title: const Text('성장'),
+        actions: const [BrioSettingsButton(), SizedBox(width: 4)],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _GrowthTabButton(
-                    icon: Icons.timeline,
-                    label: '활동 통계',
-                    selected: _mode == 'stats',
-                    color: cs.primary,
-                    onTap: () => setState(() => _mode = 'stats'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _GrowthTabButton(
-                    icon: Icons.emoji_events,
-                    label: '업적 배지',
-                    selected: _mode == 'achievements',
-                    color: BrioColors.secondary,
-                    onTap: () => setState(() => _mode = 'achievements'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: _mode == 'stats'
-                ? const StatsScreen(embedded: true)
-                : const AchievementsScreen(embedded: true),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GrowthTabButton extends StatelessWidget {
-  const _GrowthTabButton({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.color,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 40,
-        decoration: BoxDecoration(
-          color: selected ? color : cs.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+      body: BrioResponsiveCenter(
+        child: Column(
           children: [
-            Icon(
-              icon,
-              size: 16,
-              color: selected ? Colors.white : cs.onSurface,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : cs.onSurface,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: BrioPillTabs<String>(
+                value: _mode,
+                onChanged: (v) => setState(() => _mode = v),
+                items: const [
+                  ('stats', '활동 통계'),
+                  ('achievements', '업적 배지'),
+                ],
               ),
+            ),
+            Expanded(
+              child: _mode == 'stats'
+                  ? const StatsScreen(embedded: true)
+                  : const AchievementsScreen(embedded: true),
             ),
           ],
         ),

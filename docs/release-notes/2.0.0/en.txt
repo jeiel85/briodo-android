@@ -1,0 +1,5 @@
+• Redesigned the entire app UI with a calm, matte graphite dark & light theme.
+• Added 5 accent colors (Blue, Teal, Sage, Terracotta, Mono) and a clean minimal to-do app icon.
+• Added a keyboard-hugging quick composer, continuous entry, #hashtag parsing, swipe-to-complete/undo-delete, and long-press quick actions.
+• Added expandable week/month calendar and 1-tap overdue rescue on Home.
+• Improved cold startup and list rendering speed.
