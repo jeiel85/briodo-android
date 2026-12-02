@@ -6,6 +6,10 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import '../providers/app_settings_provider.dart';
 
+/// 모델 다운로드에 쓸 HTTP 클라이언트를 만든다. 테스트에서는 네트워크 없이 동작하는 클라이언트로 교체한다.
+final modelDownloadHttpClientProvider =
+    Provider<http.Client Function()>((ref) => http.Client.new);
+
 class ModelDownloadState {
   final double progress; // 0.0 to 1.0
   final bool isDownloading;
@@ -45,6 +49,9 @@ class ModelDownloadNotifier extends Notifier<ModelDownloadState> {
   http.Client? _client;
   File? _downloadingFile;
 
+  /// 사용자가 취소했는지. 취소로 연결을 끊으면 응답 스트림이 오류로 끝나므로, 그 오류를 실패로 표시하지 않는다.
+  bool _cancelRequested = false;
+
   @override
   ModelDownloadState build() {
     return ModelDownloadState();
@@ -60,8 +67,9 @@ class ModelDownloadNotifier extends Notifier<ModelDownloadState> {
       return;
     }
 
+    _cancelRequested = false;
     state = ModelDownloadState(isDownloading: true);
-    _client = http.Client();
+    _client = ref.read(modelDownloadHttpClientProvider)();
 
     try {
       dev.log("ModelDownloadNotifier: getting application documents directory");
@@ -132,8 +140,13 @@ class ModelDownloadNotifier extends Notifier<ModelDownloadState> {
         rethrow;
       }
     } catch (e, stackTrace) {
-      dev.log("ModelDownloadNotifier error", error: e, stackTrace: stackTrace);
-      state = state.copyWith(isDownloading: false, error: e.toString());
+      if (_cancelRequested) {
+        dev.log("ModelDownloadNotifier: download cancelled ($e)");
+        state = state.copyWith(isDownloading: false);
+      } else {
+        dev.log("ModelDownloadNotifier error", error: e, stackTrace: stackTrace);
+        state = state.copyWith(isDownloading: false, error: e.toString());
+      }
       if (_downloadingFile != null && _downloadingFile!.existsSync()) {
         try {
           _downloadingFile!.deleteSync();
@@ -148,6 +161,7 @@ class ModelDownloadNotifier extends Notifier<ModelDownloadState> {
 
   void cancelDownload() {
     if (state.isDownloading) {
+      _cancelRequested = true;
       state = state.copyWith(isDownloading: false);
       _client?.close();
       _client = null;

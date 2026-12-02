@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/todo.dart';
@@ -241,7 +242,7 @@ class TodoActions {
     required Todo todo,
   }) async {
     if (todo.recurrence == 'none') return;
-    final next = _nextOccurrenceDate(todo.date, todo.recurrence);
+    final next = nextOccurrenceDate(todo.date, todo.recurrence);
     if (next == null) return;
     if (todo.recurrenceEnd.isNotEmpty &&
         next.compareTo(todo.recurrenceEnd) > 0) {
@@ -279,15 +280,25 @@ class TodoActions {
     _syncPushFor(nextTodo, settings);
   }
 
-  static String? _nextOccurrenceDate(String date, String recurrence) {
+  /// 반복 일정의 다음 날짜(yyyy-MM-dd). 반복이 없거나 알 수 없으면 null.
+  ///
+  /// 일·주 단위는 시간(Duration)이 아니라 달력 날짜로 더한다. 서머타임이 끝나는 날에는 하루가 25시간이라
+  /// `Duration(days: 1)`을 더하면 같은 날 23시가 되어 같은 날짜가 다시 생성된다.
+  /// 월 단위는 다음 달에 그 날이 없으면(예: 1월 31일 → 2월) 다음 달의 마지막 날로 맞춘다.
+  /// 그대로 `DateTime(y, m + 1, 31)`을 쓰면 3월 3일처럼 한 달을 건너뛴다.
+  @visibleForTesting
+  static String? nextOccurrenceDate(String date, String recurrence) {
     final base = parseDateKey(date);
     switch (recurrence) {
       case 'daily':
-        return dateKey(base.add(const Duration(days: 1)));
+        return dateKey(DateTime(base.year, base.month, base.day + 1));
       case 'weekly':
-        return dateKey(base.add(const Duration(days: 7)));
+        return dateKey(DateTime(base.year, base.month, base.day + 7));
       case 'monthly':
-        return dateKey(DateTime(base.year, base.month + 1, base.day));
+        final lastDayOfNextMonth = DateTime(base.year, base.month + 2, 0).day;
+        final day =
+            base.day > lastDayOfNextMonth ? lastDayOfNextMonth : base.day;
+        return dateKey(DateTime(base.year, base.month + 1, day));
       default:
         return null;
     }
