@@ -1,0 +1,3 @@
+• An on-device AI model can now interpret free-form sentences into to-dos (download a model in Settings → Natural language). Your input never leaves the device.
+• Choose a model (light, accurate, or a custom URL), resume interrupted downloads, and try the interpreter right in Settings.
+• A calmer, flatter look with a warm paper tone. The default accent is now Mono.

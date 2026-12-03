@@ -8,7 +8,7 @@
 
 **AI와 Google 캘린더가 손잡은, 가장 빠른 할 일 앱**
 
-[![Version](https://img.shields.io/badge/version-2.0.0-6750a4?style=flat-square)](https://github.com/jeiel85/briodo-android/releases)
+[![Version](https://img.shields.io/badge/version-2.1.0-6750a4?style=flat-square)](https://github.com/jeiel85/briodo-android/releases)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter)](https://flutter.dev)
 [![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&logo=android)](https://play.google.com/store/apps/details?id=app.briodo)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
