@@ -100,5 +100,7 @@ configurations.all {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-    implementation("com.google.mediapipe:tasks-genai:0.10.14")
+    // 기기 내 언어 모델 런타임. MediaPipe LLM Inference(tasks-genai)는 유지보수 전용이 되어 후속인 LiteRT-LM으로 옮겼다.
+    // 0.17 이상은 Kotlin 2.3 이상 컴파일러가 필요하다(settings.gradle.kts의 kotlin.android 버전).
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.0")
 }

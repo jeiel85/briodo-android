@@ -10,6 +10,7 @@ import '../models/todo.dart';
 import '../providers/achievements_provider.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/todos_provider.dart';
+import '../services/ai/on_device_llm.dart';
 import '../services/analytics_service.dart';
 import '../services/calendar_sync_service.dart';
 import '../services/notifications_service.dart';
@@ -203,7 +204,11 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
       if (!mounted) return;
       setState(() => _isParsing = true);
       try {
-        final resultSmart = await TodoParser.parseSmart(text, settings);
+        final resultSmart = await TodoParser.parseSmart(
+          text,
+          settings,
+          runner: ref.read(llmRunnerProvider),
+        );
         if (!mounted || _textCtrl.text != text) return;
         setState(() {
           _parsedResult = resultSmart;
@@ -1093,38 +1098,6 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
   Widget _buildSmartPreview(BrioThemeTokens t) {
     if (widget.initial != null) return const SizedBox.shrink();
 
-    final settings = ref.read(appSettingsProvider);
-    final isOndevice = settings.smartInputEngine == 'ondevice';
-    final modelMissing = settings.onDeviceModelPath.isEmpty;
-
-    if (isOndevice && modelMissing) {
-      final l = AppLocalizations.of(context)!;
-      return Container(
-        margin: const EdgeInsets.only(top: 6),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: t.urgentSoft,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, size: 16, color: t.urgentOnSoft),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                l.modelNotDownloadedWarning,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: t.urgentOnSoft,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     if (_parsedResult == null) return const SizedBox.shrink();
 
     final r = _parsedResult!;
@@ -1150,7 +1123,9 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
               Icon(Icons.bolt_rounded, size: 14, color: t.brand),
               const SizedBox(width: 4),
               Text(
-                '자동 인식',
+                r.byModel
+                    ? AppLocalizations.of(context)!.aiInterpreted
+                    : '자동 인식',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,

@@ -35,7 +35,9 @@
   "errorPrefix": "Error: {detail}",
   "@errorPrefix": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
   "addTodo": "New item",
@@ -72,8 +74,12 @@
   "subtaskProgress": "{done}/{total}",
   "@subtaskProgress": {
     "placeholders": {
-      "done": {"type": "int"},
-      "total": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "search": "Search",
@@ -90,7 +96,9 @@
   "todosCount": "{count} items",
   "@todosCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsThisWeek": "This week",
@@ -102,7 +110,9 @@
   "streakDays": "{days} days",
   "@streakDays": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "onboardTitle1": "Welcome to BrioDo",
@@ -142,7 +152,9 @@
   "migrateDialogBody": "There are {count} items saved on this device.\nMove them to your Google account to view them on other devices.",
   "@migrateDialogBody": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "migrateDeclineButton": "No, just sign in",
@@ -151,48 +163,87 @@
   "snackLoginMigrated": "Signed in. Moved {count} items to your Google account.",
   "@snackLoginMigrated": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "snackLoginFailed": "Sign-in failed: {detail}",
   "@snackLoginFailed": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
   "snackLogoutSuccess": "Signed out. Back to local storage.",
   "snackLogoutFailed": "Sign-out failed: {detail}",
   "@snackLogoutFailed": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
   "webNoGoogleLogin": "Google sign-in is not supported on web yet. Please use the mobile app.",
-  "smartInputSettings": "Smart Input Settings (Offline)",
-  "smartInputEngine": "Parsing Engine",
-  "smartInputEngineLocal": "Local Regex/Keywords",
-  "smartInputEngineOndevice": "On-device LLM (Fully Offline)",
-  "modelStatus": "Model Status",
-  "modelStatusNotDownloaded": "Download Required (~1.35 GB)",
-  "modelStatusDownloading": "Downloading... {progress}% ({speed} MB/s)",
+  "smartInputSettings": "Natural language input",
+  "smartInputEngine": "Parsing method",
+  "smartInputEngineLocal": "Built-in rules",
+  "smartInputEngineOndevice": "On-device AI model",
+  "modelStatus": "Model status",
+  "modelStatusNotDownloaded": "Not downloaded",
+  "modelStatusDownloading": "{progress}% · {speed} MB/s",
   "@modelStatusDownloading": {
     "placeholders": {
-      "progress": { "type": "String" },
-      "speed": { "type": "String" }
+      "progress": {
+        "type": "String"
+      },
+      "speed": {
+        "type": "String"
+      }
     }
   },
-  "modelStatusReady": "Ready (Available)",
-  "modelDownloadUrl": "Model Download URL",
-  "modelDownloadUrlHint": "Enter model download URL",
-  "modelDownloadButton": "Start Download",
-  "modelDeleteButton": "Delete Model",
-  "modelDownloadCancelButton": "Cancel Download",
-  "modelHardwareWarning": "⚠️ On-device LLM might be slow or terminate the app due to RAM limits (at least 4GB RAM recommended) depending on device specs.",
-  "modelNotDownloadedWarning": "On-device LLM model is not on this device. Please download the model in Settings first.",
+  "modelStatusReady": "Ready",
+  "modelDownloadUrl": "Model file URL",
+  "modelDownloadUrlHint": "https://…/model.litertlm",
+  "modelDownloadButton": "Download model",
+  "modelDeleteButton": "Delete model",
+  "modelDownloadCancelButton": "Cancel download",
+  "modelHardwareWarning": "Parsing can take a few seconds depending on the device. If the model fails, the built-in rules are used instead.",
   "smartParsingError": "Smart parsing error: {detail}",
   "@smartParsingError": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
-  }
+  },
+  "aiIntro": "An AI model on this device reads what you type. Nothing you type leaves the device.",
+  "aiModelChoose": "Model",
+  "aiModelLightDesc": "Small and fast · {size}",
+  "aiModelAccurateDesc": "More accurate · {size} · 8 GB RAM or more recommended",
+  "aiModelCustom": "Custom",
+  "aiModelCustomDesc": "Download from a .litertlm file URL",
+  "modelStatusVerifying": "Checking the file…",
+  "modelDownloadButtonSized": "Download model ({size})",
+  "modelDownloadNote": "Wi-Fi is recommended. Keep the app open while it downloads.",
+  "modelDeleteConfirmTitle": "Delete the model?",
+  "modelDeleteConfirmBody": "The model file is removed from this device. To use it again you have to download it again.",
+  "modelErrInvalidUrl": "Enter the URL of a .litertlm file.",
+  "modelErrHttp": "The server did not send the file ({detail}).",
+  "modelErrNetwork": "The connection dropped. Tap again to resume.",
+  "modelErrChecksum": "The downloaded file was damaged and has been removed. Please download it again.",
+  "modelErrStorage": "The file could not be saved. Check your free storage.",
+  "aiTestTitle": "Try it",
+  "aiTestHint": "Dentist tomorrow at 3 pm",
+  "aiTestRun": "Parse",
+  "aiTestRunning": "Parsing…",
+  "aiTestTook": "Took {seconds} s",
+  "aiTestFailed": "The model could not parse this, so the built-in rules result is shown ({detail}).",
+  "aiErrUnsupported": "This device cannot run the AI model.",
+  "aiInterpreted": "AI parsed",
+  "aiTestTitleLabel": "Title",
+  "aiTestDateLabel": "Date",
+  "aiTestTimeLabel": "Time",
+  "aiTestTagsLabel": "Tags"
 }

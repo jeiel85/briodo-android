@@ -867,25 +867,25 @@ abstract class AppLocalizations {
   /// No description provided for @smartInputSettings.
   ///
   /// In ko, this message translates to:
-  /// **'스마트 입력 설정 (오프라인)'**
+  /// **'자연어 해석'**
   String get smartInputSettings;
 
   /// No description provided for @smartInputEngine.
   ///
   /// In ko, this message translates to:
-  /// **'분석 엔진'**
+  /// **'해석 방식'**
   String get smartInputEngine;
 
   /// No description provided for @smartInputEngineLocal.
   ///
   /// In ko, this message translates to:
-  /// **'로컬 정규식/키워드'**
+  /// **'기본 규칙'**
   String get smartInputEngineLocal;
 
   /// No description provided for @smartInputEngineOndevice.
   ///
   /// In ko, this message translates to:
-  /// **'온디바이스 LLM (완전 오프라인)'**
+  /// **'기기 내 AI 모델'**
   String get smartInputEngineOndevice;
 
   /// No description provided for @modelStatus.
@@ -897,37 +897,37 @@ abstract class AppLocalizations {
   /// No description provided for @modelStatusNotDownloaded.
   ///
   /// In ko, this message translates to:
-  /// **'다운로드 필요 (약 1.35 GB)'**
+  /// **'받지 않음'**
   String get modelStatusNotDownloaded;
 
   /// No description provided for @modelStatusDownloading.
   ///
   /// In ko, this message translates to:
-  /// **'다운로드 중... {progress}% ({speed} MB/s)'**
+  /// **'{progress}% · {speed} MB/s'**
   String modelStatusDownloading(String progress, String speed);
 
   /// No description provided for @modelStatusReady.
   ///
   /// In ko, this message translates to:
-  /// **'준비 완료 (사용 가능)'**
+  /// **'사용 가능'**
   String get modelStatusReady;
 
   /// No description provided for @modelDownloadUrl.
   ///
   /// In ko, this message translates to:
-  /// **'모델 다운로드 URL'**
+  /// **'모델 파일 주소'**
   String get modelDownloadUrl;
 
   /// No description provided for @modelDownloadUrlHint.
   ///
   /// In ko, this message translates to:
-  /// **'모델 다운로드 주소를 입력하세요'**
+  /// **'https://…/model.litertlm'**
   String get modelDownloadUrlHint;
 
   /// No description provided for @modelDownloadButton.
   ///
   /// In ko, this message translates to:
-  /// **'다운로드 시작'**
+  /// **'모델 받기'**
   String get modelDownloadButton;
 
   /// No description provided for @modelDeleteButton.
@@ -939,26 +939,188 @@ abstract class AppLocalizations {
   /// No description provided for @modelDownloadCancelButton.
   ///
   /// In ko, this message translates to:
-  /// **'다운로드 취소'**
+  /// **'받기 취소'**
   String get modelDownloadCancelButton;
 
   /// No description provided for @modelHardwareWarning.
   ///
   /// In ko, this message translates to:
-  /// **'⚠️ 온디바이스 LLM은 기기 성능에 따라 작동 속도가 느리거나 가용 RAM 부족(최소 4GB 권장)으로 인해 앱이 종료될 수 있습니다.'**
+  /// **'기기 성능에 따라 해석에 몇 초가 걸릴 수 있어요. 모델이 실패하면 기본 규칙으로 대신해요.'**
   String get modelHardwareWarning;
-
-  /// No description provided for @modelNotDownloadedWarning.
-  ///
-  /// In ko, this message translates to:
-  /// **'온디바이스 LLM 모델이 기기에 없습니다. 설정에서 모델을 먼저 다운로드해야 사용할 수 있습니다.'**
-  String get modelNotDownloadedWarning;
 
   /// No description provided for @smartParsingError.
   ///
   /// In ko, this message translates to:
   /// **'스마트 분석 오류: {detail}'**
   String smartParsingError(String detail);
+
+  /// No description provided for @aiIntro.
+  ///
+  /// In ko, this message translates to:
+  /// **'입력한 문장을 기기 안의 AI 모델이 해석해요. 내용은 기기 밖으로 나가지 않아요.'**
+  String get aiIntro;
+
+  /// No description provided for @aiModelChoose.
+  ///
+  /// In ko, this message translates to:
+  /// **'모델'**
+  String get aiModelChoose;
+
+  /// No description provided for @aiModelLightDesc.
+  ///
+  /// In ko, this message translates to:
+  /// **'가볍고 빠름 · {size}'**
+  String aiModelLightDesc(String size);
+
+  /// No description provided for @aiModelAccurateDesc.
+  ///
+  /// In ko, this message translates to:
+  /// **'더 정확함 · {size} · 램 8GB 이상 권장'**
+  String aiModelAccurateDesc(String size);
+
+  /// No description provided for @aiModelCustom.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 입력'**
+  String get aiModelCustom;
+
+  /// No description provided for @aiModelCustomDesc.
+  ///
+  /// In ko, this message translates to:
+  /// **'.litertlm 파일 주소로 받기'**
+  String get aiModelCustomDesc;
+
+  /// No description provided for @modelStatusVerifying.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 확인 중…'**
+  String get modelStatusVerifying;
+
+  /// No description provided for @modelDownloadButtonSized.
+  ///
+  /// In ko, this message translates to:
+  /// **'모델 받기 ({size})'**
+  String modelDownloadButtonSized(String size);
+
+  /// No description provided for @modelDownloadNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'Wi-Fi에서 받는 것을 권장해요. 받는 동안 앱을 닫지 마세요.'**
+  String get modelDownloadNote;
+
+  /// No description provided for @modelDeleteConfirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'모델을 삭제할까요?'**
+  String get modelDeleteConfirmTitle;
+
+  /// No description provided for @modelDeleteConfirmBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'기기에서 모델 파일을 지워요. 다시 쓰려면 새로 받아야 해요.'**
+  String get modelDeleteConfirmBody;
+
+  /// No description provided for @modelErrInvalidUrl.
+  ///
+  /// In ko, this message translates to:
+  /// **'.litertlm 파일 주소를 입력하세요.'**
+  String get modelErrInvalidUrl;
+
+  /// No description provided for @modelErrHttp.
+  ///
+  /// In ko, this message translates to:
+  /// **'서버에서 파일을 받지 못했어요 ({detail}).'**
+  String modelErrHttp(String detail);
+
+  /// No description provided for @modelErrNetwork.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결이 끊겼어요. 다시 누르면 이어서 받아요.'**
+  String get modelErrNetwork;
+
+  /// No description provided for @modelErrChecksum.
+  ///
+  /// In ko, this message translates to:
+  /// **'받은 파일이 손상되어 지웠어요. 다시 받아 주세요.'**
+  String get modelErrChecksum;
+
+  /// No description provided for @modelErrStorage.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일을 저장하지 못했어요. 저장 공간을 확인하세요.'**
+  String get modelErrStorage;
+
+  /// No description provided for @aiTestTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'해석 시험'**
+  String get aiTestTitle;
+
+  /// No description provided for @aiTestHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'내일 오후 3시 치과 예약'**
+  String get aiTestHint;
+
+  /// No description provided for @aiTestRun.
+  ///
+  /// In ko, this message translates to:
+  /// **'해석해 보기'**
+  String get aiTestRun;
+
+  /// No description provided for @aiTestRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'해석 중…'**
+  String get aiTestRunning;
+
+  /// No description provided for @aiTestTook.
+  ///
+  /// In ko, this message translates to:
+  /// **'{seconds}초 걸림'**
+  String aiTestTook(String seconds);
+
+  /// No description provided for @aiTestFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'모델이 해석하지 못해 기본 규칙 결과를 보여 드려요 ({detail}).'**
+  String aiTestFailed(String detail);
+
+  /// No description provided for @aiErrUnsupported.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기에서는 AI 모델을 실행할 수 없어요.'**
+  String get aiErrUnsupported;
+
+  /// No description provided for @aiInterpreted.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 해석'**
+  String get aiInterpreted;
+
+  /// No description provided for @aiTestTitleLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'제목'**
+  String get aiTestTitleLabel;
+
+  /// No description provided for @aiTestDateLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜'**
+  String get aiTestDateLabel;
+
+  /// No description provided for @aiTestTimeLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'시간'**
+  String get aiTestTimeLabel;
+
+  /// No description provided for @aiTestTagsLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그'**
+  String get aiTestTagsLabel;
 }
 
 class _AppLocalizationsDelegate

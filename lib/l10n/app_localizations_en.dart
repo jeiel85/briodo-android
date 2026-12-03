@@ -418,56 +418,153 @@ class AppLocalizationsEn extends AppLocalizations {
       'Google sign-in is not supported on web yet. Please use the mobile app.';
 
   @override
-  String get smartInputSettings => 'Smart Input Settings (Offline)';
+  String get smartInputSettings => 'Natural language input';
 
   @override
-  String get smartInputEngine => 'Parsing Engine';
+  String get smartInputEngine => 'Parsing method';
 
   @override
-  String get smartInputEngineLocal => 'Local Regex/Keywords';
+  String get smartInputEngineLocal => 'Built-in rules';
 
   @override
-  String get smartInputEngineOndevice => 'On-device LLM (Fully Offline)';
+  String get smartInputEngineOndevice => 'On-device AI model';
 
   @override
-  String get modelStatus => 'Model Status';
+  String get modelStatus => 'Model status';
 
   @override
-  String get modelStatusNotDownloaded => 'Download Required (~1.35 GB)';
+  String get modelStatusNotDownloaded => 'Not downloaded';
 
   @override
   String modelStatusDownloading(String progress, String speed) {
-    return 'Downloading... $progress% ($speed MB/s)';
+    return '$progress% · $speed MB/s';
   }
 
   @override
-  String get modelStatusReady => 'Ready (Available)';
+  String get modelStatusReady => 'Ready';
 
   @override
-  String get modelDownloadUrl => 'Model Download URL';
+  String get modelDownloadUrl => 'Model file URL';
 
   @override
-  String get modelDownloadUrlHint => 'Enter model download URL';
+  String get modelDownloadUrlHint => 'https://…/model.litertlm';
 
   @override
-  String get modelDownloadButton => 'Start Download';
+  String get modelDownloadButton => 'Download model';
 
   @override
-  String get modelDeleteButton => 'Delete Model';
+  String get modelDeleteButton => 'Delete model';
 
   @override
-  String get modelDownloadCancelButton => 'Cancel Download';
+  String get modelDownloadCancelButton => 'Cancel download';
 
   @override
   String get modelHardwareWarning =>
-      '⚠️ On-device LLM might be slow or terminate the app due to RAM limits (at least 4GB RAM recommended) depending on device specs.';
-
-  @override
-  String get modelNotDownloadedWarning =>
-      'On-device LLM model is not on this device. Please download the model in Settings first.';
+      'Parsing can take a few seconds depending on the device. If the model fails, the built-in rules are used instead.';
 
   @override
   String smartParsingError(String detail) {
     return 'Smart parsing error: $detail';
   }
+
+  @override
+  String get aiIntro =>
+      'An AI model on this device reads what you type. Nothing you type leaves the device.';
+
+  @override
+  String get aiModelChoose => 'Model';
+
+  @override
+  String aiModelLightDesc(String size) {
+    return 'Small and fast · $size';
+  }
+
+  @override
+  String aiModelAccurateDesc(String size) {
+    return 'More accurate · $size · 8 GB RAM or more recommended';
+  }
+
+  @override
+  String get aiModelCustom => 'Custom';
+
+  @override
+  String get aiModelCustomDesc => 'Download from a .litertlm file URL';
+
+  @override
+  String get modelStatusVerifying => 'Checking the file…';
+
+  @override
+  String modelDownloadButtonSized(String size) {
+    return 'Download model ($size)';
+  }
+
+  @override
+  String get modelDownloadNote =>
+      'Wi-Fi is recommended. Keep the app open while it downloads.';
+
+  @override
+  String get modelDeleteConfirmTitle => 'Delete the model?';
+
+  @override
+  String get modelDeleteConfirmBody =>
+      'The model file is removed from this device. To use it again you have to download it again.';
+
+  @override
+  String get modelErrInvalidUrl => 'Enter the URL of a .litertlm file.';
+
+  @override
+  String modelErrHttp(String detail) {
+    return 'The server did not send the file ($detail).';
+  }
+
+  @override
+  String get modelErrNetwork => 'The connection dropped. Tap again to resume.';
+
+  @override
+  String get modelErrChecksum =>
+      'The downloaded file was damaged and has been removed. Please download it again.';
+
+  @override
+  String get modelErrStorage =>
+      'The file could not be saved. Check your free storage.';
+
+  @override
+  String get aiTestTitle => 'Try it';
+
+  @override
+  String get aiTestHint => 'Dentist tomorrow at 3 pm';
+
+  @override
+  String get aiTestRun => 'Parse';
+
+  @override
+  String get aiTestRunning => 'Parsing…';
+
+  @override
+  String aiTestTook(String seconds) {
+    return 'Took $seconds s';
+  }
+
+  @override
+  String aiTestFailed(String detail) {
+    return 'The model could not parse this, so the built-in rules result is shown ($detail).';
+  }
+
+  @override
+  String get aiErrUnsupported => 'This device cannot run the AI model.';
+
+  @override
+  String get aiInterpreted => 'AI parsed';
+
+  @override
+  String get aiTestTitleLabel => 'Title';
+
+  @override
+  String get aiTestDateLabel => 'Date';
+
+  @override
+  String get aiTestTimeLabel => 'Time';
+
+  @override
+  String get aiTestTagsLabel => 'Tags';
 }

@@ -35,7 +35,9 @@
   "errorPrefix": "错误: {detail}",
   "@errorPrefix": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
   "addTodo": "新建事项",
@@ -72,8 +74,12 @@
   "subtaskProgress": "{done}/{total}",
   "@subtaskProgress": {
     "placeholders": {
-      "done": {"type": "int"},
-      "total": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "search": "搜索",
@@ -90,7 +96,9 @@
   "todosCount": "{count} 项",
   "@todosCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsThisWeek": "本周",
@@ -102,7 +110,9 @@
   "streakDays": "{days} 天",
   "@streakDays": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "onboardTitle1": "欢迎使用 BrioDo",
@@ -142,7 +152,9 @@
   "migrateDialogBody": "本机当前保存了 {count} 个事项。\n迁移到 Google 账户后可在其他设备查看。",
   "@migrateDialogBody": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "migrateDeclineButton": "否, 仅登录",
@@ -151,21 +163,69 @@
   "snackLoginMigrated": "已登录。已将 {count} 个事项迁移到 Google 账户。",
   "@snackLoginMigrated": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "snackLoginFailed": "登录失败: {detail}",
   "@snackLoginFailed": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
   "snackLogoutSuccess": "已退出登录。回到本地存储。",
   "snackLogoutFailed": "退出登录失败: {detail}",
   "@snackLogoutFailed": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
-  "webNoGoogleLogin": "网页端尚不支持 Google 登录,请使用移动 App。"
+  "webNoGoogleLogin": "网页端尚不支持 Google 登录,请使用移动 App。",
+  "smartInputSettings": "自然语言输入",
+  "smartInputEngine": "解析方式",
+  "smartInputEngineLocal": "基本规则",
+  "smartInputEngineOndevice": "设备端 AI 模型",
+  "aiIntro": "由设备上的 AI 模型解析你输入的句子，内容不会离开设备。",
+  "aiModelChoose": "模型",
+  "aiModelLightDesc": "轻量快速 · {size}",
+  "aiModelAccurateDesc": "更准确 · {size} · 建议 8GB 以上内存",
+  "aiModelCustom": "自定义",
+  "aiModelCustomDesc": "通过 .litertlm 文件地址下载",
+  "modelStatus": "模型状态",
+  "modelStatusNotDownloaded": "未下载",
+  "modelStatusDownloading": "{progress}% · {speed} MB/s",
+  "modelStatusVerifying": "正在检查文件…",
+  "modelStatusReady": "可以使用",
+  "modelDownloadUrl": "模型文件地址",
+  "modelDownloadUrlHint": "https://…/model.litertlm",
+  "modelDownloadButton": "下载模型",
+  "modelDownloadButtonSized": "下载模型 ({size})",
+  "modelDownloadNote": "建议在 Wi-Fi 下下载。下载期间请不要关闭应用。",
+  "modelDeleteButton": "删除模型",
+  "modelDeleteConfirmTitle": "要删除模型吗？",
+  "modelDeleteConfirmBody": "将从设备上删除模型文件。再次使用需要重新下载。",
+  "modelDownloadCancelButton": "取消下载",
+  "modelErrInvalidUrl": "请输入 .litertlm 文件的地址。",
+  "modelErrHttp": "无法从服务器获取文件 ({detail})。",
+  "modelErrNetwork": "连接已断开。再次点击可继续下载。",
+  "modelErrChecksum": "下载的文件已损坏并被删除，请重新下载。",
+  "modelErrStorage": "无法保存文件，请检查存储空间。",
+  "modelHardwareWarning": "根据设备性能，解析可能需要几秒钟。模型失败时会改用基本规则。",
+  "aiTestTitle": "解析测试",
+  "aiTestHint": "明天下午3点 牙医预约",
+  "aiTestRun": "试着解析",
+  "aiTestRunning": "解析中…",
+  "aiTestTook": "用时 {seconds} 秒",
+  "aiTestFailed": "模型未能解析，显示基本规则的结果 ({detail})。",
+  "aiErrUnsupported": "此设备无法运行 AI 模型。",
+  "aiInterpreted": "AI 解析",
+  "aiTestTitleLabel": "标题",
+  "aiTestDateLabel": "日期",
+  "aiTestTimeLabel": "时间",
+  "aiTestTagsLabel": "标签"
 }

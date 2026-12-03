@@ -35,7 +35,9 @@
   "errorPrefix": "エラー: {detail}",
   "@errorPrefix": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
   "addTodo": "予定を追加",
@@ -72,8 +74,12 @@
   "subtaskProgress": "{done}/{total}",
   "@subtaskProgress": {
     "placeholders": {
-      "done": {"type": "int"},
-      "total": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "search": "検索",
@@ -90,7 +96,9 @@
   "todosCount": "{count}件",
   "@todosCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsThisWeek": "今週",
@@ -102,7 +110,9 @@
   "streakDays": "{days}日",
   "@streakDays": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "onboardTitle1": "BrioDoへようこそ",
@@ -142,7 +152,9 @@
   "migrateDialogBody": "この端末に保存されている予定が {count} 件あります。\nGoogleアカウントに移動すると他の端末でも同じ予定を見られます。",
   "@migrateDialogBody": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "migrateDeclineButton": "いいえ、ログインのみ",
@@ -151,21 +163,69 @@
   "snackLoginMigrated": "ログインしました。予定 {count} 件をGoogleアカウントに移動しました。",
   "@snackLoginMigrated": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "snackLoginFailed": "ログイン失敗: {detail}",
   "@snackLoginFailed": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
   "snackLogoutSuccess": "ログアウトしました。ローカル保存に戻ります。",
   "snackLogoutFailed": "ログアウト失敗: {detail}",
   "@snackLogoutFailed": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
-  "webNoGoogleLogin": "ウェブではまだGoogleログインに対応していません。モバイルアプリをご利用ください。"
+  "webNoGoogleLogin": "ウェブではまだGoogleログインに対応していません。モバイルアプリをご利用ください。",
+  "smartInputSettings": "自然言語入力",
+  "smartInputEngine": "解析方法",
+  "smartInputEngineLocal": "基本ルール",
+  "smartInputEngineOndevice": "端末内AIモデル",
+  "aiIntro": "入力した文を端末内のAIモデルが解析します。内容が端末の外に出ることはありません。",
+  "aiModelChoose": "モデル",
+  "aiModelLightDesc": "軽くて速い · {size}",
+  "aiModelAccurateDesc": "より正確 · {size} · RAM 8GB以上を推奨",
+  "aiModelCustom": "直接入力",
+  "aiModelCustomDesc": ".litertlmファイルのURLから取得",
+  "modelStatus": "モデルの状態",
+  "modelStatusNotDownloaded": "未ダウンロード",
+  "modelStatusDownloading": "{progress}% · {speed} MB/s",
+  "modelStatusVerifying": "ファイルを確認中…",
+  "modelStatusReady": "使用可能",
+  "modelDownloadUrl": "モデルファイルのURL",
+  "modelDownloadUrlHint": "https://…/model.litertlm",
+  "modelDownloadButton": "モデルをダウンロード",
+  "modelDownloadButtonSized": "モデルをダウンロード ({size})",
+  "modelDownloadNote": "Wi-Fiでのダウンロードをおすすめします。ダウンロード中はアプリを閉じないでください。",
+  "modelDeleteButton": "モデルを削除",
+  "modelDeleteConfirmTitle": "モデルを削除しますか？",
+  "modelDeleteConfirmBody": "端末からモデルファイルを削除します。もう一度使うには再ダウンロードが必要です。",
+  "modelDownloadCancelButton": "ダウンロードをキャンセル",
+  "modelErrInvalidUrl": ".litertlmファイルのURLを入力してください。",
+  "modelErrHttp": "サーバーからファイルを取得できませんでした ({detail})。",
+  "modelErrNetwork": "接続が切れました。もう一度押すと続きから再開します。",
+  "modelErrChecksum": "ダウンロードしたファイルが壊れていたため削除しました。もう一度ダウンロードしてください。",
+  "modelErrStorage": "ファイルを保存できませんでした。空き容量を確認してください。",
+  "modelHardwareWarning": "端末の性能によっては解析に数秒かかります。モデルが失敗した場合は基本ルールで代用します。",
+  "aiTestTitle": "解析テスト",
+  "aiTestHint": "明日の午後3時 歯医者の予約",
+  "aiTestRun": "解析してみる",
+  "aiTestRunning": "解析中…",
+  "aiTestTook": "{seconds}秒",
+  "aiTestFailed": "モデルが解析できなかったため、基本ルールの結果を表示します ({detail})。",
+  "aiErrUnsupported": "この端末ではAIモデルを実行できません。",
+  "aiInterpreted": "AI解析",
+  "aiTestTitleLabel": "タイトル",
+  "aiTestDateLabel": "日付",
+  "aiTestTimeLabel": "時間",
+  "aiTestTagsLabel": "タグ"
 }

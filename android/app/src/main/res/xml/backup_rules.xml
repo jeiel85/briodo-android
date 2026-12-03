@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 이하 자동 백업 규칙. 내려받은 언어 모델(0.5~1.6GB)은 백업 한도(25MB)를 넘겨
+     할 일 데이터 백업까지 실패시키므로 뺀다. 모델은 설정에서 다시 받을 수 있다. -->
+<full-backup-content>
+    <exclude domain="root" path="app_flutter/models/" />
+</full-backup-content>

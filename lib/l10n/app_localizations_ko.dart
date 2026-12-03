@@ -408,56 +408,148 @@ class AppLocalizationsKo extends AppLocalizations {
       '웹에서는 아직 Google 로그인이 지원되지 않습니다. 모바일 앱에서 사용해 주세요.';
 
   @override
-  String get smartInputSettings => '스마트 입력 설정 (오프라인)';
+  String get smartInputSettings => '자연어 해석';
 
   @override
-  String get smartInputEngine => '분석 엔진';
+  String get smartInputEngine => '해석 방식';
 
   @override
-  String get smartInputEngineLocal => '로컬 정규식/키워드';
+  String get smartInputEngineLocal => '기본 규칙';
 
   @override
-  String get smartInputEngineOndevice => '온디바이스 LLM (완전 오프라인)';
+  String get smartInputEngineOndevice => '기기 내 AI 모델';
 
   @override
   String get modelStatus => '모델 상태';
 
   @override
-  String get modelStatusNotDownloaded => '다운로드 필요 (약 1.35 GB)';
+  String get modelStatusNotDownloaded => '받지 않음';
 
   @override
   String modelStatusDownloading(String progress, String speed) {
-    return '다운로드 중... $progress% ($speed MB/s)';
+    return '$progress% · $speed MB/s';
   }
 
   @override
-  String get modelStatusReady => '준비 완료 (사용 가능)';
+  String get modelStatusReady => '사용 가능';
 
   @override
-  String get modelDownloadUrl => '모델 다운로드 URL';
+  String get modelDownloadUrl => '모델 파일 주소';
 
   @override
-  String get modelDownloadUrlHint => '모델 다운로드 주소를 입력하세요';
+  String get modelDownloadUrlHint => 'https://…/model.litertlm';
 
   @override
-  String get modelDownloadButton => '다운로드 시작';
+  String get modelDownloadButton => '모델 받기';
 
   @override
   String get modelDeleteButton => '모델 삭제';
 
   @override
-  String get modelDownloadCancelButton => '다운로드 취소';
+  String get modelDownloadCancelButton => '받기 취소';
 
   @override
   String get modelHardwareWarning =>
-      '⚠️ 온디바이스 LLM은 기기 성능에 따라 작동 속도가 느리거나 가용 RAM 부족(최소 4GB 권장)으로 인해 앱이 종료될 수 있습니다.';
-
-  @override
-  String get modelNotDownloadedWarning =>
-      '온디바이스 LLM 모델이 기기에 없습니다. 설정에서 모델을 먼저 다운로드해야 사용할 수 있습니다.';
+      '기기 성능에 따라 해석에 몇 초가 걸릴 수 있어요. 모델이 실패하면 기본 규칙으로 대신해요.';
 
   @override
   String smartParsingError(String detail) {
     return '스마트 분석 오류: $detail';
   }
+
+  @override
+  String get aiIntro => '입력한 문장을 기기 안의 AI 모델이 해석해요. 내용은 기기 밖으로 나가지 않아요.';
+
+  @override
+  String get aiModelChoose => '모델';
+
+  @override
+  String aiModelLightDesc(String size) {
+    return '가볍고 빠름 · $size';
+  }
+
+  @override
+  String aiModelAccurateDesc(String size) {
+    return '더 정확함 · $size · 램 8GB 이상 권장';
+  }
+
+  @override
+  String get aiModelCustom => '직접 입력';
+
+  @override
+  String get aiModelCustomDesc => '.litertlm 파일 주소로 받기';
+
+  @override
+  String get modelStatusVerifying => '파일 확인 중…';
+
+  @override
+  String modelDownloadButtonSized(String size) {
+    return '모델 받기 ($size)';
+  }
+
+  @override
+  String get modelDownloadNote => 'Wi-Fi에서 받는 것을 권장해요. 받는 동안 앱을 닫지 마세요.';
+
+  @override
+  String get modelDeleteConfirmTitle => '모델을 삭제할까요?';
+
+  @override
+  String get modelDeleteConfirmBody => '기기에서 모델 파일을 지워요. 다시 쓰려면 새로 받아야 해요.';
+
+  @override
+  String get modelErrInvalidUrl => '.litertlm 파일 주소를 입력하세요.';
+
+  @override
+  String modelErrHttp(String detail) {
+    return '서버에서 파일을 받지 못했어요 ($detail).';
+  }
+
+  @override
+  String get modelErrNetwork => '연결이 끊겼어요. 다시 누르면 이어서 받아요.';
+
+  @override
+  String get modelErrChecksum => '받은 파일이 손상되어 지웠어요. 다시 받아 주세요.';
+
+  @override
+  String get modelErrStorage => '파일을 저장하지 못했어요. 저장 공간을 확인하세요.';
+
+  @override
+  String get aiTestTitle => '해석 시험';
+
+  @override
+  String get aiTestHint => '내일 오후 3시 치과 예약';
+
+  @override
+  String get aiTestRun => '해석해 보기';
+
+  @override
+  String get aiTestRunning => '해석 중…';
+
+  @override
+  String aiTestTook(String seconds) {
+    return '$seconds초 걸림';
+  }
+
+  @override
+  String aiTestFailed(String detail) {
+    return '모델이 해석하지 못해 기본 규칙 결과를 보여 드려요 ($detail).';
+  }
+
+  @override
+  String get aiErrUnsupported => '이 기기에서는 AI 모델을 실행할 수 없어요.';
+
+  @override
+  String get aiInterpreted => 'AI 해석';
+
+  @override
+  String get aiTestTitleLabel => '제목';
+
+  @override
+  String get aiTestDateLabel => '날짜';
+
+  @override
+  String get aiTestTimeLabel => '시간';
+
+  @override
+  String get aiTestTagsLabel => '태그';
 }
