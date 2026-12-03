@@ -21,7 +21,7 @@
 
 ## BrioDo가 뭔가요
 
-자연어 한 줄을 던지면 **Gemini AI**가 날짜·시간·우선순위·태그를 알아서 채워주는 할 일 앱입니다. 입력한 일정은 **Google 캘린더**와 양방향으로 동기화되고, 인터넷이 없어도 **오프라인 우선**으로 빠릿하게 동작합니다. 로그인 없이도 **게스트 모드**로 바로 사용할 수 있어요.
+자연어 한 줄을 던지면 날짜·시간·우선순위·태그를 알아서 채워주는 할 일 앱입니다. 기본은 규칙 기반 해석이고, 원하면 **기기 안에서 도는 AI 모델**을 받아 더 자유로운 문장도 해석합니다(입력 내용은 기기 밖으로 나가지 않습니다). 입력한 일정은 **Google 캘린더**와 양방향으로 동기화되고, 인터넷이 없어도 **오프라인 우선**으로 빠릿하게 동작합니다. 로그인 없이도 **게스트 모드**로 바로 사용할 수 있어요.
 
 > *"내일 오전 10시 팀 미팅"* → BrioDo가 알아서 **2026-05-26 10:00 / 우선순위: 보통 / 태그: #업무** 로 만들어 줍니다.
 
@@ -29,7 +29,7 @@
 
 | | |
 |---|---|
-| 🤖 **AI 자연어 입력** | Gemini 2.5 Flash가 한 줄 입력에서 날짜·태그·우선순위 추출 |
+| 🤖 **자연어 입력** | 한 줄 입력에서 날짜·태그·우선순위 추출 — 규칙 기반, 또는 기기 내 AI 모델(설정 → 자연어 해석에서 내려받기) |
 | 🎤 **음성 인식** | Android 네이티브 STT — 말로 던지면 할 일이 생성 |
 | 📅 **Google 캘린더 양방향 동기화** | 전용 "BrioDo" 캘린더로 깔끔하게 분리 |
 | 🌐 **오프라인 우선** | SQLite 로컬 캐시 → 온라인 복귀 시 자동 머지 |
@@ -65,8 +65,23 @@
 - **Riverpod 3** — 상태 관리
 - **Firebase** — Auth · Firestore · Analytics
 - **Google Calendar API** — 양방향 동기화
-- **Gemini 2.5 Flash** — 자연어 → 구조화 데이터
+- **LiteRT-LM** (`litertlm-android`) — 기기 내 언어 모델로 자연어 → 구조화 데이터. 아래 "기기 내 AI" 참고
 - `flutter_local_notifications` · `home_widget` · `table_calendar` · `fl_chart`
+
+## 기기 내 AI
+
+설정 → 자연어 해석에서 "기기 내 AI 모델"을 고르고 모델을 내려받으면, 할 일 입력을 기기 안에서 해석합니다. 서버로 보내는 것은 없습니다.
+
+| 모델 | 크기 | 비고 |
+|---|---|---|
+| Qwen3.5 0.8B (기본) | 약 0.5 GB | 가볍고 빠름 |
+| Qwen2.5 1.5B Instruct | 약 1.6 GB | 더 정확, 램 6 GB 이상 권장 |
+| 직접 주소 | — | `.litertlm` 파일의 http(s) 주소 |
+
+- 두 모델 모두 Apache-2.0이고, Hugging Face의 고정된 커밋에서 받아 크기와 SHA-256을 확인합니다. 받다가 끊기면 이어서 받습니다.
+- 해석은 규칙 기반 결과를 뼈대로 하고, 모델 응답은 검증을 거쳐 빈 곳만 채웁니다. 모델이 실패하거나 엉뚱한 답을 내면 규칙 결과를 그대로 씁니다.
+- 런타임은 LiteRT-LM입니다. 이전의 MediaPipe LLM Inference(`tasks-genai`)는 유지보수 단계라 교체했습니다. LiteRT-LM AAR은 arm64-v8a·x86_64만 지원하므로 32비트 기기에서는 "지원하지 않는 기기"로 안내하고 규칙 기반으로 동작합니다.
+- 모델 파일은 앱 문서 폴더의 `models/`에 두며 Android 백업에서 제외합니다.
 
 ## 빌드 및 실행
 
@@ -79,7 +94,7 @@ flutter build appbundle --release           # AAB (Play Store용)
 
 빌드 산출물: `build/app/outputs/flutter-apk/` · `build/app/outputs/bundle/release/`
 
-> 🔑 Firebase / Google Sign-In / Gemini API 키는 별도 `.env` 와 `android/app/google-services.json` 이 필요합니다.
+> 🔑 Firebase / Google Sign-In 설정은 별도 `.env` 와 `android/app/google-services.json` 이 필요합니다.
 
 릴리스 서명은 저장소 루트 `keystore.properties`(git 제외, `.keystore/blenddo-release.jks`를 가리킴)에서 읽고, 환경 변수 `BRIODO_UPLOAD_STORE_FILE`·`BRIODO_UPLOAD_STORE_PASSWORD`·`BRIODO_UPLOAD_KEY_ALIAS`·`BRIODO_UPLOAD_KEY_PASSWORD`가 있으면 그쪽이 우선합니다(CI용). 둘 다 없으면 debug 키로 서명됩니다.
 
@@ -109,7 +124,7 @@ lib/
 ├── models/        # Task · Tag · Achievement · …
 ├── providers/     # Riverpod providers
 ├── screens/       # Today · Tasks · Collection · Settings
-├── services/      # Gemini · Calendar · Notifications · HomeWidget
+├── services/      # 자연어 해석(ai/) · 모델 다운로드 · Calendar · Notifications · HomeWidget
 ├── widgets/       # 재사용 UI
 └── l10n/          # ko / en / ja / zh
 ```
