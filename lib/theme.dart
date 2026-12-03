@@ -1,3 +1,5 @@
+// Flutter 3.41에서는 material이 같은 이름을 내보내 경고가 나지만, 이후 버전은 이 import가 필요하다.
+// ignore: unnecessary_import
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
