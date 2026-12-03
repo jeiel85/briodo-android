@@ -60,7 +60,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                         '명예의 전당',
                         style: TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: t.inkPrimary,
                         ),
                       ),
@@ -79,7 +79,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                               '업적 달성률',
                               style: TextStyle(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 color: t.inkSecondary,
                               ),
                             ),
@@ -88,7 +88,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                               '$unlockedCount / ${kAchievementDefs.length} 배지',
                               style: BrioNumStyle.of(
                                 fontSize: 22,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w700,
                                 color: t.inkPrimary,
                               ),
                             ),
@@ -115,7 +115,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                           '${(progress * 100).round()}%',
                           style: BrioNumStyle.of(
                             fontSize: 12,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: t.inkPrimary,
                           ),
                         ),
@@ -221,7 +221,7 @@ class _BadgeCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: unlocked ? t.inkPrimary : t.inkMuted,
                   ),
                 ),
@@ -249,7 +249,7 @@ class _BadgeCard extends StatelessWidget {
               unlocked ? '달성' : '잠김',
               style: TextStyle(
                 fontSize: 10.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: unlocked ? t.successOnSoft : t.inkMuted,
               ),
             ),

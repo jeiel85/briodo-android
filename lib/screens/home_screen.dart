@@ -363,7 +363,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
               sliver: SliverList.separated(
                 itemCount: activeTodos.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                separatorBuilder: (_, _) => const SizedBox.shrink(),
                 itemBuilder: (_, i) => BrioSwipeableTodoTile(
                   todo: activeTodos[i],
                   onTagTap: (tag) => setState(() =>
@@ -395,7 +395,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           '완료됨',
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: t.inkSecondary,
                           ),
                         ),
@@ -411,7 +411,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             '${doneTodos.length}',
                             style: BrioNumStyle.of(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: t.successOnSoft,
                             ),
                           ),
@@ -427,7 +427,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
                 sliver: SliverList.separated(
                   itemCount: doneTodos.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox.shrink(),
                   itemBuilder: (_, i) => BrioSwipeableTodoTile(
                     todo: doneTodos[i],
                     onTagTap: (tag) => setState(() =>
@@ -484,11 +484,11 @@ class _DailyCommandHeader extends StatelessWidget {
 
     final String subtitle;
     if (totalCount == 0) {
-      subtitle = '여유로운 하루 · 가볍게 일정을 잡아보세요';
+      subtitle = '잡힌 일정이 없어요';
     } else if (remaining == 0) {
-      subtitle = '모든 계획을 완벽하게 마쳤어요!';
+      subtitle = '$totalCount개 모두 끝냈어요';
     } else {
-      subtitle = '남은 할 일 $remaining개 · 한 걸음씩 해내요';
+      subtitle = '남은 할 일 $remaining개';
     }
 
     return BrioCard(
@@ -500,54 +500,15 @@ class _DailyCommandHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: diff == 0 ? t.brandSoft : t.surfaceSubtle,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        relLabel,
-                        style: BrioNumStyle.of(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: diff == 0 ? t.brandOnSoft : t.inkSecondary,
-                        ),
-                      ),
-                    ),
-                    if (streak > 0) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: t.surfaceSubtle,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.local_fire_department_rounded,
-                                size: 12, color: t.warning),
-                            const SizedBox(width: 3),
-                            Text(
-                              '$streak일',
-                              style: BrioNumStyle.of(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: t.inkSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
+                Text(
+                  streak > 0 ? '$relLabel · 연속 $streak일' : relLabel,
+                  style: BrioNumStyle.of(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: t.inkSecondary,
+                  ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 2),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -559,7 +520,7 @@ class _DailyCommandHeader extends StatelessWidget {
                         '${d.month}월 ${d.day}일',
                         style: BrioNumStyle.of(
                           fontSize: 22,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           color: t.inkPrimary,
                           letterSpacing: -0.5,
                         ),
@@ -569,7 +530,7 @@ class _DailyCommandHeader extends StatelessWidget {
                         wd[(d.weekday - 1) % 7],
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: t.inkSecondary,
                         ),
                       ),
@@ -581,7 +542,7 @@ class _DailyCommandHeader extends StatelessWidget {
                   subtitle,
                   style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: remaining == 0 && totalCount > 0
                         ? t.success
                         : t.inkSecondary,
@@ -600,7 +561,7 @@ class _DailyCommandHeader extends StatelessWidget {
                     '0/0',
                     style: BrioNumStyle.of(
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: t.inkMuted,
                     ),
                   )
@@ -610,7 +571,7 @@ class _DailyCommandHeader extends StatelessWidget {
                         '$completedCount/$totalCount',
                         style: BrioNumStyle.of(
                           fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: t.inkPrimary,
                         ),
                       ),
@@ -668,7 +629,7 @@ class _CalendarPanel extends StatelessWidget {
                     '${focused.year}년 ${focused.month}월',
                     style: BrioNumStyle.of(
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: t.inkPrimary,
                     ),
                   ),
@@ -705,7 +666,7 @@ class _CalendarPanel extends StatelessWidget {
                         expanded ? '주간' : '월간',
                         style: TextStyle(
                           fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: expanded ? t.brandOnSoft : t.inkSecondary,
                         ),
                       ),
@@ -777,7 +738,7 @@ class _CalendarPanel extends StatelessWidget {
                                   dayLabels[i],
                                   style: TextStyle(
                                     fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     color: isSelected
                                         ? Colors.white.withValues(alpha: 0.85)
                                         : (i >= 5 ? t.inkMuted : t.inkSecondary),
@@ -788,7 +749,7 @@ class _CalendarPanel extends StatelessWidget {
                                   '${d.day}',
                                   style: BrioNumStyle.of(
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     color: isSelected
                                         ? Colors.white
                                         : isToday
@@ -840,12 +801,12 @@ class _CalendarPanel extends StatelessWidget {
                 dowTextFormatter: (d, _) => dayLabels[(d.weekday - 1) % 7],
                 weekdayStyle: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: t.inkSecondary,
                 ),
                 weekendStyle: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: t.inkMuted,
                 ),
               ),
@@ -853,12 +814,12 @@ class _CalendarPanel extends StatelessWidget {
                 outsideDaysVisible: false,
                 defaultTextStyle: BrioNumStyle.of(
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   color: t.inkPrimary,
                 ),
                 weekendTextStyle: BrioNumStyle.of(
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   color: t.inkSecondary,
                 ),
                 selectedDecoration: BoxDecoration(
@@ -871,7 +832,7 @@ class _CalendarPanel extends StatelessWidget {
                 ),
                 todayTextStyle: BrioNumStyle.of(
                   fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: t.brandOnSoft,
                 ),
               ),
@@ -946,7 +907,7 @@ class _OverdueRescueCard extends StatelessWidget {
                     '밀린 할 일 ${overdue.length}개',
                     style: BrioNumStyle.of(
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: t.inkPrimary,
                     ),
                   ),
@@ -964,7 +925,7 @@ class _OverdueRescueCard extends StatelessWidget {
                 ),
                 child: const Text(
                   '오늘로 옮기기',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                 ),
               ),
               const SizedBox(width: 4),
@@ -1008,7 +969,7 @@ class _OverdueRescueCard extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 12.5,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.w500,
                                       color: t.inkSecondary,
                                     ),
                                   ),
@@ -1031,7 +992,7 @@ class _OverdueRescueCard extends StatelessWidget {
                               '외 ${overdue.length - 4}개 더 있음',
                               style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 color: t.inkMuted,
                               ),
                             ),
@@ -1077,7 +1038,7 @@ class _QuickCaptureBar extends StatelessWidget {
               "할 일 빠르게 추가 · '내일 오후 3시 치과 !!'",
               style: TextStyle(
                 fontSize: 13.5,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 color: t.inkMuted,
               ),
               overflow: TextOverflow.ellipsis,
@@ -1122,7 +1083,7 @@ class _FilterChipPill extends StatelessWidget {
           label,
           style: BrioNumStyle.of(
             fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: selected ? t.brandOnSoft : t.inkSecondary,
           ),
         ),

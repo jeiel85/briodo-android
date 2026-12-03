@@ -93,7 +93,7 @@ class _Label extends StatelessWidget {
         text,
         style: TextStyle(
           fontSize: 12,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
           color: context.brio.inkSecondary,
         ),
       );
@@ -218,7 +218,7 @@ class _ModelRow extends StatelessWidget {
                       title,
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         color: t.inkPrimary,
                       ),
                     ),
@@ -319,7 +319,7 @@ class _ModelStatus extends ConsumerWidget {
               statusText,
               style: BrioNumStyle.of(
                 fontSize: 12.5,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 color: statusColor,
               ),
             ),
@@ -517,7 +517,7 @@ class _ResultLine extends StatelessWidget {
               value,
               style: BrioNumStyle.of(
                 fontSize: 13,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 color: t.inkPrimary,
               ),
             ),

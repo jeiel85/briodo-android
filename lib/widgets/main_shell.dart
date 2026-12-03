@@ -22,7 +22,7 @@ import '../theme.dart';
 import 'brio_components.dart';
 import 'todo_editor_sheet.dart';
 
-/// 4탭 매트 플로팅 셸 (오늘 / 전체 / 컬렉션 / 성장) + 단색 `+` 버튼.
+/// 4탭 셸 (오늘 / 전체 / 컬렉션 / 성장)과 `+` 버튼.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -90,7 +90,7 @@ class _MainShellState extends ConsumerState<MainShell>
                     '업적 달성 · ${def.name.forLocale(localeCode)}',
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: t.inkPrimary,
                     ),
                   ),
@@ -200,7 +200,6 @@ class _MainShellState extends ConsumerState<MainShell>
     }
 
     return Scaffold(
-      extendBody: true,
       body: bodyContent,
       bottomNavigationBar: _FloatingBottomDock(
         selectedIndex: _index,
@@ -224,23 +223,23 @@ class _NavItem {
 
 const List<_NavItem> _kNavItems = [
   _NavItem(
-    icon: Icons.wb_sunny_outlined,
-    selectedIcon: Icons.wb_sunny_rounded,
+    icon: Icons.today_outlined,
+    selectedIcon: Icons.today_rounded,
     label: '오늘',
   ),
   _NavItem(
-    icon: Icons.view_agenda_outlined,
-    selectedIcon: Icons.view_agenda_rounded,
+    icon: Icons.format_list_bulleted_rounded,
+    selectedIcon: Icons.format_list_bulleted_rounded,
     label: '전체',
   ),
   _NavItem(
-    icon: Icons.grid_view_outlined,
-    selectedIcon: Icons.grid_view_rounded,
+    icon: Icons.label_outline_rounded,
+    selectedIcon: Icons.label_rounded,
     label: '컬렉션',
   ),
   _NavItem(
-    icon: Icons.bar_chart_outlined,
-    selectedIcon: Icons.bar_chart_rounded,
+    icon: Icons.insights_outlined,
+    selectedIcon: Icons.insights_rounded,
     label: '성장',
   ),
 ];
@@ -259,66 +258,48 @@ class _FloatingBottomDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.brio;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Container(
-                height: 58,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                decoration: BoxDecoration(
-                  color: t.surfaceElevated,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: t.borderSubtle),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: t.isDark ? 0.28 : 0.06,
-                      ),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
+    // 화면 아래에 붙은 납작한 바. 위쪽 가는 선으로만 본문과 나눈다.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.canvas,
+        border: Border(top: BorderSide(color: t.borderSubtle)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 60,
+          child: Row(
+            children: [
+              const SizedBox(width: 4),
+              for (var i = 0; i < _kNavItems.length; i++)
+                Expanded(
+                  child: _DockButton(
+                    item: _kNavItems[i],
+                    selected: selectedIndex == i,
+                    onTap: () => onSelect(i),
+                  ),
+                ),
+              const SizedBox(width: 8),
+              Material(
+                color: t.brandFill,
+                borderRadius: BorderRadius.circular(10),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: onQuickAdd,
+                  child: const SizedBox(
+                    width: 48,
+                    height: 44,
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 24,
                     ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < _kNavItems.length; i++)
-                      Expanded(
-                        child: _DockButton(
-                          item: _kNavItems[i],
-                          selected: selectedIndex == i,
-                          onTap: () => onSelect(i),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            // 단색 매트 빠른 추가 버튼 (네온 발광/그라데이션 없음)
-            Material(
-              color: t.brandFill,
-              shape: const CircleBorder(),
-              elevation: t.isDark ? 2 : 3,
-              shadowColor: Colors.black.withValues(alpha: 0.25),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onQuickAdd,
-                child: const SizedBox(
-                  width: 56,
-                  height: 56,
-                  child: Icon(
-                    Icons.add_rounded,
-                    color: Colors.white,
-                    size: 27,
                   ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: 12),
+            ],
+          ),
         ),
       ),
     );
@@ -342,33 +323,24 @@ class _DockButton extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-        margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
-        decoration: BoxDecoration(
-          color: selected ? t.surfaceSubtle : Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              selected ? item.selectedIcon : item.icon,
-              size: 20,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            selected ? item.selectedIcon : item.icon,
+            size: 21,
+            color: selected ? t.inkPrimary : t.inkMuted,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            item.label,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
               color: selected ? t.inkPrimary : t.inkMuted,
             ),
-            const SizedBox(height: 2),
-            Text(
-              item.label,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                color: selected ? t.inkPrimary : t.inkMuted,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -398,9 +370,9 @@ class _SideRail extends StatelessWidget {
             const SizedBox(height: 14),
             Material(
               color: t.brandFill,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
               child: InkWell(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(10),
                 onTap: onQuickAdd,
                 child: const SizedBox(
                   width: 48,

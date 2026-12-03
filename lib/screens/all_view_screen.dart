@@ -126,7 +126,7 @@ class _AllViewScreenState extends ConsumerState<AllViewScreen> {
                           entry.$2,
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: _status == entry.$1
                                 ? t.brandOnSoft
                                 : t.inkSecondary,
@@ -245,7 +245,7 @@ class _DateTimelineGroup extends StatelessWidget {
                   formatRelativeDateLabel(date),
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: isToday
                         ? t.brand
                         : isOverdueGroup
@@ -267,7 +267,7 @@ class _DateTimelineGroup extends StatelessWidget {
                   '$doneCount/${todos.length}',
                   style: BrioNumStyle.of(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: doneCount == todos.length
                         ? t.successOnSoft
                         : t.inkSecondary,
