@@ -406,56 +406,150 @@ class AppLocalizationsJa extends AppLocalizations {
   String get webNoGoogleLogin => 'ウェブではまだGoogleログインに対応していません。モバイルアプリをご利用ください。';
 
   @override
-  String get smartInputSettings => '스마트 입력 설정 (오프라인)';
+  String get smartInputSettings => '自然言語入力';
 
   @override
-  String get smartInputEngine => '분석 엔진';
+  String get smartInputEngine => '解析方法';
 
   @override
-  String get smartInputEngineLocal => '로컬 정규식/키워드';
+  String get smartInputEngineLocal => '基本ルール';
 
   @override
-  String get smartInputEngineOndevice => '온디바이스 LLM (완전 오프라인)';
+  String get smartInputEngineOndevice => '端末内AIモデル';
 
   @override
-  String get modelStatus => '모델 상태';
+  String get modelStatus => 'モデルの状態';
 
   @override
-  String get modelStatusNotDownloaded => '다운로드 필요 (약 1.35 GB)';
+  String get modelStatusNotDownloaded => '未ダウンロード';
 
   @override
   String modelStatusDownloading(String progress, String speed) {
-    return '다운로드 중... $progress% ($speed MB/s)';
+    return '$progress% · $speed MB/s';
   }
 
   @override
-  String get modelStatusReady => '준비 완료 (사용 가능)';
+  String get modelStatusReady => '使用可能';
 
   @override
-  String get modelDownloadUrl => '모델 다운로드 URL';
+  String get modelDownloadUrl => 'モデルファイルのURL';
 
   @override
-  String get modelDownloadUrlHint => '모델 다운로드 주소를 입력하세요';
+  String get modelDownloadUrlHint => 'https://…/model.litertlm';
 
   @override
-  String get modelDownloadButton => '다운로드 시작';
+  String get modelDownloadButton => 'モデルをダウンロード';
 
   @override
-  String get modelDeleteButton => '모델 삭제';
+  String get modelDeleteButton => 'モデルを削除';
 
   @override
-  String get modelDownloadCancelButton => '다운로드 취소';
+  String get modelDownloadCancelButton => 'ダウンロードをキャンセル';
 
   @override
   String get modelHardwareWarning =>
-      '⚠️ 온디바이스 LLM은 기기 성능에 따라 작동 속도가 느리거나 가용 RAM 부족(최소 4GB 권장)으로 인해 앱이 종료될 수 있습니다.';
-
-  @override
-  String get modelNotDownloadedWarning =>
-      '온디바이스 LLM 모델이 기기에 없습니다. 설정에서 모델을 먼저 다운로드해야 사용할 수 있습니다.';
+      '端末の性能によっては解析に数秒かかります。モデルが失敗した場合は基本ルールで代用します。';
 
   @override
   String smartParsingError(String detail) {
     return '스마트 분석 오류: $detail';
   }
+
+  @override
+  String get aiIntro => '入力した文を端末内のAIモデルが解析します。内容が端末の外に出ることはありません。';
+
+  @override
+  String get aiModelChoose => 'モデル';
+
+  @override
+  String aiModelLightDesc(String size) {
+    return '軽くて速い · $size';
+  }
+
+  @override
+  String aiModelAccurateDesc(String size) {
+    return 'より正確 · $size · RAM 8GB以上を推奨';
+  }
+
+  @override
+  String get aiModelCustom => '直接入力';
+
+  @override
+  String get aiModelCustomDesc => '.litertlmファイルのURLから取得';
+
+  @override
+  String get modelStatusVerifying => 'ファイルを確認中…';
+
+  @override
+  String modelDownloadButtonSized(String size) {
+    return 'モデルをダウンロード ($size)';
+  }
+
+  @override
+  String get modelDownloadNote =>
+      'Wi-Fiでのダウンロードをおすすめします。ダウンロード中はアプリを閉じないでください。';
+
+  @override
+  String get modelDeleteConfirmTitle => 'モデルを削除しますか？';
+
+  @override
+  String get modelDeleteConfirmBody =>
+      '端末からモデルファイルを削除します。もう一度使うには再ダウンロードが必要です。';
+
+  @override
+  String get modelErrInvalidUrl => '.litertlmファイルのURLを入力してください。';
+
+  @override
+  String modelErrHttp(String detail) {
+    return 'サーバーからファイルを取得できませんでした ($detail)。';
+  }
+
+  @override
+  String get modelErrNetwork => '接続が切れました。もう一度押すと続きから再開します。';
+
+  @override
+  String get modelErrChecksum => 'ダウンロードしたファイルが壊れていたため削除しました。もう一度ダウンロードしてください。';
+
+  @override
+  String get modelErrStorage => 'ファイルを保存できませんでした。空き容量を確認してください。';
+
+  @override
+  String get aiTestTitle => '解析テスト';
+
+  @override
+  String get aiTestHint => '明日の午後3時 歯医者の予約';
+
+  @override
+  String get aiTestRun => '解析してみる';
+
+  @override
+  String get aiTestRunning => '解析中…';
+
+  @override
+  String aiTestTook(String seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String aiTestFailed(String detail) {
+    return 'モデルが解析できなかったため、基本ルールの結果を表示します ($detail)。';
+  }
+
+  @override
+  String get aiErrUnsupported => 'この端末ではAIモデルを実行できません。';
+
+  @override
+  String get aiInterpreted => 'AI解析';
+
+  @override
+  String get aiTestTitleLabel => 'タイトル';
+
+  @override
+  String get aiTestDateLabel => '日付';
+
+  @override
+  String get aiTestTimeLabel => '時間';
+
+  @override
+  String get aiTestTagsLabel => 'タグ';
 }

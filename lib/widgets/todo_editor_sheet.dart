@@ -10,6 +10,7 @@ import '../models/todo.dart';
 import '../providers/achievements_provider.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/todos_provider.dart';
+import '../services/ai/on_device_llm.dart';
 import '../services/analytics_service.dart';
 import '../services/calendar_sync_service.dart';
 import '../services/notifications_service.dart';
@@ -203,7 +204,11 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
       if (!mounted) return;
       setState(() => _isParsing = true);
       try {
-        final resultSmart = await TodoParser.parseSmart(text, settings);
+        final resultSmart = await TodoParser.parseSmart(
+          text,
+          settings,
+          runner: ref.read(llmRunnerProvider),
+        );
         if (!mounted || _textCtrl.text != text) return;
         setState(() {
           _parsedResult = resultSmart;
@@ -617,7 +622,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
                         isEdit ? l.editTodo : l.addTodo,
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: t.inkSecondary,
                         ),
                       ),
@@ -634,7 +639,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
                             '+$_addedInSession 추가됨',
                             style: BrioNumStyle.of(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: t.successOnSoft,
                             ),
                           ),
@@ -666,7 +671,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
                     onSubmitted: (_) => _submit(),
                     style: TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: t.inkPrimary,
                     ),
                     decoration: InputDecoration(
@@ -801,7 +806,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
                               isEdit ? l.actionSave : '할 일 추가',
                               style: const TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -923,7 +928,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
                       _priLabel(l, _priorities[i]),
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: _priority == _priorities[i]
                             ? Colors.white
                             : t.inkPrimary,
@@ -1023,7 +1028,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
           l.fieldReminder,
           style: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: t.inkSecondary,
           ),
         ),
@@ -1056,7 +1061,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
           l.fieldRecurrence,
           style: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: t.inkSecondary,
           ),
         ),
@@ -1093,38 +1098,6 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
   Widget _buildSmartPreview(BrioThemeTokens t) {
     if (widget.initial != null) return const SizedBox.shrink();
 
-    final settings = ref.read(appSettingsProvider);
-    final isOndevice = settings.smartInputEngine == 'ondevice';
-    final modelMissing = settings.onDeviceModelPath.isEmpty;
-
-    if (isOndevice && modelMissing) {
-      final l = AppLocalizations.of(context)!;
-      return Container(
-        margin: const EdgeInsets.only(top: 6),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: t.urgentSoft,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, size: 16, color: t.urgentOnSoft),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                l.modelNotDownloadedWarning,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: t.urgentOnSoft,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     if (_parsedResult == null) return const SizedBox.shrink();
 
     final r = _parsedResult!;
@@ -1150,10 +1123,12 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
               Icon(Icons.bolt_rounded, size: 14, color: t.brand),
               const SizedBox(width: 4),
               Text(
-                '자동 인식',
+                r.byModel
+                    ? AppLocalizations.of(context)!.aiInterpreted
+                    : '자동 인식',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: t.inkSecondary,
                 ),
               ),
@@ -1187,7 +1162,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
                       '제목 정리',
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: t.inkSecondary,
                       ),
                     ),
@@ -1229,7 +1204,7 @@ class _TodoEditorSheetState extends ConsumerState<_TodoEditorSheet> {
               '저장될 제목: "${r.cleanedText}"',
               style: TextStyle(
                 fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: t.inkSecondary,
               ),
             ),
@@ -1282,7 +1257,7 @@ class _PreviewChip extends StatelessWidget {
             text,
             style: BrioNumStyle.of(
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: t.inkPrimary,
             ),
           ),
@@ -1354,7 +1329,7 @@ class _QuickPillButton extends StatelessWidget {
               label,
               style: BrioNumStyle.of(
                 fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: fg,
               ),
             ),
@@ -1407,7 +1382,7 @@ class _SubtasksPanel extends StatelessWidget {
             '하위 작업 ($completed/${subtasks.length})',
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: t.inkSecondary,
             ),
           ),

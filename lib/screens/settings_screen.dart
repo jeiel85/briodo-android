@@ -12,9 +12,9 @@ import '../providers/auth_provider.dart';
 import '../providers/locale_provider.dart';
 import '../providers/todos_provider.dart';
 import '../services/analytics_service.dart';
-import '../services/model_download_service.dart';
 import '../theme.dart';
 import '../widgets/brio_components.dart';
+import 'ai_settings_section.dart';
 
 /// 계정 / 외관(테마·액센트·글자크기) / 워크플로우·동기화 / 스마트 입력 / 언어 설정.
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -153,7 +153,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 l.notSignedIn,
                                 style: TextStyle(
                                   fontSize: 14,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   color: t.inkPrimary,
                                 ),
                               ),
@@ -190,7 +190,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       l.anonymousAccount,
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: t.inkPrimary,
                       ),
                     ),
@@ -227,7 +227,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ch,
                                 style: const TextStyle(
                                   fontSize: 18,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w700,
                                   color: Colors.white,
                                 ),
                               );
@@ -243,7 +243,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 user.displayName ?? user.email ?? 'Google',
                                 style: TextStyle(
                                   fontSize: 15,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   color: t.inkPrimary,
                                 ),
                               ),
@@ -267,7 +267,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   l.syncedToCloud,
                                   style: TextStyle(
                                     fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     color: t.successOnSoft,
                                   ),
                                 ),
@@ -298,7 +298,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     l.themeMode,
                     style: TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: t.inkSecondary,
                     ),
                   ),
@@ -319,7 +319,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     '강조 색상',
                     style: TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: t.inkSecondary,
                     ),
                   ),
@@ -346,7 +346,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     l.fontSize,
                     style: TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: t.inkSecondary,
                     ),
                   ),
@@ -384,7 +384,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       title: Text(
                         l.calendarSync,
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: t.inkPrimary,
                         ),
                       ),
@@ -407,7 +407,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               l.calendarNoTimePolicy,
                               style: TextStyle(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: t.inkSecondary,
                               ),
                             ),
@@ -446,7 +446,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title: Text(
                       l.allDayReminderTime,
                       style: TextStyle(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: t.inkPrimary,
                       ),
                     ),
@@ -465,7 +465,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         '${settings.allDayReminderHour.toString().padLeft(2, '0')}:${settings.allDayReminderMinute.toString().padLeft(2, '0')}',
                         style: BrioNumStyle.of(
                           fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: t.inkPrimary,
                         ),
                       ),
@@ -498,7 +498,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title: Text(
                       l.statusBarOngoing,
                       style: TextStyle(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: t.inkPrimary,
                       ),
                     ),
@@ -521,7 +521,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           l.completeMode,
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: t.inkSecondary,
                           ),
                         ),
@@ -545,205 +545,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: 10),
             _SectionHeader(l.smartInputSettings),
-            BrioCard(
-              elevation: 1,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l.smartInputEngine,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: t.inkSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  BrioPillTabs<String>(
-                    value: settings.smartInputEngine,
-                    onChanged: (v) => ref
-                        .read(appSettingsProvider.notifier)
-                        .setSmartInputEngine(v),
-                    items: [
-                      ('local', l.smartInputEngineLocal),
-                      ('ondevice', '온디바이스 LLM'),
-                    ],
-                  ),
-                  if (settings.smartInputEngine == 'ondevice') ...[
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: t.warningSoft,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        l.modelHardwareWarning,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: t.warningOnSoft,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Consumer(
-                      builder: (context, ref, _) {
-                        final downloadState = ref.watch(modelDownloadProvider);
-                        final isModelDownloaded =
-                            settings.onDeviceModelPath.isNotEmpty;
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  l.modelStatus,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                    color: t.inkSecondary,
-                                  ),
-                                ),
-                                if (downloadState.isDownloading)
-                                  Text(
-                                    l.modelStatusDownloading(
-                                      (downloadState.progress * 100)
-                                          .toStringAsFixed(1),
-                                      (downloadState.downloadSpeedBytesPerSec /
-                                              (1024 * 1024))
-                                          .toStringAsFixed(2),
-                                    ),
-                                    style: BrioNumStyle.of(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: t.brand,
-                                    ),
-                                  )
-                                else if (isModelDownloaded)
-                                  Text(
-                                    l.modelStatusReady,
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: t.success,
-                                    ),
-                                  )
-                                else
-                                  Text(
-                                    l.modelStatusNotDownloaded,
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: t.inkMuted,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            if (downloadState.isDownloading) ...[
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: downloadState.progress,
-                                  minHeight: 7,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              OutlinedButton.icon(
-                                onPressed: () => ref
-                                    .read(modelDownloadProvider.notifier)
-                                    .cancelDownload(),
-                                icon: const Icon(Icons.close_rounded, size: 16),
-                                label: Text(l.modelDownloadCancelButton),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: t.urgent,
-                                  side: BorderSide(color: t.urgent),
-                                ),
-                              ),
-                            ] else if (isModelDownloaded) ...[
-                              FilledButton.icon(
-                                onPressed: () async {
-                                  final ok = await showDialog<bool>(
-                                    context: context,
-                                    builder: (ctx) => AlertDialog(
-                                      title: const Text('모델 삭제'),
-                                      content: const Text(
-                                          '다운로드된 LLM 모델 파일을 기기에서 삭제하시겠습니까? 다시 사용하려면 재다운로드가 필요합니다.'),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.of(ctx).pop(false),
-                                          child: Text(l.actionCancel),
-                                        ),
-                                        FilledButton(
-                                          onPressed: () =>
-                                              Navigator.of(ctx).pop(true),
-                                          child: const Text('삭제'),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                  if (ok == true) {
-                                    await ref
-                                        .read(modelDownloadProvider.notifier)
-                                        .deleteModel();
-                                  }
-                                },
-                                icon: const Icon(Icons.delete_outline_rounded,
-                                    size: 16),
-                                label: Text(l.modelDeleteButton),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: t.urgentSoft,
-                                  foregroundColor: t.urgentOnSoft,
-                                ),
-                              ),
-                            ] else ...[
-                              TextFormField(
-                                initialValue: settings.onDeviceModelUrl,
-                                decoration: InputDecoration(
-                                  labelText: l.modelDownloadUrl,
-                                  hintText: l.modelDownloadUrlHint,
-                                  isDense: true,
-                                ),
-                                style: const TextStyle(fontSize: 11.5),
-                                onChanged: (v) => ref
-                                    .read(appSettingsProvider.notifier)
-                                    .setOnDeviceModelUrl(v.trim()),
-                              ),
-                              const SizedBox(height: 10),
-                              if (downloadState.error != null) ...[
-                                Text(
-                                  downloadState.error!,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    color: t.urgent,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                              ],
-                              FilledButton.icon(
-                                onPressed: () => ref
-                                    .read(modelDownloadProvider.notifier)
-                                    .startDownload(),
-                                icon: const Icon(
-                                    Icons.download_for_offline_outlined,
-                                    size: 17),
-                                label: Text(l.modelDownloadButton),
-                              ),
-                            ],
-                          ],
-                        );
-                      },
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            const AiSettingsSection(),
 
             const SizedBox(height: 10),
             _SectionHeader(l.language),
@@ -814,7 +616,7 @@ class _SectionHeader extends StatelessWidget {
         label,
         style: TextStyle(
           fontSize: 12.5,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: t.inkSecondary,
           letterSpacing: 0.2,
         ),
@@ -900,7 +702,7 @@ class _AccentSwatch extends StatelessWidget {
             preset.label,
             style: TextStyle(
               fontSize: 11,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: selected ? t.inkPrimary : t.inkMuted,
             ),
           ),
@@ -930,7 +732,7 @@ class _LangTile extends StatelessWidget {
         label,
         style: TextStyle(
           fontSize: 14.5,
-          fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
           color: selected ? t.brand : t.inkPrimary,
         ),
       ),

@@ -53,7 +53,7 @@ class ListsScreen extends ConsumerWidget {
                       '스마트 컬렉션',
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: t.inkSecondary,
                       ),
                     ),
@@ -128,7 +128,7 @@ class ListsScreen extends ConsumerWidget {
                       '내 태그',
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: t.inkSecondary,
                       ),
                     ),
@@ -144,7 +144,7 @@ class ListsScreen extends ConsumerWidget {
                         '${summary.tagStats.length}',
                         style: BrioNumStyle.of(
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: t.inkSecondary,
                         ),
                       ),
@@ -251,7 +251,7 @@ class _SmartCollectionCard extends StatelessWidget {
                 '$count',
                 style: BrioNumStyle.of(
                   fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   color: t.inkPrimary,
                 ),
               ),
@@ -261,7 +261,7 @@ class _SmartCollectionCard extends StatelessWidget {
             title,
             style: TextStyle(
               fontSize: 13.5,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: t.inkPrimary,
             ),
           ),
@@ -308,7 +308,7 @@ class _TagSummaryCard extends StatelessWidget {
                   '#',
                   style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: fg,
                   ),
                 ),
@@ -322,7 +322,7 @@ class _TagSummaryCard extends StatelessWidget {
                       stat.tag,
                       style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: t.inkPrimary,
                       ),
                     ),
@@ -331,7 +331,7 @@ class _TagSummaryCard extends StatelessWidget {
                       '남은 $activeCount개 · 완료 ${stat.done}개',
                       style: BrioNumStyle.of(
                         fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         color: t.inkSecondary,
                       ),
                     ),
@@ -346,7 +346,7 @@ class _TagSummaryCard extends StatelessWidget {
                   '${(stat.progress * 100).round()}',
                   style: BrioNumStyle.of(
                     fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: t.inkPrimary,
                   ),
                 ),
@@ -377,7 +377,7 @@ class _TagSummaryCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                           color: item.completed ? t.inkMuted : t.inkPrimary,
                           decoration: item.completed
                               ? TextDecoration.lineThrough
@@ -483,7 +483,7 @@ class _CollectionDetailScreen extends ConsumerWidget {
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                 itemCount: items.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                separatorBuilder: (_, _) => const SizedBox.shrink(),
                 itemBuilder: (_, i) => BrioSwipeableTodoTile(
                   todo: items[i],
                   showDateBadge: true,

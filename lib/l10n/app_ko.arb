@@ -35,7 +35,9 @@
   "errorPrefix": "오류: {detail}",
   "@errorPrefix": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
   "addTodo": "할 일 추가",
@@ -72,8 +74,12 @@
   "subtaskProgress": "{done}/{total}",
   "@subtaskProgress": {
     "placeholders": {
-      "done": {"type": "int"},
-      "total": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "search": "검색",
@@ -90,7 +96,9 @@
   "todosCount": "{count}개",
   "@todosCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsThisWeek": "이번 주",
@@ -102,7 +110,9 @@
   "streakDays": "{days}일",
   "@streakDays": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "onboardTitle1": "BrioDo에 오신 걸 환영해요",
@@ -142,7 +152,9 @@
   "migrateDialogBody": "현재 기기에 저장된 일정 {count}개가 있어요.\nGoogle 계정으로 옮기면 다른 기기에서도 같은 일정을 볼 수 있습니다.",
   "@migrateDialogBody": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "migrateDeclineButton": "아니요, 그냥 로그인",
@@ -151,48 +163,129 @@
   "snackLoginMigrated": "로그인됐어요. 일정 {count}개를 Google 계정으로 옮겼습니다.",
   "@snackLoginMigrated": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "snackLoginFailed": "로그인 실패: {detail}",
   "@snackLoginFailed": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
   "snackLogoutSuccess": "로그아웃됐어요. 다시 로컬 저장으로 돌아갑니다.",
   "snackLogoutFailed": "로그아웃 실패: {detail}",
   "@snackLogoutFailed": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
   },
   "webNoGoogleLogin": "웹에서는 아직 Google 로그인이 지원되지 않습니다. 모바일 앱에서 사용해 주세요.",
-  "smartInputSettings": "스마트 입력 설정 (오프라인)",
-  "smartInputEngine": "분석 엔진",
-  "smartInputEngineLocal": "로컬 정규식/키워드",
-  "smartInputEngineOndevice": "온디바이스 LLM (완전 오프라인)",
+  "smartInputSettings": "자연어 해석",
+  "smartInputEngine": "해석 방식",
+  "smartInputEngineLocal": "기본 규칙",
+  "smartInputEngineOndevice": "기기 내 AI 모델",
   "modelStatus": "모델 상태",
-  "modelStatusNotDownloaded": "다운로드 필요 (약 1.35 GB)",
-  "modelStatusDownloading": "다운로드 중... {progress}% ({speed} MB/s)",
+  "modelStatusNotDownloaded": "받지 않음",
+  "modelStatusDownloading": "{progress}% · {speed} MB/s",
   "@modelStatusDownloading": {
     "placeholders": {
-      "progress": { "type": "String" },
-      "speed": { "type": "String" }
+      "progress": {
+        "type": "String"
+      },
+      "speed": {
+        "type": "String"
+      }
     }
   },
-  "modelStatusReady": "준비 완료 (사용 가능)",
-  "modelDownloadUrl": "모델 다운로드 URL",
-  "modelDownloadUrlHint": "모델 다운로드 주소를 입력하세요",
-  "modelDownloadButton": "다운로드 시작",
+  "modelStatusReady": "사용 가능",
+  "modelDownloadUrl": "모델 파일 주소",
+  "modelDownloadUrlHint": "https://…/model.litertlm",
+  "modelDownloadButton": "모델 받기",
   "modelDeleteButton": "모델 삭제",
-  "modelDownloadCancelButton": "다운로드 취소",
-  "modelHardwareWarning": "⚠️ 온디바이스 LLM은 기기 성능에 따라 작동 속도가 느리거나 가용 RAM 부족(최소 4GB 권장)으로 인해 앱이 종료될 수 있습니다.",
-  "modelNotDownloadedWarning": "온디바이스 LLM 모델이 기기에 없습니다. 설정에서 모델을 먼저 다운로드해야 사용할 수 있습니다.",
+  "modelDownloadCancelButton": "받기 취소",
+  "modelHardwareWarning": "기기 성능에 따라 해석에 몇 초가 걸릴 수 있어요. 모델이 실패하면 기본 규칙으로 대신해요.",
   "smartParsingError": "스마트 분석 오류: {detail}",
   "@smartParsingError": {
     "placeholders": {
-      "detail": { "type": "String" }
+      "detail": {
+        "type": "String"
+      }
     }
-  }
+  },
+  "aiIntro": "입력한 문장을 기기 안의 AI 모델이 해석해요. 내용은 기기 밖으로 나가지 않아요.",
+  "aiModelChoose": "모델",
+  "aiModelLightDesc": "가볍고 빠름 · {size}",
+  "aiModelAccurateDesc": "더 정확함 · {size} · 램 8GB 이상 권장",
+  "aiModelCustom": "직접 입력",
+  "aiModelCustomDesc": ".litertlm 파일 주소로 받기",
+  "modelStatusVerifying": "파일 확인 중…",
+  "modelDownloadButtonSized": "모델 받기 ({size})",
+  "modelDownloadNote": "Wi-Fi에서 받는 것을 권장해요. 받는 동안 앱을 닫지 마세요.",
+  "modelDeleteConfirmTitle": "모델을 삭제할까요?",
+  "modelDeleteConfirmBody": "기기에서 모델 파일을 지워요. 다시 쓰려면 새로 받아야 해요.",
+  "modelErrInvalidUrl": ".litertlm 파일 주소를 입력하세요.",
+  "modelErrHttp": "서버에서 파일을 받지 못했어요 ({detail}).",
+  "modelErrNetwork": "연결이 끊겼어요. 다시 누르면 이어서 받아요.",
+  "modelErrChecksum": "받은 파일이 손상되어 지웠어요. 다시 받아 주세요.",
+  "modelErrStorage": "파일을 저장하지 못했어요. 저장 공간을 확인하세요.",
+  "aiTestTitle": "해석 시험",
+  "aiTestHint": "내일 오후 3시 치과 예약",
+  "aiTestRun": "해석해 보기",
+  "aiTestRunning": "해석 중…",
+  "aiTestTook": "{seconds}초 걸림",
+  "aiTestFailed": "모델이 해석하지 못해 기본 규칙 결과를 보여 드려요 ({detail}).",
+  "aiErrUnsupported": "이 기기에서는 AI 모델을 실행할 수 없어요.",
+  "aiInterpreted": "AI 해석",
+  "aiTestTitleLabel": "제목",
+  "@aiModelLightDesc": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@aiModelAccurateDesc": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@modelDownloadButtonSized": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@modelErrHttp": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@aiTestTook": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "@aiTestFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "aiTestDateLabel": "날짜",
+  "aiTestTimeLabel": "시간",
+  "aiTestTagsLabel": "태그"
 }

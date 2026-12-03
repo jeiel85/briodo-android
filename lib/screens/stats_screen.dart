@@ -35,7 +35,7 @@ class StatsScreen extends ConsumerWidget {
                   '활동 통계',
                   style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: t.inkPrimary,
                   ),
                 ),
@@ -96,7 +96,7 @@ class StatsScreen extends ConsumerWidget {
                         '이번 주 활동',
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: t.inkPrimary,
                         ),
                       ),
@@ -104,7 +104,7 @@ class StatsScreen extends ConsumerWidget {
                         '총 ${s.weekDone}건',
                         style: BrioNumStyle.of(
                           fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: t.inkSecondary,
                         ),
                       ),
@@ -139,7 +139,7 @@ class StatsScreen extends ConsumerWidget {
                       '태그별 집중도',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: t.inkPrimary,
                       ),
                     ),
@@ -204,7 +204,7 @@ class _HeroStatCard extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: t.inkSecondary,
             ),
           ),
@@ -213,7 +213,7 @@ class _HeroStatCard extends StatelessWidget {
             value,
             style: BrioNumStyle.of(
               fontSize: 26,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               color: t.inkPrimary,
               letterSpacing: -0.6,
             ),
@@ -223,7 +223,7 @@ class _HeroStatCard extends StatelessWidget {
             sub,
             style: BrioNumStyle.of(
               fontSize: 11,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               color: t.inkMuted,
             ),
           ),
@@ -255,7 +255,7 @@ class _MiniKpiCard extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 11.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: t.inkSecondary,
             ),
           ),
@@ -264,7 +264,7 @@ class _MiniKpiCard extends StatelessWidget {
             value,
             style: BrioNumStyle.of(
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: t.inkPrimary,
             ),
           ),
@@ -300,7 +300,7 @@ class _WeeklyBars extends StatelessWidget {
                   values[i] > 0 ? '${values[i]}' : '',
                   style: BrioNumStyle.of(
                     fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: (i + 1 == todayWeekday)
                         ? t.inkPrimary
                         : t.inkSecondary,
@@ -341,8 +341,8 @@ class _WeeklyBars extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: (i + 1 == todayWeekday)
-                          ? FontWeight.w800
-                          : FontWeight.w600,
+                          ? FontWeight.w600
+                          : FontWeight.w500,
                       color: (i + 1 == todayWeekday)
                           ? t.inkPrimary
                           : t.inkMuted,
@@ -375,7 +375,7 @@ class _TagBarRow extends StatelessWidget {
               '${stat.done}/${stat.total} · ${(stat.progress * 100).round()}%',
               style: BrioNumStyle.of(
                 fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: t.inkSecondary,
               ),
             ),

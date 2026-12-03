@@ -406,56 +406,147 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webNoGoogleLogin => '网页端尚不支持 Google 登录,请使用移动 App。';
 
   @override
-  String get smartInputSettings => '스마트 입력 설정 (오프라인)';
+  String get smartInputSettings => '自然语言输入';
 
   @override
-  String get smartInputEngine => '분석 엔진';
+  String get smartInputEngine => '解析方式';
 
   @override
-  String get smartInputEngineLocal => '로컬 정규식/키워드';
+  String get smartInputEngineLocal => '基本规则';
 
   @override
-  String get smartInputEngineOndevice => '온디바이스 LLM (완전 오프라인)';
+  String get smartInputEngineOndevice => '设备端 AI 模型';
 
   @override
-  String get modelStatus => '모델 상태';
+  String get modelStatus => '模型状态';
 
   @override
-  String get modelStatusNotDownloaded => '다운로드 필요 (약 1.35 GB)';
+  String get modelStatusNotDownloaded => '未下载';
 
   @override
   String modelStatusDownloading(String progress, String speed) {
-    return '다운로드 중... $progress% ($speed MB/s)';
+    return '$progress% · $speed MB/s';
   }
 
   @override
-  String get modelStatusReady => '준비 완료 (사용 가능)';
+  String get modelStatusReady => '可以使用';
 
   @override
-  String get modelDownloadUrl => '모델 다운로드 URL';
+  String get modelDownloadUrl => '模型文件地址';
 
   @override
-  String get modelDownloadUrlHint => '모델 다운로드 주소를 입력하세요';
+  String get modelDownloadUrlHint => 'https://…/model.litertlm';
 
   @override
-  String get modelDownloadButton => '다운로드 시작';
+  String get modelDownloadButton => '下载模型';
 
   @override
-  String get modelDeleteButton => '모델 삭제';
+  String get modelDeleteButton => '删除模型';
 
   @override
-  String get modelDownloadCancelButton => '다운로드 취소';
+  String get modelDownloadCancelButton => '取消下载';
 
   @override
-  String get modelHardwareWarning =>
-      '⚠️ 온디바이스 LLM은 기기 성능에 따라 작동 속도가 느리거나 가용 RAM 부족(최소 4GB 권장)으로 인해 앱이 종료될 수 있습니다.';
-
-  @override
-  String get modelNotDownloadedWarning =>
-      '온디바이스 LLM 모델이 기기에 없습니다. 설정에서 모델을 먼저 다운로드해야 사용할 수 있습니다.';
+  String get modelHardwareWarning => '根据设备性能，解析可能需要几秒钟。模型失败时会改用基本规则。';
 
   @override
   String smartParsingError(String detail) {
     return '스마트 분석 오류: $detail';
   }
+
+  @override
+  String get aiIntro => '由设备上的 AI 模型解析你输入的句子，内容不会离开设备。';
+
+  @override
+  String get aiModelChoose => '模型';
+
+  @override
+  String aiModelLightDesc(String size) {
+    return '轻量快速 · $size';
+  }
+
+  @override
+  String aiModelAccurateDesc(String size) {
+    return '更准确 · $size · 建议 8GB 以上内存';
+  }
+
+  @override
+  String get aiModelCustom => '自定义';
+
+  @override
+  String get aiModelCustomDesc => '通过 .litertlm 文件地址下载';
+
+  @override
+  String get modelStatusVerifying => '正在检查文件…';
+
+  @override
+  String modelDownloadButtonSized(String size) {
+    return '下载模型 ($size)';
+  }
+
+  @override
+  String get modelDownloadNote => '建议在 Wi-Fi 下下载。下载期间请不要关闭应用。';
+
+  @override
+  String get modelDeleteConfirmTitle => '要删除模型吗？';
+
+  @override
+  String get modelDeleteConfirmBody => '将从设备上删除模型文件。再次使用需要重新下载。';
+
+  @override
+  String get modelErrInvalidUrl => '请输入 .litertlm 文件的地址。';
+
+  @override
+  String modelErrHttp(String detail) {
+    return '无法从服务器获取文件 ($detail)。';
+  }
+
+  @override
+  String get modelErrNetwork => '连接已断开。再次点击可继续下载。';
+
+  @override
+  String get modelErrChecksum => '下载的文件已损坏并被删除，请重新下载。';
+
+  @override
+  String get modelErrStorage => '无法保存文件，请检查存储空间。';
+
+  @override
+  String get aiTestTitle => '解析测试';
+
+  @override
+  String get aiTestHint => '明天下午3点 牙医预约';
+
+  @override
+  String get aiTestRun => '试着解析';
+
+  @override
+  String get aiTestRunning => '解析中…';
+
+  @override
+  String aiTestTook(String seconds) {
+    return '用时 $seconds 秒';
+  }
+
+  @override
+  String aiTestFailed(String detail) {
+    return '模型未能解析，显示基本规则的结果 ($detail)。';
+  }
+
+  @override
+  String get aiErrUnsupported => '此设备无法运行 AI 模型。';
+
+  @override
+  String get aiInterpreted => 'AI 解析';
+
+  @override
+  String get aiTestTitleLabel => '标题';
+
+  @override
+  String get aiTestDateLabel => '日期';
+
+  @override
+  String get aiTestTimeLabel => '时间';
+
+  @override
+  String get aiTestTagsLabel => '标签';
 }

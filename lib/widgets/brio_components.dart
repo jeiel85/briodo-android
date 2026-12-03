@@ -101,7 +101,7 @@ class BrioSettingsButton extends ConsumerWidget {
                 initial,
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: t.inkPrimary,
                 ),
               ),
@@ -128,7 +128,7 @@ class BrioSettingsButton extends ConsumerWidget {
   }
 }
 
-/// 매트한 질감의 정제된 카드. 네온 테두리 없이 깔끔한 1px 헤어라인 보더 사용.
+/// 가는 선 하나로 구획하는 패널. 그림자는 쓰지 않는다([elevation]은 예전 호출 호환용으로만 남아 있다).
 class BrioCard extends StatelessWidget {
   const BrioCard({
     super.key,
@@ -139,7 +139,7 @@ class BrioCard extends StatelessWidget {
     this.onLongPress,
     this.borderless = false,
     this.borderColor,
-    this.borderRadius = 16,
+    this.borderRadius = 10,
     this.elevation = 0,
   });
 
@@ -158,8 +158,6 @@ class BrioCard extends StatelessWidget {
     final t = context.brio;
     final bg = backgroundColor ?? t.surface;
     final radius = BorderRadius.circular(borderRadius);
-    final hasShadow = !t.isDark && !borderless && elevation > 0;
-
     return DecoratedBox(
       decoration: BoxDecoration(
         color: bg,
@@ -170,15 +168,6 @@ class BrioCard extends StatelessWidget {
                 color: borderColor ?? t.borderSubtle,
                 width: 1,
               ),
-        boxShadow: hasShadow
-            ? [
-                BoxShadow(
-                  color: t.cardShadow,
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ]
-            : null,
       ),
       child: Material(
         color: Colors.transparent,
@@ -290,7 +279,7 @@ class _ProgressRingPainter extends CustomPainter {
       old.color != color;
 }
 
-/// 차분한 원형 체크박스 — 과한 내부 발광 없이 단정한 링 사용.
+/// 수첩의 체크 칸. 끝낸 일은 잉크색으로 채운다. 긴급·높음만 테두리 색으로 알린다.
 class BrioCheckbox extends StatefulWidget {
   const BrioCheckbox({
     super.key,
@@ -333,7 +322,7 @@ class _BrioCheckboxState extends State<BrioCheckbox> {
       case 'medium':
       case 'low':
       default:
-        ringColor = t.borderStrong;
+        ringColor = t.inkMuted;
     }
 
     return GestureDetector(
@@ -353,15 +342,15 @@ class _BrioCheckboxState extends State<BrioCheckbox> {
               width: 22,
               height: 22,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: widget.checked ? t.success : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+                color: widget.checked ? t.inkSecondary : Colors.transparent,
                 border: Border.all(
-                  color: widget.checked ? t.success : ringColor,
-                  width: 1.8,
+                  color: widget.checked ? t.inkSecondary : ringColor,
+                  width: 1.6,
                 ),
               ),
               child: widget.checked
-                  ? const Icon(Icons.check_rounded, size: 13.5, color: Colors.white)
+                  ? Icon(Icons.check_rounded, size: 15, color: t.canvas)
                   : null,
             ),
           ),
@@ -371,7 +360,7 @@ class _BrioCheckboxState extends State<BrioCheckbox> {
   }
 }
 
-/// 절제된 우선순위 뱃지.
+/// 우선순위 표시.
 class BrioPriorityPill extends StatelessWidget {
   const BrioPriorityPill({super.key, required this.priority});
   final String priority;
@@ -379,50 +368,35 @@ class BrioPriorityPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.brio;
-    late final Color bg;
-    late final Color fg;
-    late final String label;
+    final Color color;
+    final String label;
     switch (priority) {
       case 'low':
-        bg = t.lowSoft;
-        fg = t.low;
+        color = t.low;
         label = '낮음';
         break;
       case 'high':
-        bg = t.warningSoft;
-        fg = t.warningOnSoft;
+        color = t.warning;
         label = '높음';
         break;
       case 'urgent':
-        bg = t.urgentSoft;
-        fg = t.urgentOnSoft;
+        color = t.urgent;
         label = '긴급';
         break;
       case 'medium':
       default:
-        bg = t.surfaceSubtle;
-        fg = t.inkSecondary;
+        color = t.inkSecondary;
         label = '보통';
     }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-          color: fg,
-        ),
-      ),
+    // 색 배경 없이 글자색만으로 알린다.
+    return Text(
+      label,
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
     );
   }
 }
 
-/// 단정하고 차분한 뉴트럴 매트 태그 칩 (무지개빛 분산 제거).
+/// 태그. 칩 모양 없이 `#태그` 글자로만 적는다.
 class BrioTagChip extends StatelessWidget {
   const BrioTagChip({super.key, required this.tag, this.onTap});
   final String tag;
@@ -438,19 +412,15 @@ class BrioTagChip extends StatelessWidget {
     final t = context.brio;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(7),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 3),
-        decoration: BoxDecoration(
-          color: t.surfaceSubtle,
-          borderRadius: BorderRadius.circular(7),
-        ),
+      borderRadius: BorderRadius.circular(4),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
         child: Text(
           '#$tag',
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 12,
             color: t.inkSecondary,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w400,
           ),
         ),
       ),
@@ -458,7 +428,7 @@ class BrioTagChip extends StatelessWidget {
   }
 }
 
-/// 빈 상태 패널 — 중앙 정렬 + 단정한 매트 원형 아이콘 웰.
+/// 빈 상태 안내. 아이콘 하나와 두 줄 글.
 class BrioEmptyState extends StatelessWidget {
   const BrioEmptyState({
     super.key,
@@ -486,29 +456,19 @@ class BrioEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: t.surfaceSubtle,
-                border: Border.all(color: t.borderSubtle),
-              ),
-              alignment: Alignment.center,
-              child: icon ??
-                  Icon(
-                    iconData ?? Icons.check_circle_outline_rounded,
-                    size: 32,
-                    color: t.inkSecondary,
-                  ),
-            ),
-            const SizedBox(height: 16),
+            icon ??
+                Icon(
+                  iconData ?? Icons.check_circle_outline_rounded,
+                  size: 28,
+                  color: t.inkMuted,
+                ),
+            const SizedBox(height: 12),
             Text(
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 15.5,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
                 color: t.inkPrimary,
               ),
@@ -538,8 +498,8 @@ class BrioEmptyState extends StatelessWidget {
   }
 }
 
-/// 매트하고 차분한 Todo 카드 타일.
-/// - 네온 컬러 바/글로우 테두리 제거 → 균일한 헤어라인 보더 + 절제된 메타 칩
+/// 할 일 한 줄. 카드로 감싸지 않고 아래 가는 선으로만 나눈다.
+/// - 시간·알림·반복·태그는 칩이 아니라 작은 글자로 한 줄에 적는다
 /// - 접이식 인라인 서브태스크 지원
 class BrioTodoTile extends StatefulWidget {
   const BrioTodoTile({
@@ -604,13 +564,19 @@ class _BrioTodoTileState extends State<BrioTodoTile> {
 
     final overdueTime = _isOverdueTime(todo);
 
-    return BrioCard(
-      backgroundColor: faded ? t.surface.withValues(alpha: 0.65) : t.surface,
-      elevation: faded ? 0 : 1,
-      onTap: widget.onTap,
-      onLongPress: widget.onLongPress,
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-      child: Row(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.canvas,
+        border: Border(bottom: BorderSide(color: t.borderSubtle)),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.onTap,
+          onLongPress: widget.onLongPress,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(2, 10, 4, 10),
+            child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           BrioCheckbox(
@@ -637,7 +603,7 @@ class _BrioTodoTileState extends State<BrioTodoTile> {
                           style: TextStyle(
                             fontSize: 15,
                             height: 1.32,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             color: faded ? t.inkMuted : t.inkPrimary,
                             decoration:
                                 faded ? TextDecoration.lineThrough : null,
@@ -671,10 +637,10 @@ class _BrioTodoTileState extends State<BrioTodoTile> {
                   ),
                 ],
                 if (hasFooter) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 5,
+                    spacing: 10,
+                    runSpacing: 4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       if (widget.showDateBadge)
@@ -712,17 +678,8 @@ class _BrioTodoTileState extends State<BrioTodoTile> {
                           onTap: () => setState(
                               () => _subtasksExpanded = !_subtasksExpanded),
                           borderRadius: BorderRadius.circular(7),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: subDone == todo.subtasks.length
-                                  ? t.successSoft
-                                  : t.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(7),
-                            ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -738,7 +695,7 @@ class _BrioTodoTileState extends State<BrioTodoTile> {
                                   '$subDone/${todo.subtasks.length}',
                                   style: BrioNumStyle.of(
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     color: subDone == todo.subtasks.length
                                         ? t.successOnSoft
                                         : t.inkSecondary,
@@ -781,11 +738,7 @@ class _BrioTodoTileState extends State<BrioTodoTile> {
                       ? Padding(
                           padding: const EdgeInsets.only(top: 10),
                           child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: t.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(11),
-                            ),
+                            padding: const EdgeInsets.only(left: 2),
                             child: Column(
                               children: [
                                 for (var i = 0; i < todo.subtasks.length; i++)
@@ -857,6 +810,9 @@ class _BrioTodoTileState extends State<BrioTodoTile> {
               onPressed: widget.onDelete,
             ),
         ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -890,22 +846,19 @@ class _MetaPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(7),
-      ),
+    // 칩 배경은 쓰지 않는다([bg]는 호출부 호환용).
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 11.5, color: color),
+          Icon(icon, size: 12.5, color: color),
           const SizedBox(width: 4),
           Text(
             text,
             style: BrioNumStyle.of(
               fontSize: 11,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               color: color,
             ),
           ),
@@ -938,7 +891,6 @@ class BrioSwipeableTodoTile extends ConsumerWidget {
       background: Container(
         decoration: BoxDecoration(
           color: t.successSoft,
-          borderRadius: BorderRadius.circular(16),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20),
         alignment: Alignment.centerLeft,
@@ -952,7 +904,7 @@ class BrioSwipeableTodoTile extends ConsumerWidget {
             Text(
               todo.completed ? '미완료로 되돌리기' : '완료 처리',
               style: TextStyle(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 fontSize: 13,
                 color: t.successOnSoft,
               ),
@@ -963,7 +915,6 @@ class BrioSwipeableTodoTile extends ConsumerWidget {
       secondaryBackground: Container(
         decoration: BoxDecoration(
           color: t.urgentSoft,
-          borderRadius: BorderRadius.circular(16),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20),
         alignment: Alignment.centerRight,
@@ -973,7 +924,7 @@ class BrioSwipeableTodoTile extends ConsumerWidget {
             Text(
               '삭제',
               style: TextStyle(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 fontSize: 13,
                 color: t.urgentOnSoft,
               ),
@@ -1075,7 +1026,7 @@ Future<void> showTodoQuickActionsSheet(
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: t.inkPrimary,
             ),
           ),
@@ -1107,7 +1058,7 @@ Future<void> showTodoQuickActionsSheet(
                         p.$2,
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: todo.priority == p.$1
                               ? Colors.white
                               : t.inkPrimary,
@@ -1200,7 +1151,7 @@ class _QuickActionRow extends StatelessWidget {
         label,
         style: TextStyle(
           fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: color == t.urgent ? t.urgent : t.inkPrimary,
         ),
       ),
@@ -1226,11 +1177,10 @@ class BrioPillTabs<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.brio;
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: t.surfaceSubtle,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: t.borderSubtle),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
@@ -1248,16 +1198,7 @@ class BrioPillTabs<T> extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
                   decoration: BoxDecoration(
                     color: value == entry.$1 ? t.surface : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
-                    boxShadow: value == entry.$1 && !t.isDark
-                        ? [
-                            BoxShadow(
-                              color: t.cardShadow,
-                              blurRadius: 6,
-                              offset: const Offset(0, 1),
-                            ),
-                          ]
-                        : null,
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: Center(
                     child: FittedBox(
@@ -1267,8 +1208,8 @@ class BrioPillTabs<T> extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: value == entry.$1
-                              ? FontWeight.w700
-                              : FontWeight.w600,
+                              ? FontWeight.w600
+                              : FontWeight.w500,
                           color: value == entry.$1
                               ? t.inkPrimary
                               : t.inkSecondary,
@@ -1319,7 +1260,7 @@ class BrioContributionGraph extends StatelessWidget {
                 '최근 $weeks주 완수 기록',
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: t.inkPrimary,
                 ),
               ),
@@ -1375,7 +1316,7 @@ class BrioContributionGraph extends StatelessWidget {
                               label,
                               style: TextStyle(
                                 fontSize: 9.5,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w500,
                                 color: t.inkMuted,
                               ),
                             ),

@@ -96,7 +96,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
                   style: TextStyle(
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: t.inkPrimary,
                   ),
                   onChanged: (v) {
@@ -216,7 +216,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             '검색 결과 ${results.length}건',
                             style: BrioNumStyle.of(
                               fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: t.inkSecondary,
                             ),
                           ),
@@ -226,7 +226,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
                         sliver: SliverList.separated(
                           itemCount: results.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 8),
+                          separatorBuilder: (_, _) => const SizedBox.shrink(),
                           itemBuilder: (_, i) => BrioSwipeableTodoTile(
                             todo: results[i],
                             showDateBadge: true,
@@ -280,7 +280,7 @@ class _SearchChip extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: selected ? t.brandOnSoft : t.inkSecondary,
           ),
         ),

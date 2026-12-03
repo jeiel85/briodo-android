@@ -1,7 +1,8 @@
-import 'dart:convert';
 import 'dart:developer' as dev;
-import 'package:flutter/services.dart';
+
 import '../providers/app_settings_provider.dart';
+import 'ai/ai_todo_interpreter.dart';
+import 'ai/on_device_llm.dart';
 
 class ParsedTodoResult {
   final String originalText;
@@ -11,6 +12,9 @@ class ParsedTodoResult {
   final List<String> tags;
   final String? priority; // "low", "medium", "high", "urgent"
 
+  /// 기기 내 언어 모델의 해석이 들어간 결과인지.
+  final bool byModel;
+
   ParsedTodoResult({
     required this.originalText,
     required this.cleanedText,
@@ -18,6 +22,7 @@ class ParsedTodoResult {
     this.time,
     required this.tags,
     this.priority,
+    this.byModel = false,
   });
 
   @override
@@ -27,8 +32,6 @@ class ParsedTodoResult {
 }
 
 class TodoParser {
-  static const _channel = MethodChannel('app.briodo/ondevice_llm');
-
   // 호이스팅된 정적 정규식 — 키 입력마다 재컴파일하지 않음.
   static final _singleExclReg = RegExp(r'\s!$|\s!\s|^!\s');
   static final _singleExclRemoveReg = RegExp(r'\s!$|\s!\s|^!\s|!');
@@ -52,7 +55,6 @@ class TodoParser {
   static final _tailParticleReg = RegExp(r'\s+(?:에|에서|을|를|은|는)$');
   static final _multiSpaceReg = RegExp(r'\s+');
   static final _punctOnlyReg = RegExp(r'^[!@#$%^&*(),.?":{}|<>]*$');
-  static final _isoDateReg = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
   static const Map<String, List<String>> _tagKeywords = {
     '쇼핑': ['쇼핑', '장보기', '사기', '구매', '주문', '택배', '마트', '백화점', '쿠팡', '다이소', '올리브영', '지름', '결제', '장바구니'],
@@ -64,120 +66,34 @@ class TodoParser {
     '학업': ['공부', '독서', '강의', '시험', '과제', '학원', '세미나', '공부하기', '인강', '수업', '과외', '숙제', '복습', '예습', '영어'],
   };
 
+  /// 설정에 따라 문장을 해석한다.
+  ///
+  /// 규칙 엔진이거나 모델이 기기에 없으면 규칙 파서 결과를, 모델 엔진이면 모델 해석을 규칙 결과에 합친 것을 돌려준다.
+  /// 모델이 실패하면(기기 미지원·메모리 부족·형식이 깨진 답 등) 규칙 결과로 대신하고 [onModelError]로 알린다.
   static Future<ParsedTodoResult> parseSmart(
     String text,
     AppSettings settings, {
+    required LlmRunner runner,
     DateTime? baseDate,
+    void Function(LlmException error)? onModelError,
   }) async {
-    if (settings.smartInputEngine == 'local') {
+    if (settings.smartInputEngine != 'ondevice' ||
+        settings.onDeviceModelPath.isEmpty) {
       return parse(text, baseDate: baseDate);
     }
-
-    if (settings.onDeviceModelPath.isEmpty) {
-      dev.log('On-device model path is empty, falling back to local regex');
-      return parse(text, baseDate: baseDate);
-    }
-
-    final now = baseDate ?? DateTime.now();
-    final todayStr =
-        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    const weekdayNamesEn = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
-    ];
-    final weekdayStrEn = weekdayNamesEn[now.weekday - 1];
-
-    final systemPromptEn = """Today's date is $todayStr ($weekdayStrEn).
-Analyze the user's input task/schedule and convert it into a structured JSON object.
-You must return only a valid JSON object matching the format below, without any other text or markdown code block markers.
-
-JSON Format:
-{
-  "refinedText": "core title of the schedule without date/time/priority details",
-  "date": "YYYY-MM-DD format date (calculate relative dates based on today's date $todayStr)",
-  "time": "HH:MM format time (null if not specified)",
-  "categories": ["tag1", "tag2"],
-  "priority": "low, medium, high, urgent (default is medium)"
-}
-
-Rules:
-1. categories is a list of max 2 tags representing the task category (e.g. Shopping, Work, Exercise, Appointment, Health, Household, Study, etc.).
-2. refinedText must be clean and not contain date/time keywords or priority marks.
-3. Return ONLY the JSON object starting with { and ending with }.""";
-
-    final gemmaPrompt = """$systemPromptEn
-
-Input: "$text"
-Output:
-""";
-
     try {
-      dev.log("TodoParser.parseSmart: Starting on-device LLM parsing for text: '$text'");
-      await _channel.invokeMethod('initModel', {
-        'modelPath': settings.onDeviceModelPath,
-      });
-
-      final responseText = await _channel.invokeMethod<String>('generateResponse', {
-        'prompt': gemmaPrompt,
-      });
-
-      if (responseText != null && responseText.trim().isNotEmpty) {
-        String cleanJson = responseText.trim();
-        if (cleanJson.contains('```')) {
-          final firstIndex = cleanJson.indexOf('{');
-          final lastIndex = cleanJson.lastIndexOf('}');
-          if (firstIndex != -1 && lastIndex != -1 && lastIndex > firstIndex) {
-            cleanJson = cleanJson.substring(firstIndex, lastIndex + 1);
-          }
-        }
-
-        final parsedMap = jsonDecode(cleanJson) as Map<String, dynamic>;
-
-        final refinedText = parsedMap['refinedText'] as String? ?? text;
-        final dateStr = parsedMap['date'] as String?;
-        final timeStr = parsedMap['time'] as String?;
-        final categories = (parsedMap['categories'] as List?)?.map((e) {
-              final s = e.toString().trim().toLowerCase();
-              if (s == 'work' || s == 'job') return '업무';
-              if (s == 'shopping') return '쇼핑';
-              if (s == 'exercise' || s == 'workout') return '운동';
-              if (s == 'appointment' || s == 'meeting') return '약속';
-              if (s == 'health' || s == 'medical') return '건강';
-              if (s == 'household' || s == 'home') return '집안일';
-              if (s == 'study' || s == 'school') return '학업';
-              return e.toString();
-            }).toList() ??
-            [];
-        final priorityStr = parsedMap['priority'] as String?;
-
-        DateTime? parsedDate;
-        if (dateStr != null && _isoDateReg.hasMatch(dateStr)) {
-          parsedDate = DateTime.tryParse(dateStr);
-        }
-
-        return ParsedTodoResult(
-          originalText: text,
-          cleanedText: refinedText,
-          date: parsedDate,
-          time: timeStr,
-          tags: categories,
-          priority: priorityStr,
-        );
-      }
-    } catch (e, stackTrace) {
-      dev.log(
-        'On-device LLM Parsing error, falling back to local regex',
-        error: e,
-        stackTrace: stackTrace,
+      return await AiTodoInterpreter.interpret(
+        text,
+        modelPath: settings.onDeviceModelPath,
+        runner: runner,
+        baseDate: baseDate,
       );
+    } on LlmException catch (e, stackTrace) {
+      dev.log('On-device model failed, using rule parser',
+          error: e, stackTrace: stackTrace);
+      onModelError?.call(e);
+      return parse(text, baseDate: baseDate);
     }
-
-    return parse(text, baseDate: baseDate);
   }
 
   /// 자연어 텍스트를 파싱하여 결과를 반환합니다.

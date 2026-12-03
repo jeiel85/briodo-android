@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/ai/ai_model_catalog.dart';
 import 'todos_provider.dart';
 
 /// 앱 전역 사용자 설정 (현재 디바이스 로컬에만 저장).
@@ -13,13 +14,14 @@ class AppSettings {
     this.calendarSyncNoTime = 'allday',
     this.statusBarOngoingEnabled = false,
     this.themeMode = 'system',
-    this.accentTheme = 'indigo',
+    this.accentTheme = 'mono',
     this.fontScale = 1.0,
     this.defaultView = 'date',
     this.completeMode = 'toggle',
     this.smartInputEngine = 'local',
     this.onDeviceModelPath = '',
-    this.onDeviceModelUrl = 'https://huggingface.co/ASahu16/gemma/resolve/main/gemma-2b-it-cpu-int4.bin',
+    this.onDeviceModelId = AiModelCatalog.defaultId,
+    this.onDeviceModelUrl = '',
   });
 
   /// 종일 일정 알림 시각 (기본 09:00)
@@ -56,7 +58,10 @@ class AppSettings {
   /// 기기에 저장된 실제 모델 파일 경로
   final String onDeviceModelPath;
 
-  /// 모델 다운로드 주소
+  /// 받을 모델 ([AiModelCatalog]의 id, 또는 직접 입력한 주소를 쓰는 'custom')
+  final String onDeviceModelId;
+
+  /// 직접 입력한 모델 주소 ([onDeviceModelId]가 'custom'일 때만 쓴다)
   final String onDeviceModelUrl;
 
   AppSettings copyWith({
@@ -72,6 +77,7 @@ class AppSettings {
     String? completeMode,
     String? smartInputEngine,
     String? onDeviceModelPath,
+    String? onDeviceModelId,
     String? onDeviceModelUrl,
   }) =>
       AppSettings(
@@ -89,6 +95,7 @@ class AppSettings {
         completeMode: completeMode ?? this.completeMode,
         smartInputEngine: smartInputEngine ?? this.smartInputEngine,
         onDeviceModelPath: onDeviceModelPath ?? this.onDeviceModelPath,
+        onDeviceModelId: onDeviceModelId ?? this.onDeviceModelId,
         onDeviceModelUrl: onDeviceModelUrl ?? this.onDeviceModelUrl,
       );
 }
@@ -106,7 +113,8 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
   static const _keyCompleteMode = 'settings.completeMode';
   static const _keySmartEngine = 'settings.smartInputEngine';
   static const _keyModelPath = 'settings.onDeviceModelPath';
-  static const _keyModelUrl = 'settings.onDeviceModelUrl';
+  static const _keyModelId = 'settings.onDeviceModelId';
+  static const _keyModelUrl = 'settings.onDeviceModelCustomUrl';
 
   late SharedPreferences _prefs;
 
@@ -120,13 +128,15 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
       calendarSyncNoTime: _prefs.getString(_keyCalNoTime) ?? 'allday',
       statusBarOngoingEnabled: _prefs.getBool(_keyOngoing) ?? false,
       themeMode: _prefs.getString(_keyThemeMode) ?? 'system',
-      accentTheme: _prefs.getString(_keyAccentTheme) ?? 'indigo',
+      accentTheme: _prefs.getString(_keyAccentTheme) ?? 'mono',
       fontScale: _prefs.getDouble(_keyFontScale) ?? 1.0,
       defaultView: _prefs.getString(_keyDefaultView) ?? 'date',
       completeMode: _prefs.getString(_keyCompleteMode) ?? 'toggle',
       smartInputEngine: _prefs.getString(_keySmartEngine) ?? 'local',
       onDeviceModelPath: _prefs.getString(_keyModelPath) ?? '',
-      onDeviceModelUrl: _prefs.getString(_keyModelUrl) ?? 'https://huggingface.co/ASahu16/gemma/resolve/main/gemma-2b-it-cpu-int4.bin',
+      onDeviceModelId:
+          _prefs.getString(_keyModelId) ?? AiModelCatalog.defaultId,
+      onDeviceModelUrl: _prefs.getString(_keyModelUrl) ?? '',
     );
   }
 
@@ -187,6 +197,11 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
   Future<void> setOnDeviceModelPath(String path) async {
     await _prefs.setString(_keyModelPath, path);
     state = state.copyWith(onDeviceModelPath: path);
+  }
+
+  Future<void> setOnDeviceModelId(String id) async {
+    await _prefs.setString(_keyModelId, id);
+    state = state.copyWith(onDeviceModelId: id);
   }
 
   Future<void> setOnDeviceModelUrl(String url) async {

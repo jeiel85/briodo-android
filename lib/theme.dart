@@ -1,3 +1,5 @@
+// Flutter 3.41에서는 material이 같은 이름을 내보내 경고가 나지만, 이후 버전은 이 import가 필요하다.
+// ignore: unnecessary_import
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,14 +58,14 @@ enum BrioAccent {
   mono(
     code: 'mono',
     label: '모노',
-    lightPrimary: Color(0xFF22252B),
-    lightFill: Color(0xFF22252B),
-    lightSoft: Color(0xFFECEEF2),
-    lightOnSoft: Color(0xFF22252B),
-    darkPrimary: Color(0xFFD4D8E0),
-    darkFill: Color(0xFF3B404B),
-    darkSoft: Color(0xFF262930),
-    darkOnSoft: Color(0xFFE4E7EE),
+    lightPrimary: Color(0xFF1C1B19),
+    lightFill: Color(0xFF1C1B19),
+    lightSoft: Color(0xFFEFECE5),
+    lightOnSoft: Color(0xFF1C1B19),
+    darkPrimary: Color(0xFFECE9E2),
+    darkFill: Color(0xFF4A4741),
+    darkSoft: Color(0xFF2A2826),
+    darkOnSoft: Color(0xFFECE9E2),
   );
 
   const BrioAccent({
@@ -94,12 +96,13 @@ enum BrioAccent {
     for (final a in BrioAccent.values) {
       if (a.code == code) return a;
     }
-    return BrioAccent.indigo;
+    return BrioAccent.mono;
   }
 }
 
-/// 매트 그래파이트 기반의 차분하고 안정적인 디자인 토큰 시스템.
-/// 네온 발광이나 과도한 그라데이션 없이 명도·보더 대비로 위계를 표현한다.
+/// 종이와 잉크를 본뜬 디자인 토큰.
+/// 바탕은 따뜻한 미색, 글자와 기본 강조는 잉크색 하나로 두고, 색은 뜻이 있을 때(긴급·기한 지남·완료)만 쓴다.
+/// 그림자·그라데이션 없이 가는 선으로만 구획한다.
 @immutable
 class BrioThemeTokens extends ThemeExtension<BrioThemeTokens> {
   const BrioThemeTokens({
@@ -168,15 +171,15 @@ class BrioThemeTokens extends ThemeExtension<BrioThemeTokens> {
 
   factory BrioThemeTokens.light(BrioAccent accent) => BrioThemeTokens(
         isDark: false,
-        canvas: const Color(0xFFF5F6F8),
+        canvas: const Color(0xFFF7F5F0),
         surface: const Color(0xFFFFFFFF),
         surfaceElevated: const Color(0xFFFFFFFF),
-        surfaceSubtle: const Color(0xFFECEEF2),
-        borderSubtle: const Color(0xFFE3E6EC),
-        borderStrong: const Color(0xFFCFD4DE),
-        inkPrimary: const Color(0xFF15181E),
-        inkSecondary: const Color(0xFF5D6472),
-        inkMuted: const Color(0xFF8C93A3),
+        surfaceSubtle: const Color(0xFFEFECE5),
+        borderSubtle: const Color(0xFFE4E0D7),
+        borderStrong: const Color(0xFFCFC9BD),
+        inkPrimary: const Color(0xFF1C1B19),
+        inkSecondary: const Color(0xFF5F5B53),
+        inkMuted: const Color(0xFF8E897F),
         brand: accent.lightPrimary,
         brandFill: accent.lightFill,
         brandGradientEnd: accent.lightFill,
@@ -194,22 +197,22 @@ class BrioThemeTokens extends ThemeExtension<BrioThemeTokens> {
         urgent: const Color(0xFFC04545),
         urgentSoft: const Color(0xFFFCECEC),
         urgentOnSoft: const Color(0xFF8F2E2E),
-        low: const Color(0xFF6B7280),
-        lowSoft: const Color(0xFFECEEF2),
+        low: const Color(0xFF7A756C),
+        lowSoft: const Color(0xFFEFECE5),
         cardShadow: const Color(0x0A15181E),
       );
 
   factory BrioThemeTokens.dark(BrioAccent accent) => BrioThemeTokens(
         isDark: true,
-        canvas: const Color(0xFF111214),
-        surface: const Color(0xFF191B1F),
-        surfaceElevated: const Color(0xFF212429),
-        surfaceSubtle: const Color(0xFF262930),
-        borderSubtle: const Color(0xFF2B2F37),
-        borderStrong: const Color(0xFF3A3F4A),
-        inkPrimary: const Color(0xFFECEEF2),
-        inkSecondary: const Color(0xFF9BA1AE),
-        inkMuted: const Color(0xFF666C7A),
+        canvas: const Color(0xFF151412),
+        surface: const Color(0xFF1C1B19),
+        surfaceElevated: const Color(0xFF232220),
+        surfaceSubtle: const Color(0xFF2A2826),
+        borderSubtle: const Color(0xFF312F2C),
+        borderStrong: const Color(0xFF44413C),
+        inkPrimary: const Color(0xFFECE9E2),
+        inkSecondary: const Color(0xFFA39E94),
+        inkMuted: const Color(0xFF6F6A62),
         brand: accent.darkPrimary,
         brandFill: accent.darkFill,
         brandGradientEnd: accent.darkFill,
@@ -227,8 +230,8 @@ class BrioThemeTokens extends ThemeExtension<BrioThemeTokens> {
         urgent: const Color(0xFFD46E6E),
         urgentSoft: const Color(0xFF2A1E1F),
         urgentOnSoft: const Color(0xFFE4A1A1),
-        low: const Color(0xFF8B92A0),
-        lowSoft: const Color(0xFF23262D),
+        low: const Color(0xFF948F85),
+        lowSoft: const Color(0xFF2A2826),
         cardShadow: const Color(0x28000000),
       );
 
@@ -341,8 +344,8 @@ extension BrioThemeContext on BuildContext {
   BrioThemeTokens get brio =>
       Theme.of(this).extension<BrioThemeTokens>() ??
       (Theme.of(this).brightness == Brightness.dark
-          ? BrioThemeTokens.dark(BrioAccent.indigo)
-          : BrioThemeTokens.light(BrioAccent.indigo));
+          ? BrioThemeTokens.dark(BrioAccent.mono)
+          : BrioThemeTokens.light(BrioAccent.mono));
 }
 
 /// 숫자 전용 탭 정렬 스타일 (날짜/시간/통계/진행률).
@@ -351,7 +354,7 @@ class BrioNumStyle {
 
   static TextStyle of({
     double fontSize = 14,
-    FontWeight fontWeight = FontWeight.w700,
+    FontWeight fontWeight = FontWeight.w600,
     Color? color,
     double? letterSpacing,
   }) =>
@@ -386,8 +389,8 @@ class BrioColors {
   static const urgentContainer = Color(0xFFFCECEC);
 
   static const darkPrimary = Color(0xFF7CA0EA);
-  static const darkBackground = Color(0xFF111214);
-  static const darkSurface = Color(0xFF191B1F);
+  static const darkBackground = Color(0xFF151412);
+  static const darkSurface = Color(0xFF1C1B19);
 
   static Color successOf(BuildContext ctx) => ctx.brio.success;
   static Color warningOf(BuildContext ctx) => ctx.brio.warning;
@@ -402,7 +405,7 @@ class BrioColors {
 class AppTheme {
   static final Map<String, ThemeData> _cache = {};
 
-  static ThemeData light({String accent = 'indigo'}) =>
+  static ThemeData light({String accent = 'mono'}) =>
       _cache.putIfAbsent('light_$accent', () {
         final a = BrioAccent.fromCode(accent);
         final tokens = BrioThemeTokens.light(a);
@@ -432,14 +435,14 @@ class AppTheme {
           outlineVariant: tokens.borderSubtle,
           shadow: Colors.black,
           scrim: Colors.black,
-          inverseSurface: const Color(0xFF191B1F),
-          onInverseSurface: const Color(0xFFECEEF2),
+          inverseSurface: const Color(0xFF1C1B19),
+          onInverseSurface: const Color(0xFFECE9E2),
           inversePrimary: a.darkPrimary,
         );
         return _build(cs, tokens);
       });
 
-  static ThemeData dark({String accent = 'indigo'}) =>
+  static ThemeData dark({String accent = 'mono'}) =>
       _cache.putIfAbsent('dark_$accent', () {
         final a = BrioAccent.fromCode(accent);
         final tokens = BrioThemeTokens.dark(a);
@@ -469,8 +472,8 @@ class AppTheme {
           outlineVariant: tokens.borderSubtle,
           shadow: Colors.black,
           scrim: Colors.black,
-          inverseSurface: const Color(0xFFECEEF2),
-          onInverseSurface: const Color(0xFF111214),
+          inverseSurface: const Color(0xFFECE9E2),
+          onInverseSurface: const Color(0xFF151412),
           inversePrimary: a.lightPrimary,
         );
         return _build(cs, tokens);
@@ -481,7 +484,7 @@ class AppTheme {
         colorScheme: cs,
         scaffoldBackgroundColor: tokens.canvas,
         extensions: [tokens],
-        splashFactory: InkSparkle.splashFactory,
+        splashFactory: InkRipple.splashFactory,
         pageTransitionsTheme: const PageTransitionsTheme(
           builders: {
             TargetPlatform.android: CupertinoPageTransitionsBuilder(),
@@ -495,7 +498,7 @@ class AppTheme {
           elevation: 0,
           color: tokens.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(10),
             side: BorderSide(color: tokens.borderSubtle, width: 1),
           ),
         ),
@@ -511,16 +514,16 @@ class AppTheme {
           iconTheme: IconThemeData(color: tokens.inkPrimary),
           titleTextStyle: TextStyle(
             color: tokens.inkPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.3,
           ),
         ),
         dialogTheme: DialogThemeData(
           backgroundColor: tokens.surfaceElevated,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(12),
             side: BorderSide(color: tokens.borderSubtle),
           ),
         ),
@@ -529,10 +532,11 @@ class AppTheme {
           selectedColor: tokens.brandSoft,
           labelStyle: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: tokens.inkPrimary,
           ),
-          shape: StadiumBorder(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(6),
             side: BorderSide(color: tokens.borderSubtle),
           ),
         ),
@@ -546,10 +550,10 @@ class AppTheme {
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(8),
             ),
             textStyle: const TextStyle(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.1,
             ),
           ),
@@ -559,41 +563,41 @@ class AppTheme {
             foregroundColor: tokens.inkPrimary,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(8),
             ),
             side: BorderSide(color: tokens.borderStrong),
-            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+            textStyle: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
             foregroundColor: tokens.brand,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
             ),
-            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+            textStyle: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
         snackBarTheme: SnackBarThemeData(
           behavior: SnackBarBehavior.floating,
           backgroundColor: tokens.isDark
-              ? const Color(0xFF262930)
-              : const Color(0xFF191B1F),
+              ? const Color(0xFF2A2826)
+              : const Color(0xFF1C1B19),
           contentTextStyle: const TextStyle(
-            color: Color(0xFFECEEF2),
+            color: Color(0xFFECE9E2),
             fontSize: 13,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(8),
           ),
         ),
         floatingActionButtonTheme: FloatingActionButtonThemeData(
           backgroundColor: tokens.brandFill,
           foregroundColor: Colors.white,
-          elevation: 2,
+          elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
         dividerTheme: DividerThemeData(
@@ -605,15 +609,15 @@ class AppTheme {
           filled: true,
           fillColor: tokens.surfaceSubtle,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide(color: tokens.borderSubtle),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide(color: tokens.borderSubtle),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide(color: tokens.brand, width: 1.5),
           ),
         ),
@@ -621,7 +625,7 @@ class AppTheme {
           backgroundColor: tokens.surfaceElevated,
           surfaceTintColor: Colors.transparent,
           shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
           ),
         ),
       );
