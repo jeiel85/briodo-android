@@ -8,7 +8,7 @@
 
 **AI와 Google 캘린더가 손잡은, 가장 빠른 할 일 앱**
 
-[![Version](https://img.shields.io/badge/version-1.5.1-6750a4?style=flat-square)](https://github.com/jeiel85/briodo-android/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0-6750a4?style=flat-square)](https://github.com/jeiel85/briodo-android/releases)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter)](https://flutter.dev)
 [![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&logo=android)](https://play.google.com/store/apps/details?id=app.briodo)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
@@ -95,6 +95,7 @@ Play 업로드는 GitHub Actions [`Play release`](.github/workflows/play-release
 
 - 비밀값(키스토어 base64·비밀번호·별칭·Play 서비스 계정 키)은 GitHub 환경 `play`의 Secrets에만 있습니다. 그 환경은 main 브랜치와 `v*` 태그에서만, 승인 후에만 돌아갑니다.
 - 이 저장소의 다른 워크플로는 태그에 반응하지 않아 이중 실행이 없습니다. GitHub 릴리스(APK 첨부)는 지금처럼 손으로 만듭니다.
+- **GitHub 릴리스 본문에는 실제 변경 사항을 적습니다.** 자동 생성 본문(커밋 목록·빌드 시각)만 두지 않고, `docs/release-notes/x.y.z/ko.txt`를 바탕으로 사용자가 체감하는 변경을 2개 이상 적습니다. 버전만 올린 릴리스라도 목적과 바뀐 versionName/versionCode를 적습니다. 릴리스를 만든 뒤 `gh release view vx.y.z --json body`로 본문을 확인하고, 비어 있거나 자동 본문뿐이면 `gh release edit`로 바로 고칩니다(v1.1.4~v1.1.8 본문이 자동 본문만 남아 나중에 고친 일이 있었습니다 — #144).
 - **같은 버전을 로컬에서 Play에 올리지 않습니다**(전역 `play-publish` 스킬, Play Console 드래그 업로드 포함). 같은 versionCode는 Play가 두 번 받지 않으므로 먼저 올린 쪽만 성공하고 나머지는 실패합니다. 워크플로가 실패해 손으로 올려야 하면 그 버전의 워크플로 실행은 취소하거나 승인하지 않습니다.
 - `docs/PLAY_UPLOAD_CHECKLIST.md`의 수동 업로드 절차(v1.3.0)는 이 워크플로 이전 기록입니다.
 
