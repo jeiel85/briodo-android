@@ -38,7 +38,8 @@ tap "Calendar"; shot 5-calendar
 tap "Library"; shot 6-library
 adb shell am force-stop $PKG
 launch; tap "Library"; shot 7-after-restart
-dump | grep -q "Dentist" || { echo "::error::다시 켠 뒤 할 일이 사라졌습니다"; exit 1; }
+dump > shots/after-restart.xml
+grep -q "Dentist" shots/after-restart.xml || { echo "::error::다시 켠 뒤 할 일이 사라졌습니다"; exit 1; }
 # 홈 위젯의 + 버튼이 보내는 링크
 adb shell am force-stop $PKG
 launch -a es.antonborri.home_widget.action.LAUNCH -d briodo://add; shot 8-widget-add
