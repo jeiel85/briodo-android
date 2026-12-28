@@ -46,8 +46,9 @@ launch; shot 1-onboarding
 tap "Get started"; shot 2-day
 tap "New item"
 adb shell input text "Dentist%stomorrow%s3pm"; sleep 2; shot 3-compose
+tap "Reminder"; tap "At time"; shot 3-reminder
 tap "Add for Tomorrow 15:00"; shot 4-added
-alarm "할 일을 적었는데 알림이 예약되지 않았습니다"
+alarm "알림을 켜고 할 일을 적었는데 예약되지 않았습니다"
 tap "Calendar"; shot 5-calendar
 tap "Library"; shot 6-library
 adb shell am force-stop $PKG
