@@ -1,0 +1,43 @@
+# 배포한 APK 두 개로 업데이트를 시험한다. 옛 버전에 적은 할 일이 새 버전에 남아 있는지 본다.
+name: Upgrade check
+
+on:
+  pull_request:
+    paths: ['tools/upgrade_check.sh', '.github/workflows/upgrade.yml']
+  workflow_dispatch:
+    inputs:
+      from: {description: '지금 프로덕션 태그', default: 'v2.1.0'}
+      to: {description: '새로 낼 태그', default: 'v3.0.1'}
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FROM: ${{ inputs.from || 'v2.1.0' }}
+      TO: ${{ inputs.to || 'v3.0.1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh release download "$FROM" -p app-release.apk -O old.apk
+          gh release download "$TO" -p app-release.apk -O new.apk
+      - name: KVM 켜기
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          script: bash tools/upgrade_check.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upgrade-check
+          path: shots/
