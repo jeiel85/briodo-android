@@ -33,67 +33,62 @@
 <body>
   <div class="container">
     <h1>BrioDo 개인정보처리방침</h1>
-    <p class="subtitle">최종 수정일: 2026년 4월 8일 &nbsp;|&nbsp; 시행일: 2026년 3월 26일</p>
+    <p class="subtitle">최종 수정일: 2026년 12월 28일 &nbsp;|&nbsp; 최초 시행일: 2026년 3월 26일</p>
 
     <div class="highlight">
-      BrioDo는 사용자 개인정보를 소중히 여기며, 수집하는 정보를 최소화하고 앱 기능 제공 목적으로만 사용합니다.
-      수집된 데이터는 제3자에게 판매되지 않습니다.
+      로그인하지 않으면 할 일은 기기에만 저장됩니다. 할 일의 내용을 광고나 분석에 쓰지 않으며, 정보를 판매하지 않습니다.
     </div>
 
-    <h2>1. 수집하는 정보</h2>
-    <p>BrioDo는 다음 정보를 수집합니다.</p>
+    <h2>1. 처리하는 정보</h2>
     <ul>
-      <li><strong>Google 계정 정보</strong>: 이메일 주소, 표시 이름, 프로필 사진 (Google 로그인 시)</li>
-      <li><strong>할 일 데이터</strong>: 제목, 날짜/시간, 태그, 우선순위, 완료 여부 등 사용자가 직접 입력한 정보</li>
-      <li><strong>앱 설정</strong>: 테마, 폰트 크기, 언어 등 사용자 환경 설정</li>
-      <li><strong>AI 사용 데이터</strong>: Gemini AI 기능 사용 시 입력한 텍스트 (할 일 내용 분석 목적으로만 사용, 저장하지 않음)</li>
+      <li><strong>할 일 데이터</strong>: 제목, 메모, 날짜와 시각, 태그, 우선순위, 반복, 알림, 하위 작업, 완료 여부와 완료 시각. 로그인하지 않으면 기기에만 저장하고, 로그인하면 서버에 저장합니다.</li>
+      <li><strong>Google 계정 정보</strong>: 이메일 주소, 표시 이름, 프로필 사진 주소, 계정 식별자. Google 계정으로 로그인할 때만 처리합니다.</li>
+      <li><strong>앱 이용 기록</strong>: 할 일을 만들거나 끝내거나 지운 사실, 만든 할 일의 우선순위와 태그 수, 로그인한 사실, 앱 실행과 화면 이동, 기기 종류와 운영체제, 대략적인 지역(국가·도시), 앱 설치 식별자, 광고 식별자. Firebase Analytics가 자동으로 수집하며, 로그인하면 계정 식별자와 연결됩니다. <strong>할 일의 제목과 메모 내용은 보내지 않습니다.</strong></li>
+      <li><strong>앱 설정과 배지</strong>: 테마, 글자 크기, 언어 등. 기기에 저장합니다.</li>
     </ul>
 
-    <h2>2. 수집하지 않는 정보</h2>
+    <h2>2. 처리하지 않는 정보</h2>
     <ul>
-      <li>위치 정보</li>
-      <li>연락처, 사진, 파일 등 기기 미디어</li>
-      <li>마이크 (음성 인식은 Android 시스템에서 처리되며 BrioDo가 직접 녹음하지 않음)</li>
+      <li>GPS 등 정밀한 위치</li>
+      <li>연락처, 사진, 기기의 다른 파일</li>
+      <li>마이크와 음성</li>
       <li>결제 정보</li>
     </ul>
+    <p>BrioDo는 광고를 표시하지 않습니다.</p>
 
-    <h2>3. 정보 이용 목적</h2>
+    <h2>3. 이용 목적</h2>
     <ul>
-      <li>할 일 저장 및 기기 간 동기화 (Firebase Firestore)</li>
-      <li>Google 캘린더 연동 및 이벤트 동기화</li>
-      <li>AI 자연어 처리 (Gemini 2.5 Flash) — 할 일 입력 시 날짜/태그/우선순위 자동 추출</li>
-      <li>앱 설정 저장 및 복원</li>
+      <li>할 일 저장, 알림, 홈 위젯 표시</li>
+      <li>로그인한 사용자의 기기 간 동기화</li>
+      <li>사용자가 켠 경우 Google Calendar로 할 일 내보내기</li>
+      <li>기능별 사용량 파악과 앱 개선</li>
     </ul>
 
-    <h2>4. 제3자 서비스</h2>
-    <p>BrioDo는 다음 제3자 서비스를 사용하며, 각 서비스의 개인정보처리방침이 적용됩니다.</p>
+    <h2>4. 문장 해석과 기기 내 AI</h2>
+    <p>입력한 문장에서 날짜와 시각을 읽는 일은 기기 안에서 합니다. 설정에서 AI 모델을 내려받아 쓰는 경우에도 해석은 기기 안에서 이루어지며, 입력한 내용을 AI 서비스로 보내지 않습니다. 모델 파일은 Hugging Face에서 내려받고, 이때 IP 주소 같은 접속 정보가 Hugging Face에 전달됩니다. 주소를 직접 입력하면 그 주소의 서버에 전달됩니다.</p>
+
+    <h2>5. 외부 서비스</h2>
+    <p>아래 서비스가 정보를 처리하며, 정보가 대한민국 밖의 서버에서 처리될 수 있습니다. 정보를 판매하지 않습니다.</p>
     <ul>
-      <li><strong>Google Firebase (Auth / Firestore)</strong>: 인증 및 데이터 저장 — <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase 개인정보처리방침</a></li>
-      <li><strong>Google Calendar API</strong>: 캘린더 이벤트 동기화 (사용자 명시적 허가 후) — <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a></li>
-      <li><strong>Google Gemini AI</strong>: 자연어 텍스트 분석 (할 일 입력 시에만) — <a href="https://ai.google.dev/terms" target="_blank" rel="noopener">Gemini 이용약관</a></li>
-      <li><strong>Ko-fi</strong>: 자발적 후원 플랫폼 (앱 내 링크로 연결, Ko-fi 자체 정책 적용) — <a href="https://ko-fi.com/privacy" target="_blank" rel="noopener">Ko-fi 개인정보처리방침</a></li>
+      <li><strong>Google Firebase (Authentication, Firestore)</strong>: 로그인과 할 일 저장. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase 개인정보 보호</a></li>
+      <li><strong>Google Analytics for Firebase</strong>: 앱 이용 기록 분석. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a></li>
+      <li><strong>Google Calendar API</strong>: 사용자가 설정에서 켜고 허가한 경우에만 씁니다. 캘린더 목록에서 BrioDo 캘린더를 찾거나 만들고, 그 캘린더에 할 일을 추가·수정·삭제합니다. 다른 캘린더의 일정은 읽거나 바꾸지 않습니다.</li>
+      <li><strong>Hugging Face</strong>: 사용자가 AI 모델을 내려받을 때만 접속합니다. <a href="https://huggingface.co/privacy" target="_blank" rel="noopener">Hugging Face 개인정보처리방침</a></li>
     </ul>
 
-    <h2>5. 데이터 저장 및 보안</h2>
+    <h2>6. 저장, 보관과 삭제</h2>
     <ul>
-      <li><strong>로컬 저장</strong>: 기기 내 IndexedDB — 앱 삭제 시 자동 삭제</li>
-      <li><strong>클라우드 저장</strong>: Firebase Firestore — Google Cloud 인프라, AES-256 암호화</li>
-      <li><strong>접근 제어</strong>: Firestore 보안 규칙으로 본인 데이터만 접근 가능</li>
-      <li>BrioDo 개발자는 개별 사용자 데이터에 접근하지 않습니다.</li>
-    </ul>
-
-    <h2>6. 데이터 보관 및 삭제</h2>
-    <ul>
-      <li>앱 내 계정 삭제 기능 또는 Firebase Console을 통해 모든 데이터를 직접 삭제할 수 있습니다. 자세한 방법은 <a href="delete-account.html" style="color: #2563EB; font-weight: 600;">계정 탈퇴 및 데이터 삭제 안내</a> 페이지를 참고해 주세요.</li>
-      <li>앱을 삭제하면 기기 내 로컬 데이터는 자동 삭제됩니다.</li>
-      <li>클라우드 데이터 삭제 요청: 아래 이메일로 문의해 주세요.</li>
+      <li><strong>기기</strong>: 할 일과 설정은 앱 저장 공간에 있으며 앱을 삭제하면 지워집니다. Android 백업을 켜 두었다면 사용자의 Google 계정에 백업본이 남을 수 있고, 이는 기기의 백업 설정에서 관리합니다.</li>
+      <li><strong>서버</strong>: 로그인한 사용자의 할 일은 사용자가 지우거나 계정을 삭제할 때까지 보관합니다. 전송할 때와 저장할 때 암호화하며, 보안 규칙으로 다른 사용자의 접근을 막습니다.</li>
+      <li><strong>계정 삭제</strong>: 3.0부터 앱의 설정에서 '계정과 데이터 삭제'를 누르면 서버의 할 일과 계정이 지워집니다. 그 이전 버전에서는 아래 이메일로 요청해 주세요. 1.x 버전에서 서버에 저장한 설정, 업적, 사용량 기록과 이미 수집한 앱 이용 기록까지 지우려면 아래 이메일로 요청해 주세요. 자세한 방법은 <a href="delete-account.html" style="color: #2563EB; font-weight: 600;">계정과 데이터 삭제 안내</a>에 있습니다.</li>
+      <li><strong>캘린더</strong>: Google Calendar로 내보낸 일정은 사용자의 캘린더에 남습니다. 필요하면 Google Calendar에서 BrioDo 캘린더를 지우면 됩니다.</li>
     </ul>
 
     <h2>7. 아동 개인정보 보호</h2>
     <p>BrioDo는 만 13세 미만 아동을 대상으로 하지 않으며, 의도적으로 아동의 개인정보를 수집하지 않습니다.</p>
 
     <h2>8. 방침 변경</h2>
-    <p>개인정보처리방침이 변경될 경우, 이 페이지에 게시하여 공지합니다. 중요한 변경 사항은 앱 내 알림으로 안내할 수 있습니다.</p>
+    <p>개인정보처리방침이 변경될 경우, 이 페이지에 게시하여 공지합니다.</p>
 
     <h2>9. 문의</h2>
     <div class="contact">
@@ -103,7 +98,7 @@
     </div>
 
     <footer>
-      BrioDo — Do it with brio.<br />
+      BrioDo<br />
       <a href="index.html" style="color: #2563EB; text-decoration: none; margin-right: 10px;">홈페이지</a> · 
       <a href="delete-account.html" style="color: #2563EB; text-decoration: none; margin-left: 10px;">계정 탈퇴 및 데이터 삭제</a><br />
       © 2026 BrioDo. MIT License.
