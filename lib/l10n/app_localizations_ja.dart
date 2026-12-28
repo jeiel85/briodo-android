@@ -736,6 +736,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get privacyPolicy => 'プライバシーポリシー';
+
+  @override
   String get licenses => 'オープンソースライセンス';
 
   @override

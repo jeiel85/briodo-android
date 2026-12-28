@@ -217,6 +217,7 @@
   "deleteAccountConfirm": "全部删除",
   "deleteAccountDone": "账号和数据已删除",
   "deleteAccountFailed": "无法删除：{detail}",
+  "privacyPolicy": "隐私政策",
   "licenses": "开源许可",
   "onboardExample": "周五晚上7点家庭聚餐",
   "onboardTitle": "写下来，就排到对应时间",

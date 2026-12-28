@@ -94,7 +94,7 @@ Play Console → 앱 콘텐츠 → 데이터 보안
 | 개인 정보 | 사용자 ID | 계정 관리, 분석 | 선택 (로그인 시) |
 | 앱 활동 | 할 일 내용(사용자 제작 콘텐츠) | 앱 기능 | 선택 (로그인 시 서버 저장) |
 | 앱 활동 | 앱 상호작용 | 분석 | 예 (Firebase Analytics) |
-| 기기 또는 기타 ID | 앱 설치 ID, 광고 ID | 분석 | 예 (Firebase Analytics) |
+| 기기 또는 기타 ID | 앱 설치 ID, 광고 ID(3.0.0까지. 그 버전이 모든 트랙에서 내려간 뒤에 뺀다) | 분석 | 예 (Firebase Analytics) |
 | 위치 | 대략적인 위치(IP 기준) | 분석 | 예 (Firebase Analytics) |
 
 ### 보안 관행

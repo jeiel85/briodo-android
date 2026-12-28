@@ -274,6 +274,33 @@ void main() {
     });
   }
 
+  testWidgets('설정에서 개인정보처리방침을 열고, 열 수 없으면 주소를 보여 준다', (tester) async {
+    final opened = <Object?>[];
+    var works = true;
+    const channel = MethodChannel('app.briodo/links');
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(channel, (call) async {
+        opened.add(call.arguments);
+        return works;
+      });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await pumpApp(tester, await prefsWith(const []), home: const SettingsScreen());
+    await tester.scrollUntilVisible(find.text('개인정보처리방침'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('개인정보처리방침'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('개인정보처리방침'));
+    await tester.pumpAndSettle();
+    expect(opened, ['https://jeiel85.github.io/briodo-android/privacy-policy.html']);
+    expect(find.textContaining('https://'), findsNothing);
+
+    works = false;
+    await tester.tap(find.text('개인정보처리방침'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('privacy-policy.html'), findsOneWidget);
+    await settleTimers(tester);
+  });
+
   testWidgets('화면 읽기: 줄마다 완료 여부를 읽고 끝낼 수 있다', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpApp(tester, await prefsWith([todo('1', '치과')]), home: const AppShell());

@@ -1,0 +1,2 @@
+• BrioDo no longer collects the advertising ID. The app has no ads.
+• You can open the privacy policy at the bottom of Settings. We rewrote it to match what the app does.

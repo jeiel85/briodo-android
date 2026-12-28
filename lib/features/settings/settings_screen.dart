@@ -3,6 +3,7 @@ import 'dart:developer' as dev;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -118,6 +119,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           if (mounted) notify(context, l.importFailed);
         }
       }, context.l.snackLoginFailed);
+
+  static const _policyUrl = 'https://jeiel85.github.io/briodo-android/privacy-policy.html';
+
+  Future<void> _openPolicy() async {
+    bool? opened;
+    try {
+      opened = await const MethodChannel('app.briodo/links').invokeMethod<bool>('open', _policyUrl);
+    } on MissingPluginException {
+      opened = false;
+    }
+    // 열 브라우저가 없으면 주소라도 보여 준다.
+    if (opened != true && mounted) notify(context, _policyUrl);
+  }
 
   Future<void> _signOut() => _run(() async {
         final l = context.l;
@@ -359,15 +373,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ],
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 16, 12, 40),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: () => showLicensePage(
-                        context: context,
-                        applicationName: 'BrioDo',
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      TextButton(onPressed: _openPolicy, child: Text(l.privacyPolicy)),
+                      TextButton(
+                        onPressed: () => showLicensePage(
+                          context: context,
+                          applicationName: 'BrioDo',
+                        ),
+                        child: Text(l.licenses),
                       ),
-                      child: Text(l.licenses),
-                    ),
+                    ],
                   ),
                 ),
               ],

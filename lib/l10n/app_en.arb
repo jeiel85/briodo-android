@@ -217,6 +217,7 @@
   "deleteAccountConfirm": "Delete everything",
   "deleteAccountDone": "Account and data deleted",
   "deleteAccountFailed": "Couldn’t delete: {detail}",
+  "privacyPolicy": "Privacy policy",
   "licenses": "Open-source licenses",
   "onboardExample": "Family dinner Friday 7pm",
   "onboardTitle": "Write it, and it lands on its time",

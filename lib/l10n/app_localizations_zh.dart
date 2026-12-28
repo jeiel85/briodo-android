@@ -732,6 +732,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
   String get licenses => '开源许可';
 
   @override
