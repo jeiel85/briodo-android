@@ -17,6 +17,11 @@ import '../test/support/harness.dart';
 
 const out = String.fromEnvironment('OUT', defaultValue: 'build/shots');
 
+// Play는 9:16, 16:9 그림만 받는다. 1080×1920, 1920×1080으로 나온다.
+const phone = Size(432, 768);
+const phoneRatio = 2.5;
+const tablet = Size(1280, 720);
+
 List<Todo> sample(String lang) {
   final s = const {
     'ko': ['주간 보고서 초안', '치과 정기 검진', '엄마 생신 선물 주문', '저녁 러닝 5km', '세탁소에서 코트 찾기', '팀 회의', '전기요금 납부', '장보기', '여권 갱신 서류', '화분 물주기', '도서관 책 반납', '업무', '건강', '집안일', '우유', '달걀'],
@@ -85,7 +90,8 @@ void main() {
     String lang = 'ko',
     String mode = 'light',
     String color = 'emerald',
-    Size size = const Size(390, 844),
+    Size size = phone,
+    double ratio = phoneRatio,
     double scale = 1,
     Widget home = const AppShell(),
     bool empty = false,
@@ -103,7 +109,7 @@ void main() {
         ],
       });
       await pumpApp(tester, prefs,
-          size: size, ratio: 2, home: RepaintBoundary(key: boundary, child: home));
+          size: size, ratio: ratio, home: RepaintBoundary(key: boundary, child: home));
       await act(tester);
       await tester.pump(const Duration(milliseconds: 900));
       await shot(tester, name);
@@ -130,9 +136,9 @@ void main() {
   scene('record', (t) => tab(t, Icons.bar_chart_outlined));
   scene('record_long', (t) => tab(t, Icons.bar_chart_outlined), size: const Size(390, 1700));
   scene('record_dark', (t) => tab(t, Icons.bar_chart_outlined), mode: 'dark');
-  scene('tablet_day', (_) async {}, size: const Size(1100, 720));
-  scene('tablet_plan', (t) => tab(t, Icons.calendar_month_outlined), size: const Size(1100, 720));
-  scene('settings', (_) async {}, home: const SettingsScreen(), size: const Size(390, 1500));
+  scene('tablet_day', (_) async {}, size: tablet, ratio: 1.5);
+  scene('tablet_plan', (t) => tab(t, Icons.calendar_month_outlined), size: tablet, ratio: 1.5);
+  scene('settings', (_) async {}, home: const SettingsScreen());
   scene('settings_dark', (_) async {},
       home: const SettingsScreen(), mode: 'dark', size: const Size(390, 1500));
   scene('onboarding', (t) => t.pump(const Duration(seconds: 3)), home: OnboardingScreen(onDone: () {}));
@@ -145,7 +151,7 @@ void main() {
   ]) {
     testWidgets(name, (tester) async {
       final prefs = await prefsWith(sample('ko'), extra: {'settings.themeMode': mode});
-      await pumpApp(tester, prefs, ratio: 2, home: const AppShell());
+      await pumpApp(tester, prefs, size: phone, ratio: phoneRatio, home: const AppShell());
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.byIcon(Icons.add_rounded).first);
       await tester.pumpAndSettle();
@@ -158,7 +164,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 900));
       await tester.runAsync(() async {
         final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
-        final image = await layer.toImage(const Offset(0, 0) & const Size(780, 1688));
+        final image = await layer.toImage(Offset.zero & phone * phoneRatio);
         final data = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$out/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
       });

@@ -1,6 +1,7 @@
 # BrioDo — Play Store 등록 정보
 
-> 3.0.0 기준으로 고침: 2026-12-28. Play Console에는 아직 반영하지 않았다
+> 3.0.1 기준. 2026-12-28에 데이터 보안은 검토 제출, 한국어 글과 그림은 Play Console 임시보관함에만 저장했다.
+> 등록정보는 모든 사용자에게 보이므로 프로덕션이 3.x가 될 때 함께 게시한다. 영어 등록정보는 아직 만들지 않았다
 
 ---
 
@@ -72,6 +73,11 @@ No sign-in needed; tasks are saved on your device. Sign in with Google to see th
 
 ---
 
+## 그림
+
+`docs/icon-512.png`, `docs/featured-graphic.png`, 휴대전화 `docs/screenshots/01~06`(1080×1920), 태블릿 `tablet_01~02`(1920×1080).
+`flutter test tools/shots_test.dart --dart-define=OUT=<폴더>`로 다시 뽑는다.
+
 ## 카테고리
 **생산성 (Productivity)**
 
@@ -96,6 +102,8 @@ Play Console → 앱 콘텐츠 → 데이터 보안
 | 앱 활동 | 앱 상호작용 | 분석 | 예 (Firebase Analytics) |
 | 기기 또는 기타 ID | 앱 설치 ID, 광고 ID(3.0.0까지. 그 버전이 모든 트랙에서 내려간 뒤에 뺀다) | 분석 | 예 (Firebase Analytics) |
 | 위치 | 대략적인 위치(IP 기준) | 분석 | 예 (Firebase Analytics) |
+
+캘린더 일정(앱 기능, 선택)과 비정상 종료 로그·기타 성능 데이터(분석)는 전부터 신고돼 있어 그대로 둔다.
 
 ### 보안 관행
 - [x] 데이터 전송 암호화 (HTTPS/TLS)
