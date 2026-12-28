@@ -174,6 +174,13 @@ class NotificationsService {
       await _plugin.cancel(id: notificationIdFor(id));
       current.remove(id);
     }
+    // 안드로이드 12에서는 사용자가 정확한 알람을 끌 수 있고, 그러면 정확한 예약이 모두 거절된다.
+    // 몇 분 늦더라도 울리는 쪽을 고른다.
+    final exact = await _plugin
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>()
+            ?.canScheduleExactNotifications() ??
+        true;
     for (final MapEntry(key: id, value: p) in wanted.entries) {
       if (current[id] == p) continue;
       await _plugin.zonedSchedule(
@@ -198,7 +205,9 @@ class NotificationsService {
           ),
           iOS: const DarwinNotificationDetails(),
         ),
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
         payload: id,
       );
       current[id] = p;
