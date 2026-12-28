@@ -1404,6 +1404,12 @@ abstract class AppLocalizations {
   /// **'삭제하지 못했어요: {detail}'**
   String deleteAccountFailed(String detail);
 
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In ko, this message translates to:
+  /// **'개인정보처리방침'**
+  String get privacyPolicy;
+
   /// No description provided for @licenses.
   ///
   /// In ko, this message translates to:

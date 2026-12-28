@@ -478,6 +478,7 @@
       }
     }
   },
+  "privacyPolicy": "개인정보처리방침",
   "licenses": "오픈소스 라이선스",
   "onboardExample": "금요일 저녁 7시 가족 식사",
   "onboardTitle": "적으면 제시각에 놓여요",

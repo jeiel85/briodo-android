@@ -217,6 +217,7 @@
   "deleteAccountConfirm": "すべて削除",
   "deleteAccountDone": "アカウントとデータを削除しました",
   "deleteAccountFailed": "削除できませんでした: {detail}",
+  "privacyPolicy": "プライバシーポリシー",
   "licenses": "オープンソースライセンス",
   "onboardExample": "金曜日 午後7時 家族と夕食",
   "onboardTitle": "書けば、その時刻に置かれます",

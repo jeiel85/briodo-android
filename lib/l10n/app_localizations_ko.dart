@@ -735,6 +735,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get privacyPolicy => '개인정보처리방침';
+
+  @override
   String get licenses => '오픈소스 라이선스';
 
   @override

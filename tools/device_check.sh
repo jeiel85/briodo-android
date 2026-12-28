@@ -5,6 +5,9 @@ PKG=app.briodo
 mkdir -p shots
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+# 광고 식별자 권한은 라이브러리가 다시 들여올 수 있다.
+adb shell dumpsys package $PKG > shots/package.txt
+if grep -qE "permission.AD_ID|ACCESS_ADSERVICES" shots/package.txt; then echo "::error::광고 식별자 권한이 들어 있습니다"; exit 1; fi
 adb logcat -c
 
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
@@ -45,5 +48,12 @@ adb shell am force-stop $PKG
 launch -a es.antonborri.home_widget.action.LAUNCH -d briodo://add; shot 8-widget-add
 dump > shots/widget-add.xml
 grep -q "Add for Today" shots/widget-add.xml || { echo "::error::위젯의 +가 입력창을 열지 않았습니다"; exit 1; }
+# 설정 맨 아래의 방침 링크가 앱 밖에서 열리는지
+adb shell am force-stop $PKG
+launch; tap "Settings"
+for _ in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 500 200; done; sleep 1
+tap "Privacy policy"; sleep 3; shot 9-policy
+adb shell dumpsys activity activities > shots/activities.txt
+if grep -m1 topResumedActivity shots/activities.txt | grep "$PKG/"; then echo "::error::방침 링크가 열리지 않았습니다"; exit 1; fi
 adb logcat -d > shots/logcat.txt
 if grep -E "FATAL EXCEPTION|E/flutter|MissingPluginException" shots/logcat.txt; then echo "::error::로그에 오류가 있습니다"; exit 1; fi
