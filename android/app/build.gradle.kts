@@ -74,9 +74,7 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
-            // minify는 ProGuard 규칙 정리 후 활성화 예정 (Firebase/Riverpod 클래스 보존 필요)
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8과 리소스 정리는 Flutter 플러그인이 켠다. 이 앱의 보존 규칙은 proguard-rules.pro와 res/raw/keep.xml에 있다.
         }
     }
 }

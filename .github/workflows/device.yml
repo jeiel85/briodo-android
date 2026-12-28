@@ -1,4 +1,4 @@
-# 에뮬레이터에 실제로 설치해 켜 보고 화면을 남긴다. 위젯 시험이 보지 못하는 플러그인·알림·시작 화면·홈 위젯을 확인한다.
+# R8을 거친 릴리스 빌드를 에뮬레이터에 설치해 켜 보고 화면을 남긴다. 위젯 시험이 보지 못하는 플러그인·알림·시작 화면·홈 위젯을 확인한다.
 name: Device check
 
 on:
@@ -30,7 +30,7 @@ jobs:
           cache: true
       - uses: gradle/actions/setup-gradle@v4
       - run: flutter pub get
-      - run: flutter build apk --debug --target-platform android-x64
+      - run: flutter build apk --release --target-platform android-x64
       - name: KVM 켜기
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -47,4 +47,6 @@ jobs:
         if: always()
         with:
           name: device-check
-          path: shots/
+          path: |
+            shots/
+            build/app/outputs/mapping/release/mapping.txt
