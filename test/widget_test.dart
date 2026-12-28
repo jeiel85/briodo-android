@@ -140,6 +140,29 @@ void main() {
     await settleTimers(tester);
   });
 
+  testWidgets('다음 반복에 메모를 적었으면 완료를 풀어도 지우지 않는다', (tester) async {
+    final original = todo('1', '물주기', recurrence: 'daily').withCompletion(testNow);
+    final next = todo('1~20260514', '물주기',
+        date: '2026-05-14', recurrence: 'daily', note: '비료도');
+    final prefs = await prefsWith([original, next]);
+    await pumpApp(tester, prefs, home: const AppShell());
+    await tester.tap(find.byType(BrioCheck).first);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(await stored(prefs), ['2026-05-13  물주기', '2026-05-14  물주기']);
+    await settleTimers(tester);
+  });
+
+  testWidgets('매월 31일이라고 적으면 기준일 31이 함께 저장된다', (tester) async {
+    final prefs = await prefsWith(const []);
+    await pumpApp(tester, prefs, home: const AppShell());
+    await compose(tester, '매월 31일 월세');
+    await tester.tap(find.textContaining('에 추가').last);
+    await tester.pumpAndSettle();
+    expect(prefs.getString('todos.local.v1'), contains('"recurrenceAnchor":31'));
+    await settleTimers(tester);
+  });
+
   testWidgets('지난 날에 남은 일을 한 번에 오늘로 옮긴다', (tester) async {
     final prefs = await prefsWith([
       todo('1', '납부', date: '2026-05-10'),

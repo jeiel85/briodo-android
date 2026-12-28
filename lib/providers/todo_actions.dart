@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,8 +25,8 @@ class TodoActions {
 
   /// [before] → [after] 를 적용하고 그 반대를 돌려준다. null은 "없음"이다.
   Undo _apply(List<(Todo? before, Todo? after)> changes) {
+    final repo = _ref.read(todosRepositoryProvider);
     void run(Iterable<(Todo?, Todo?)> list) {
-      final repo = _ref.read(todosRepositoryProvider);
       for (final (from, to) in list) {
         if (to != null) {
           repo.put(to);
@@ -38,7 +39,11 @@ class TodoActions {
     }
 
     run(changes);
-    return () => run([for (final (b, a) in changes.reversed) (a, b)]);
+    return () {
+      // 그사이 계정이 바뀌었으면 되돌릴 곳이 없다. 다른 계정이나 기기에 써 넣지 않는다.
+      if (!identical(repo, _ref.read(todosRepositoryProvider))) return;
+      run([for (final (b, a) in changes.reversed) (a, b)]);
+    };
   }
 
   void _pushCalendar(Todo t) {
@@ -74,10 +79,9 @@ class TodoActions {
 
     if (todo.completed) {
       final spawned = next == null ? null : all[next.id];
+      // 메모나 시각이라도 고쳤으면 사용자의 것이다. 만들어진 그대로일 때만 거둔다.
       final untouched = spawned != null &&
-          !spawned.completed &&
-          spawned.text == todo.text &&
-          spawned.date == next!.date;
+          jsonEncode(spawned.toFields()) == jsonEncode(next!.toFields());
       return _apply([
         (todo, todo.withCompletion(null)),
         if (untouched) (spawned, null),

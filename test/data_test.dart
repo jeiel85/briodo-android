@@ -6,10 +6,13 @@ import 'package:briodo/domain/subtask.dart';
 import 'package:briodo/features/library/library_screen.dart';
 import 'package:briodo/l10n/app_localizations_ko.dart';
 import 'package:briodo/providers/app_settings_provider.dart';
+import 'package:briodo/providers/todo_actions.dart';
+import 'package:briodo/providers/todos_provider.dart';
 import 'package:briodo/services/calendar_sync_service.dart';
 import 'package:briodo/services/home_widget_service.dart';
 import 'package:briodo/services/notifications_service.dart';
 import 'package:briodo/services/todo_parser.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -165,6 +168,31 @@ void main() {
     expect(ids('', LibraryFilter.open), unorderedEquals(['1', '2']));
   });
 
+  test('계정이 바뀐 뒤의 실행 취소는 다른 저장소에 쓰지 않는다', () async {
+    final item = todo('1', '치과');
+    final first = LocalTodosRepository(await prefsWith([item]));
+    final other = LocalTodosRepository(await prefsWith(const []));
+    var active = first;
+    final container = ProviderContainer(overrides: [
+      sharedPreferencesProvider.overrideWithValue(await SharedPreferences.getInstance()),
+      nowProvider.overrideWith(FixedNow.new),
+      todosRepositoryProvider.overrideWith((_) => active),
+    ]);
+    addTearDown(container.dispose);
+
+    final undo = container.read(todoActionsProvider).delete(item);
+    expect(await first.snapshot(), isEmpty);
+    active = other;
+    container.invalidate(todosRepositoryProvider);
+    undo();
+    expect(await other.snapshot(), isEmpty);
+
+    active = first;
+    container.invalidate(todosRepositoryProvider);
+    undo();
+    expect((await first.snapshot()).single.text, '치과');
+  });
+
   group('문장에서 읽은 자리', () {
     ParsedTodoResult read(String s, {Set<SpanKind> ignore = const {}}) =>
         TodoParser.parse(s, baseDate: testNow, ignore: ignore);
@@ -184,6 +212,11 @@ void main() {
     test('되돌린 종류는 제목에 글자 그대로 남는다', () {
       final r = read('내일 신문 읽기', ignore: {SpanKind.date});
       expect((r.date, r.cleanedText), (null, '내일 신문 읽기'));
+    });
+
+    test('짧은 달에 적은 매월 31일도 말한 날을 잃지 않는다', () {
+      final r = TodoParser.parse('매월 31일 월세', baseDate: DateTime(2026, 2, 10));
+      expect((r.date, r.dayOfMonth), (DateTime(2026, 2, 28), 31));
     });
 
     test('반복·며칠 뒤·몇 시간 뒤와 네 언어', () {

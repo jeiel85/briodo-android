@@ -18,6 +18,9 @@ class ParsedTodoResult {
   final List<String> tags;
   final String? priority; // "low", "medium", "high", "urgent"
   final String? recurrence;
+
+  /// '매월 31일'처럼 말한 날(1~31). 이번 달에 그 날이 없어 [date]가 앞당겨져도 원래 날을 잃지 않는다.
+  final int? dayOfMonth;
   final List<ParsedSpan> spans;
 
   /// 기기 내 언어 모델의 해석이 들어간 결과인지.
@@ -31,6 +34,7 @@ class ParsedTodoResult {
     required this.tags,
     this.priority,
     this.recurrence,
+    this.dayOfMonth,
     this.spans = const [],
     this.byModel = false,
   });
@@ -230,11 +234,13 @@ class TodoParser {
       take(soon, SpanKind.time);
     }
 
+    int? dayOfMonth;
     if (date == null && !ignore.contains(SpanKind.date)) {
       final found = _findDate(rest, today, recurrence);
       if (found != null) {
         date = found.$1;
         take(found.$2, SpanKind.date);
+        if (found.$2.pattern == _monthlyDay) dayOfMonth = int.parse(found.$2.group(1)!);
       }
     }
     if (time == null && !ignore.contains(SpanKind.time)) {
@@ -272,6 +278,7 @@ class TodoParser {
       tags: tags,
       priority: priority,
       recurrence: recurrence,
+      dayOfMonth: dayOfMonth,
       spans: _joined(text, spans),
     );
   }

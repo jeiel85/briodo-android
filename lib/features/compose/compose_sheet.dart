@@ -295,6 +295,9 @@ class _ComposeSheetState extends ConsumerState<ComposeSheet> {
     // 시각이 없는 일의 알림은 설정한 종일 알림 시각에 울린다. 몇 분 전이라는 뜻이 없다.
     final reminder = time.isEmpty && _reminder > 0 ? 0 : _reminder;
     final before = widget.edit;
+    // '매월 31일'을 2월에 적으면 첫 날짜는 28일이지만 다음 달에는 31일로 돌아가야 한다.
+    final anchor =
+        recurrence == 'monthly' && _date == null ? _parsed?.dayOfMonth ?? 0 : 0;
 
     if (before != null) {
       final moved = date != before.date || recurrence != before.recurrence;
@@ -311,7 +314,7 @@ class _ComposeSheetState extends ConsumerState<ComposeSheet> {
           subtasks: subtasks,
           recurrence: recurrence,
           recurrenceEnd: recurrence == 'none' ? '' : _recurrenceEnd,
-          recurrenceAnchor: moved ? 0 : before.recurrenceAnchor,
+          recurrenceAnchor: moved || anchor > 0 ? anchor : before.recurrenceAnchor,
         ),
       );
       Navigator.of(context).pop();
@@ -332,6 +335,7 @@ class _ComposeSheetState extends ConsumerState<ComposeSheet> {
       subtasks: subtasks,
       recurrence: recurrence,
       recurrenceEnd: recurrence == 'none' ? '' : _recurrenceEnd,
+      recurrenceAnchor: anchor,
     ));
     HapticFeedback.lightImpact();
     final elsewhere = date != ref.read(selectedDayProvider);

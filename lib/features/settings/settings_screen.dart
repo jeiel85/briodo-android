@@ -41,6 +41,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _run(Future<void> Function() job, String Function(String) failed) async {
     if (_busy) return;
     setState(() => _busy = true);
+    // 계정이 바뀌면 되돌릴 수 없으므로 남아 있던 '실행 취소'를 거둔다.
+    ScaffoldMessenger.of(context).clearSnackBars();
     try {
       await job();
     } on GoogleSignInException catch (e) {
