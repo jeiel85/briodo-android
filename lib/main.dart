@@ -1,23 +1,24 @@
 import 'dart:async' show unawaited;
+import 'dart:developer' as dev;
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/theme.dart';
+import 'features/onboarding/onboarding_screen.dart';
+import 'features/shell/app_shell.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/app_settings_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/todos_provider.dart';
-import 'screens/onboarding_screen.dart';
 import 'services/analytics_service.dart';
-import 'services/notifications_service.dart';
-import 'theme.dart';
-import 'widgets/main_shell.dart';
 
 // Firebase Console > Authentication > Sign-in method > Google > Web SDK 구성
 // 의 클라이언트 ID. Capacitor 시절부터 동일.
@@ -26,122 +27,119 @@ const String _googleServerClientId =
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      ['Pretendard'],
+      await rootBundle.loadString('assets/fonts/LICENSE-Pretendard.txt'),
+    );
+  });
 
-  // 필수 초기화만 병렬 실행해 첫 프레임 진입 지연 최소화.
-  final results = await Future.wait<dynamic>([
-    Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    ),
+  final (_, prefs) = await (
+    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
     SharedPreferences.getInstance(),
-  ]);
-  final prefs = results[1] as SharedPreferences;
-
-  // 무거운 서비스(400+ 타임존 테이블 로딩 등)는 첫 프레임 이후 비동기로 지연 초기화.
-  unawaited(_initDeferredServices());
+  ).wait;
+  unawaited(_initServices());
 
   runApp(
     ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-      ],
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const BrioDoApp(),
     ),
   );
 }
 
-Future<void> _initDeferredServices() async {
+/// 첫 화면을 기다리게 하지 않는 준비. 실패해도 할 일은 쓸 수 있다.
+Future<void> _initServices() async {
   try {
     await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
-  } catch (_) {}
-
-  try {
-    await NotificationsService.instance.init();
-  } catch (_) {}
-
-  if (!kIsWeb) {
-    try {
-      await GoogleSignIn.instance.initialize(
-        serverClientId: _googleServerClientId,
-      );
-    } catch (_) {}
+  } catch (e, s) {
+    dev.log('Analytics unavailable', error: e, stackTrace: s);
   }
-}
-
-ThemeMode _themeModeFor(String code) {
-  switch (code) {
-    case 'light':
-      return ThemeMode.light;
-    case 'dark':
-      return ThemeMode.dark;
-    case 'system':
-    default:
-      return ThemeMode.system;
+  if (kIsWeb) return;
+  try {
+    await GoogleSignIn.instance.initialize(serverClientId: _googleServerClientId);
+  } catch (e, s) {
+    dev.log('Google sign-in unavailable', error: e, stackTrace: s);
   }
 }
 
 class BrioDoApp extends ConsumerWidget {
-  const BrioDoApp({super.key});
+  const BrioDoApp({super.key, this.home});
+
+  /// 테스트에서 바로 띄울 화면.
+  final Widget? home;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final locale = ref.watch(localeProvider);
-    final visual = ref.watch(
-      appSettingsProvider.select(
-        (s) => (s.themeMode, s.fontScale, s.accentTheme),
-      ),
+    final (mode, scale, accent) = ref.watch(
+      appSettingsProvider.select((s) => (s.themeMode, s.fontScale, s.accentTheme)),
     );
-    final themeModeCode = visual.$1;
-    final fontScale = visual.$2;
-    final accent = visual.$3;
+    final field = BrioField.fromCode(accent);
 
     return MaterialApp(
       title: 'BrioDo',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(accent: accent),
-      darkTheme: AppTheme.dark(accent: accent),
-      themeMode: _themeModeFor(themeModeCode),
-      locale: locale,
+      theme: buildTheme(field, Brightness.light),
+      darkTheme: buildTheme(field, Brightness.dark),
+      themeMode: switch (mode) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      },
+      locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      navigatorObservers: [AnalyticsService.instance.observer],
-      builder: (context, child) {
-        if (child == null) return const SizedBox.shrink();
-        final mq = MediaQuery.of(context);
-        return MediaQuery(
-          data: mq.copyWith(
-            textScaler: TextScaler.linear(fontScale),
-          ),
-          child: child,
-        );
-      },
-      home: const _AppRoot(),
+      navigatorObservers: [if (home == null) AnalyticsService.instance.observer],
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: _Scaled(MediaQuery.textScalerOf(context), scale)
+              .clamp(minScaleFactor: 0.85, maxScaleFactor: 1.6),
+        ),
+        child: child!,
+      ),
+      home: home ?? const _Root(),
     );
   }
 }
 
-/// 첫 실행이면 OnboardingScreen, 아니면 MainShell.
-class _AppRoot extends ConsumerStatefulWidget {
-  const _AppRoot();
+/// 기기의 글자 크기에 앱 설정의 배율을 곱한다. 예전에는 기기 설정이 무시됐다.
+class _Scaled extends TextScaler {
+  const _Scaled(this.system, this.factor);
+  final TextScaler system;
+  final double factor;
 
   @override
-  ConsumerState<_AppRoot> createState() => _AppRootState();
+  double scale(double fontSize) => system.scale(fontSize) * factor;
+
+  @override
+  // ignore: deprecated_member_use
+  double get textScaleFactor => system.textScaleFactor * factor;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Scaled && other.system == system && other.factor == factor;
+
+  @override
+  int get hashCode => Object.hash(system, factor);
 }
 
-class _AppRootState extends ConsumerState<_AppRoot> {
-  bool? _done;
+class _Root extends ConsumerStatefulWidget {
+  const _Root();
 
   @override
-  void initState() {
-    super.initState();
-    _done =
-        ref.read(sharedPreferencesProvider).getBool('onboarding.done') ?? false;
-  }
+  ConsumerState<_Root> createState() => _RootState();
+}
+
+class _RootState extends ConsumerState<_Root> {
+  late bool _done =
+      ref.read(sharedPreferencesProvider).getBool('onboarding.done') ?? false;
 
   @override
-  Widget build(BuildContext context) {
-    if (_done == false) {
-      return OnboardingScreen(onDone: () => setState(() => _done = true));
-    }
-    return const MainShell();
-  }
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: context.motion(350),
+        child: _done
+            ? const AppShell()
+            : OnboardingScreen(onDone: () => setState(() => _done = true)),
+      );
 }

@@ -1,6 +1,6 @@
 # BrioDo — Play Store 등록 정보
 
-> 작성일: 2026-03-28
+> 3.0.0 기준으로 고침: 2026-12-28. Play Console에는 아직 반영하지 않았다
 
 ---
 
@@ -15,10 +15,10 @@
 ## 짧은 설명 (80자 이내)
 
 **한국어**
-> AI와 함께하는 스마트 할 일 관리 — 활기차게, 해내다.
+> 문장으로 적으면 하루 눈금자의 제 시각에 놓이는 할 일 앱입니다.
 
 **영어**
-> Smart AI-powered to-do manager — Do it with brio.
+> Type a sentence and your task lands on its time on a one-day ruler.
 
 ---
 
@@ -26,87 +26,49 @@
 
 ### 한국어
 
-**BrioDo — 활기차게, 해내다.**
+날짜와 시각을 문장에 섞어 적으세요. "금요일 저녁 7시 가족 식사"라고 쓰면 할 일이 금요일 19:00에 놓입니다.
 
-AI가 당신의 할 일을 똑똑하게 정리해줍니다.
+하루 눈금자
+- 할 일이 제 시각에 서고, 바늘이 지금을 가리킵니다.
+- 눈금자를 끌어 시각을 정합니다. 그날 이미 있는 일이 함께 보입니다.
 
-**🤖 AI 스마트 입력**
-자연어로 입력하세요. "내일 오전 10시에 팀 미팅"이라고 쓰면 날짜, 시간, 태그가 자동으로 설정됩니다. Gemini AI가 할 일을 분석해 우선순위와 태그를 자동 추출합니다.
+문장 입력
+- 한국어, 영어, 일본어, 중국어 문장에서 날짜, 시각, 반복, 우선순위, 태그를 읽습니다.
+- 읽은 부분을 글자 위에 표시합니다. 잘못 읽으면 한 번 눌러 되돌립니다.
+- 원하면 기기 안에서 도는 AI 모델을 받아 더 자유로운 문장을 해석합니다.
 
-**🎤 음성 입력**
-말하는 대로 할 일이 만들어집니다. Android 네이티브 음성 인식으로 빠르게 기록하세요.
+그 밖에
+- 정각부터 하루 전까지의 알림, 매일·평일·매주·매월·매년 반복
+- 하위 작업, 메모, 태그, 검색
+- 끝낸 날과 시간대를 보여 주는 기록
+- 오늘 할 일과 추가 버튼이 있는 홈 위젯
+- Google Calendar로 내보내기(한 방향)
+- 다크 모드와 다섯 가지 색
 
-**📅 Google 캘린더 연동**
-BrioDo의 할 일이 Google 캘린더와 자동 동기화됩니다. 어디서나 일정을 확인하세요.
-
-**⚡ 브리오 시스템**
-AI 기능을 사용하면 브리오 포인트가 소모됩니다. 보상형 광고를 시청하거나 매일 출석하면 포인트를 충전할 수 있습니다.
-
-**🌐 오프라인 우선**
-인터넷이 없어도 완벽하게 동작합니다. 온라인 상태가 되면 자동으로 클라우드에 동기화됩니다.
-
-**🎨 완전한 커스터마이징**
-다양한 테마, 폰트, 색상을 자유롭게 설정하세요. 나만의 할 일 앱을 만들어보세요.
-
-**🌍 다국어 지원**
-한국어, English, 日本語, 中文을 지원합니다.
-
-**주요 기능**
-- 자연어 AI 할 일 입력 (Gemini 2.5)
-- 음성 인식 입력
-- Google 캘린더 양방향 동기화
-- 오프라인 우선 (IndexedDB + Firebase)
-- 게스트 모드 (로그인 없이 사용 가능)
-- 우선순위 설정 (낮음 / 보통 / 높음 / 긴급)
-- 태그 자동 추출 및 필터링
-- 캘린더 뷰 (월간/주간/일간)
-- 다크 모드 및 랜덤 테마
-- 4개 언어 지원
-
-개인정보처리방침: https://jeiel85.github.io/briodo-android/privacy-policy.html
-
----
+로그인하지 않아도 쓸 수 있고, 할 일은 기기에 저장됩니다. Google 계정으로 로그인하면 여러 기기에서 같은 할 일을 봅니다.
 
 ### English
 
-**BrioDo — Do it with brio.**
+Put the day and time right in the sentence. Write "Family dinner Friday 7pm" and the task lands on Friday at 19:00.
 
-Let AI organize your tasks the smart way.
+One-day ruler
+- Tasks stand at their time, and a needle marks now.
+- Drag the ruler to set a time, with that day's other tasks in view.
 
-**🤖 AI Smart Input**
-Just type naturally. Write "team meeting tomorrow at 10am" and BrioDo automatically sets the date, time, and tags. Powered by Gemini AI.
+Sentence input
+- Reads dates, times, repeats, priority and tags in Korean, English, Japanese and Chinese.
+- Highlights what it read. One tap undoes a wrong guess.
+- Optionally download an AI model that runs on your device for freer sentences.
 
-**🎤 Voice Input**
-Create tasks by speaking. Native Android speech recognition makes it fast and easy.
+Also
+- Reminders from on time to one day before; daily, weekday, weekly, monthly and yearly repeats
+- Steps, notes, tags and search
+- A record of the days and hours you finish things
+- A home widget with today's tasks and an add button
+- Export to Google Calendar (one way)
+- Dark mode and five colors
 
-**📅 Google Calendar Sync**
-Your tasks sync automatically with Google Calendar. Stay on top of your schedule everywhere.
-
-**⚡ Brio System**
-AI features use Brio points. Recharge by watching optional rewarded ads or checking in daily.
-
-**🌐 Offline First**
-Works perfectly without internet. Syncs to the cloud automatically when you're back online.
-
-**🎨 Full Customization**
-Choose from various themes, fonts, and colors. Make it truly yours.
-
-**🌍 Multilingual**
-Supports Korean, English, Japanese, and Chinese.
-
-**Key Features**
-- Natural language AI task input (Gemini 2.5)
-- Voice recognition input
-- Google Calendar two-way sync
-- Offline-first (IndexedDB + Firebase)
-- Guest mode (no sign-in required)
-- Priority levels (low / medium / high / urgent)
-- Auto tag extraction & filtering
-- Calendar views (monthly / weekly / daily)
-- Dark mode & random themes
-- 4 language support
-
-Privacy Policy: https://jeiel85.github.io/briodo-android/privacy-policy.html
+No sign-in needed; tasks are saved on your device. Sign in with Google to see the same tasks on your other devices.
 
 ---
 
@@ -131,12 +93,6 @@ Play Console → 앱 콘텐츠 → 데이터 보안
 | 개인 정보 | 이메일 주소 | 계정 관리 | 선택 (로그인 시) |
 | 개인 정보 | 이름 | 계정 관리 | 선택 (로그인 시) |
 | 앱 활동 | 앱 내 활동 (할 일 데이터) | 앱 기능 | 예 |
-| 광고 또는 마케팅 | 광고 ID | 광고 | 선택 (광고 시청 시) |
-
-### 공유하는 데이터
-| 데이터 유형 | 항목 | 대상 | 목적 |
-|------------|------|------|------|
-| 광고 또는 마케팅 | 광고 ID | Google AdMob | 보상형 광고 제공 |
 
 ### 보안 관행
 - [x] 데이터 전송 암호화 (HTTPS/TLS)
@@ -146,27 +102,3 @@ Play Console → 앱 콘텐츠 → 데이터 보안
 
 ## 개인정보처리방침 URL
 `https://jeiel85.github.io/briodo-android/privacy-policy.html`
-
----
-
-## 릴리즈 노트 (첫 버전)
-
-### 한국어
-BrioDo v1.0.0 첫 출시!
-
-- AI 자연어 할 일 입력 (Gemini 2.5)
-- 음성 인식 입력
-- Google 캘린더 양방향 동기화
-- 오프라인 우선 데이터 관리
-- 게스트 모드 지원
-- 한국어/영어/일본어/중국어 지원
-
-### English
-BrioDo v1.0.0 — First Release!
-
-- AI natural language task input (Gemini 2.5)
-- Voice recognition input
-- Google Calendar two-way sync
-- Offline-first data management
-- Guest mode support
-- Korean / English / Japanese / Chinese

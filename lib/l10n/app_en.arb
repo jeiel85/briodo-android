@@ -1,57 +1,31 @@
 {
   "@@locale": "en",
-  "appTitle": "BrioDo",
   "today": "Today",
   "settings": "Settings",
   "account": "Account",
-  "storage": "Storage",
-  "notSignedIn": "Not signed in",
-  "notSignedInSubtitle": "Items are stored on this device only. Sign in with Google to sync.",
+  "notSignedInSubtitle": "Sign in to see the same tasks on your other devices.",
   "signInWithGoogle": "Sign in with Google",
   "linkGoogle": "Link Google account",
-  "anonymousAccount": "Anonymous account (pre-v1.1.17 user)",
-  "anonymousSubtitle": "Link a Google account to use BrioDo on other devices.",
+  "anonymousAccount": "Unnamed account",
+  "anonymousSubtitle": "Link a Google account to use it on other devices.",
   "signOut": "Sign out",
   "syncedToCloud": "Syncing to Google account",
-  "syncedSubtitle": "Your items are available on all your devices.",
+  "syncedSubtitle": "The same tasks on every device you sign in to.",
   "deviceOnly": "Saved on this device only",
-  "deviceOnlySubtitle": "You can add and edit items without signing in.",
   "notifications": "Notifications",
-  "allDayReminderTime": "All-day reminder time",
-  "allDayReminderTimeSubtitle": "When to send reminders for items without a set time",
-  "calendarSync": "Google Calendar sync",
-  "calendarSyncSubtitle": "Two-way sync of items with the BrioDo calendar in Google",
-  "calendarNoTimePolicy": "Items without a time",
-  "calendarNoTimeAllday": "Sync as all-day events",
-  "calendarNoTimeSkip": "Don't sync",
+  "allDayReminderTime": "Reminder for untimed tasks",
+  "allDayReminderTimeSubtitle": "Tasks with a reminder but no time go off at this hour.",
+  "calendarSync": "Export to Google Calendar",
+  "calendarSyncSubtitle": "Tasks you add or edit go to a BrioDo calendar. Changes made in the calendar don’t come back to the app.",
+  "calendarNoTimeAllday": "Export untimed tasks as all-day events",
   "language": "Language",
   "languageSystem": "System default",
-  "languageKorean": "한국어",
-  "languageEnglish": "English",
-  "languageJapanese": "日本語",
-  "languageChinese": "中文",
-  "noTodosToday": "Nothing to do today\nTap + to add",
-  "noTodosOnDate": "Nothing on this date",
-  "errorPrefix": "Error: {detail}",
-  "@errorPrefix": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "addTodo": "New item",
   "editTodo": "Edit item",
-  "fieldText": "Title",
-  "fieldTextHint": "e.g. 30 min workout",
-  "fieldNote": "Note (optional)",
-  "fieldAllDay": "All-day",
-  "fieldClearTime": "Clear time",
+  "fieldNote": "Note",
   "fieldPriority": "Priority",
   "fieldReminder": "Reminder",
-  "fieldTags": "Tags (comma-separated)",
-  "fieldTagsHint": "e.g. workout, health",
-  "noTimeNoReminderHint": "Without a specific time, the reminder may not be scheduled.",
+  "fieldTags": "Tags",
   "priorityLow": "Low",
   "priorityMedium": "Medium",
   "priorityHigh": "High",
@@ -61,70 +35,21 @@
   "reminder10min": "10 min before",
   "reminder30min": "30 min before",
   "reminder1hour": "1 hour before",
-  "fieldSubtasks": "Subtasks",
   "addSubtask": "Add subtask",
-  "subtaskHint": "Type and press Enter",
   "fieldRecurrence": "Repeat",
   "recurrenceNone": "Doesn't repeat",
   "recurrenceDaily": "Daily",
   "recurrenceWeekly": "Weekly",
   "recurrenceMonthly": "Monthly",
-  "recurrenceEnd": "Repeat until",
-  "recurrenceEndNone": "Forever",
-  "subtaskProgress": "{done}/{total}",
-  "@subtaskProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "search": "Search",
-  "searchHint": "title, note, tag",
-  "searchEmpty": "No results",
-  "allView": "All",
-  "lists": "Tags",
-  "stats": "Stats",
+  "recurrenceEndNone": "No end date",
+  "searchHint": "Search text, notes, tags",
+  "searchEmpty": "Nothing matches “{query}”",
   "filterAll": "All",
-  "filterMonth": "This month",
-  "filterWeek": "This week",
-  "noTodos": "Nothing here",
-  "noTags": "No tags yet",
-  "todosCount": "{count} items",
-  "@todosCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "statsThisWeek": "This week",
-  "statsThisMonth": "This month",
+  "noTodos": "Nothing left to do",
+  "todosCount": "{count, plural, =1{1 task} other{{count} tasks}}",
   "statsStreak": "Streak",
-  "statsTotal": "Total done",
-  "statsContribution": "Recent activity",
-  "statsCompleted": "completed",
-  "streakDays": "{days} days",
-  "@streakDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "onboardTitle1": "Welcome to BrioDo",
-  "onboardBody1": "A light, fast to-do app that lives right on your calendar.",
-  "onboardTitle2": "Calendar IS the list",
-  "onboardBody2": "See at a glance — dots on dates show your flow across weeks.",
-  "onboardTitle3": "Sync only when you want",
-  "onboardBody3": "Use it without signing in. Add a Google account later and it picks up where you left off.",
-  "onboardTitle4": "Reminders & stats",
-  "onboardBody4": "Due-time reminders, streaks, achievements — tools for people who stick with it.",
-  "onboardSkip": "Skip",
-  "onboardNext": "Next",
+  "statsTotal": "All time",
+  "streakDays": "{days, plural, =1{1 day} other{{days} days}}",
   "onboardStart": "Get started",
   "themeMode": "Theme",
   "themeSystem": "System default",
@@ -135,56 +60,19 @@
   "fontSizeMedium": "Default",
   "fontSizeLarge": "Large",
   "fontSizeXLarge": "Extra large",
-  "defaultView": "Default view",
-  "viewDate": "Calendar",
-  "viewAll": "All",
-  "viewLists": "Tags",
-  "completeMode": "On complete",
-  "completeToggle": "Toggle state",
-  "completeDelete": "Delete immediately",
-  "statusBarOngoing": "Status-bar ongoing",
-  "statusBarOngoingSubtitle": "Keep today's count pinned to the status bar",
-  "achievements": "Achievements",
+  "statusBarOngoing": "Keep today’s tasks in notifications",
+  "statusBarOngoingSubtitle": "Silently shows what’s left and what’s first.",
+  "achievements": "Badges",
   "actionCancel": "Cancel",
-  "actionAdd": "Add",
-  "actionSave": "Save",
-  "migrateDialogTitle": "Move items to the cloud?",
-  "migrateDialogBody": "There are {count} items saved on this device.\nMove them to your Google account to view them on other devices.",
-  "@migrateDialogBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "migrateDeclineButton": "No, just sign in",
+  "migrateDialogTitle": "Move the tasks on this device?",
+  "migrateDialogBody": "There are {count} tasks on this device. Move them to your account to see them on other devices.",
+  "migrateDeclineButton": "Sign in without moving",
   "migrateAcceptButton": "Move them",
-  "snackLoginSuccess": "Signed in.",
-  "snackLoginMigrated": "Signed in. Moved {count} items to your Google account.",
-  "@snackLoginMigrated": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "snackLoginSuccess": "Signed in",
+  "snackLoginMigrated": "Signed in and moved {count} tasks",
   "snackLoginFailed": "Sign-in failed: {detail}",
-  "@snackLoginFailed": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "snackLogoutSuccess": "Signed out. Back to local storage.",
+  "snackLogoutSuccess": "Signed out. Tasks are now saved on this device.",
   "snackLogoutFailed": "Sign-out failed: {detail}",
-  "@snackLogoutFailed": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "webNoGoogleLogin": "Google sign-in is not supported on web yet. Please use the mobile app.",
   "smartInputSettings": "Natural language input",
   "smartInputEngine": "Parsing method",
@@ -193,16 +81,6 @@
   "modelStatus": "Model status",
   "modelStatusNotDownloaded": "Not downloaded",
   "modelStatusDownloading": "{progress}% · {speed} MB/s",
-  "@modelStatusDownloading": {
-    "placeholders": {
-      "progress": {
-        "type": "String"
-      },
-      "speed": {
-        "type": "String"
-      }
-    }
-  },
   "modelStatusReady": "Ready",
   "modelDownloadUrl": "Model file URL",
   "modelDownloadUrlHint": "https://…/model.litertlm",
@@ -210,14 +88,6 @@
   "modelDeleteButton": "Delete model",
   "modelDownloadCancelButton": "Cancel download",
   "modelHardwareWarning": "Parsing can take a few seconds depending on the device. If the model fails, the built-in rules are used instead.",
-  "smartParsingError": "Smart parsing error: {detail}",
-  "@smartParsingError": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "aiIntro": "An AI model on this device reads what you type. Nothing you type leaves the device.",
   "aiModelChoose": "Model",
   "aiModelLightDesc": "Small and fast · {size}",
@@ -245,5 +115,112 @@
   "aiTestTitleLabel": "Title",
   "aiTestDateLabel": "Date",
   "aiTestTimeLabel": "Time",
-  "aiTestTagsLabel": "Tags"
+  "aiTestTagsLabel": "Tags",
+  "tabPlan": "Calendar",
+  "tabLibrary": "Library",
+  "tabRecord": "Record",
+  "tomorrow": "Tomorrow",
+  "yesterday": "Yesterday",
+  "now": "Now",
+  "goToday": "Go to today",
+  "time": "Time",
+  "noTime": "No time",
+  "clear": "Clear",
+  "close": "Close",
+  "delete": "Delete",
+  "save": "Save",
+  "undo": "Undo",
+  "retry": "Try again",
+  "show": "Show",
+  "hide": "Hide",
+  "showAll": "Show all",
+  "discard": "Discard",
+  "discardTitle": "Discard what you wrote?",
+  "keepWriting": "Keep writing",
+  "composeHint": "Dentist tomorrow 3pm",
+  "addAt": "Add for {when}",
+  "addedNote": "Added for {when}",
+  "doneNote": "Done: {title}",
+  "deletedNote": "Deleted",
+  "movedNote": "Moved to {when}",
+  "markDone": "Done",
+  "markOpen": "Reopen",
+  "moveToday": "Move to today",
+  "moveTomorrow": "Move to tomorrow",
+  "anytime": "Anytime",
+  "byTime": "By time",
+  "doneCount": "Done {count}",
+  "leftCount": "{count} left",
+  "allDone": "All {count} done",
+  "nothingPlanned": "Nothing planned",
+  "dayEmptyToday": "Nothing to do today",
+  "dayEmpty": "Nothing on this day",
+  "dayEmptyBody": "Tap an empty spot on the ruler to add something at that time.",
+  "overdueCount": "{count} left from earlier days",
+  "overdueMoved": "Moved {count} to today",
+  "rulerLabel": "Day ruler, {count} timed",
+  "rulerHint": "Drag along the ruler to set the time, or tap the time above to type it.",
+  "rulerHintBusy": "Dots are tasks already on that day. Drag along the ruler to set the time.",
+  "loadFailed": "Couldn’t load your tasks",
+  "loadFailedBody": "Check your connection and try again.",
+  "saveFailed": "Your last change wasn’t saved to your account",
+  "thisWeekend": "This weekend",
+  "nextMonday": "Next Monday",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "noteAndSteps": "Note & steps",
+  "tagHint": "Type a tag",
+  "tagLimit": "Up to {count} tags",
+  "recurrenceWeekdays": "Weekdays",
+  "recurrenceYearly": "Every year",
+  "recurrenceUntil": "Until {when}",
+  "reminder1day": "1 day before",
+  "reminderMinutes": "{count} min before",
+  "reminderOnDay": "{time} that day",
+  "reminderBlocked": "Notifications are off. Turn them on for BrioDo in your device settings.",
+  "channelReminder": "Reminders · {label}",
+  "filterOpen": "To do",
+  "filterDone": "Done",
+  "noDone": "Nothing done yet",
+  "noRepeating": "No repeating tasks",
+  "recordThisWeek": "Done this week",
+  "sameAsLastWeek": "Same as this point last week",
+  "moreThanLastWeek": "{count} more than this point last week",
+  "lessThanLastWeek": "{count} fewer than this point last week",
+  "statsBest": "Longest streak",
+  "recentWeeks": "Recent activity",
+  "heatLabel": "{count} done in the last {weeks} weeks",
+  "doneHours": "Hours you finish things",
+  "peakHour": "Most often {range} ({count})",
+  "recordEmpty": "No record yet",
+  "recordEmptyBody": "Finish a task and it shows up here by day and hour.",
+  "badgeEarned": "Earned",
+  "badgeLocked": "Not earned yet",
+  "badgeNew": "New badge: {name}",
+  "look": "Appearance",
+  "tasks": "Tasks",
+  "fieldColor": "Color",
+  "colorMint": "Mint",
+  "colorSky": "Sky",
+  "colorIris": "Iris",
+  "colorPeach": "Peach",
+  "colorStone": "Stone",
+  "completeDeletes": "Delete when done",
+  "completeDeletesBody": "Finished tasks won’t stay in your list or record.",
+  "calendarDenied": "Couldn’t turn this on without calendar access",
+  "calendarFailed": "Couldn’t connect the calendar: {detail}",
+  "calendarLastFailed": "The last export failed. Turn this off and on to reconnect.",
+  "importFailed": "Signed in, but the tasks on this device weren’t moved. They’re still here if you sign out.",
+  "accountData": "Data",
+  "deleteAccountTitle": "Delete account and data",
+  "deleteAccountBody": "This deletes every task stored in your account, and the account itself. It can’t be undone.",
+  "deleteAccountConfirm": "Delete everything",
+  "deleteAccountDone": "Account and data deleted",
+  "deleteAccountFailed": "Couldn’t delete: {detail}",
+  "licenses": "Open-source licenses",
+  "onboardExample": "Family dinner Friday 7pm",
+  "onboardTitle": "Write it, and it lands on its time",
+  "onboardBody": "Put the day and time right in the sentence. No sign-in needed; tasks are saved on this device.",
+  "nextUp": "Next {time} {title}",
+  "badgesNew": "{count} new badges"
 }

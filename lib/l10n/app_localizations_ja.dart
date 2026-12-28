@@ -9,9 +9,6 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get appTitle => 'BrioDo';
-
-  @override
   String get today => '今日';
 
   @override
@@ -21,13 +18,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get account => 'アカウント';
 
   @override
-  String get storage => '保存方法';
-
-  @override
-  String get notSignedIn => '未ログイン';
-
-  @override
-  String get notSignedInSubtitle => '予定はこの端末にのみ保存されます。Googleでログインすると同期できます。';
+  String get notSignedInSubtitle => 'ログインすると、ほかの端末でも同じタスクを見られます。';
 
   @override
   String get signInWithGoogle => 'Googleアカウントでログイン';
@@ -36,10 +27,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get linkGoogle => 'Googleアカウントを連携';
 
   @override
-  String get anonymousAccount => '匿名アカウント (v1.1.17以前のユーザー)';
+  String get anonymousAccount => '名前のないアカウント';
 
   @override
-  String get anonymousSubtitle => 'Googleアカウントを連携すると他の端末でも使えます。';
+  String get anonymousSubtitle => 'Google アカウントに連携すると、ほかの端末でも使えます。';
 
   @override
   String get signOut => 'ログアウト';
@@ -48,37 +39,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncedToCloud => 'Googleアカウントに同期中';
 
   @override
-  String get syncedSubtitle => '複数の端末で同じ予定を見ることができます。';
+  String get syncedSubtitle => 'ログインしたすべての端末で同じタスクを表示します。';
 
   @override
   String get deviceOnly => 'この端末にのみ保存';
 
   @override
-  String get deviceOnlySubtitle => 'ログインしなくても予定の追加・編集ができます。';
-
-  @override
   String get notifications => '通知';
 
   @override
-  String get allDayReminderTime => '終日予定の通知時刻';
+  String get allDayReminderTime => '時刻のないタスクの通知';
 
   @override
-  String get allDayReminderTimeSubtitle => '時刻が指定されていない予定の通知を送る時刻';
+  String get allDayReminderTimeSubtitle => '通知をオンにした時刻なしのタスクは、この時刻に通知します。';
 
   @override
-  String get calendarSync => 'Googleカレンダー同期';
+  String get calendarSync => 'Google カレンダーに書き出す';
 
   @override
-  String get calendarSyncSubtitle => '予定をGoogleカレンダーのBrioDoカレンダーと双方向同期';
+  String get calendarSyncSubtitle =>
+      '追加・編集したタスクをBrioDoカレンダーに入れます。カレンダー側の変更はアプリに反映されません。';
 
   @override
-  String get calendarNoTimePolicy => '時刻のない予定';
-
-  @override
-  String get calendarNoTimeAllday => '終日予定として同期';
-
-  @override
-  String get calendarNoTimeSkip => '同期しない';
+  String get calendarNoTimeAllday => '時刻のないタスクも終日の予定として書き出す';
 
   @override
   String get language => '言語';
@@ -87,48 +70,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get languageSystem => 'システム設定';
 
   @override
-  String get languageKorean => '한국어';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageJapanese => '日本語';
-
-  @override
-  String get languageChinese => '中文';
-
-  @override
-  String get noTodosToday => '今日の予定はありません\n+ ボタンで追加できます';
-
-  @override
-  String get noTodosOnDate => 'この日付の予定はありません';
-
-  @override
-  String errorPrefix(String detail) {
-    return 'エラー: $detail';
-  }
-
-  @override
   String get addTodo => '予定を追加';
 
   @override
   String get editTodo => '予定を編集';
 
   @override
-  String get fieldText => '内容';
-
-  @override
-  String get fieldTextHint => '例: 運動30分';
-
-  @override
-  String get fieldNote => 'メモ (任意)';
-
-  @override
-  String get fieldAllDay => '終日';
-
-  @override
-  String get fieldClearTime => '時間を消す';
+  String get fieldNote => 'メモ';
 
   @override
   String get fieldPriority => '優先度';
@@ -137,13 +85,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fieldReminder => '通知';
 
   @override
-  String get fieldTags => 'タグ (カンマ区切り)';
-
-  @override
-  String get fieldTagsHint => '例: 運動, 健康';
-
-  @override
-  String get noTimeNoReminderHint => '時間が指定されていないと通知がスケジュールされない場合があります。';
+  String get fieldTags => 'タグ';
 
   @override
   String get priorityLow => '低';
@@ -173,13 +115,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reminder1hour => '1時間前';
 
   @override
-  String get fieldSubtasks => 'サブタスク';
-
-  @override
   String get addSubtask => 'サブタスクを追加';
-
-  @override
-  String get subtaskHint => '入力してEnter';
 
   @override
   String get fieldRecurrence => '繰り返し';
@@ -197,48 +133,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recurrenceMonthly => '毎月';
 
   @override
-  String get recurrenceEnd => '終了日';
+  String get recurrenceEndNone => '終了日なし';
 
   @override
-  String get recurrenceEndNone => '無期限';
+  String get searchHint => '内容・メモ・タグを検索';
 
   @override
-  String subtaskProgress(int done, int total) {
-    return '$done/$total';
+  String searchEmpty(String query) {
+    return '「$query」に一致するタスクはありません';
   }
-
-  @override
-  String get search => '検索';
-
-  @override
-  String get searchHint => '内容, メモ, タグ';
-
-  @override
-  String get searchEmpty => '結果がありません';
-
-  @override
-  String get allView => 'すべて';
-
-  @override
-  String get lists => 'タグ';
-
-  @override
-  String get stats => '統計';
 
   @override
   String get filterAll => 'すべて';
 
   @override
-  String get filterMonth => '今月';
-
-  @override
-  String get filterWeek => '今週';
-
-  @override
-  String get noTodos => '予定がありません';
-
-  @override
-  String get noTags => 'タグがありません';
+  String get noTodos => '残っているタスクはありません';
 
   @override
   String todosCount(int count) {
@@ -246,57 +155,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get statsThisWeek => '今週';
-
-  @override
-  String get statsThisMonth => '今月';
-
-  @override
   String get statsStreak => '連続';
 
   @override
-  String get statsTotal => '総完了数';
-
-  @override
-  String get statsContribution => '最近の活動';
-
-  @override
-  String get statsCompleted => '完了';
+  String get statsTotal => '合計';
 
   @override
   String streakDays(int days) {
     return '$days日';
   }
-
-  @override
-  String get onboardTitle1 => 'BrioDoへようこそ';
-
-  @override
-  String get onboardBody1 => 'カレンダーに沿って広がる、軽くて速いタスクアプリ。';
-
-  @override
-  String get onboardTitle2 => 'カレンダーがリスト';
-
-  @override
-  String get onboardBody2 => '日付の横のドットで全体の流れを一目で。';
-
-  @override
-  String get onboardTitle3 => '必要なときだけ同期';
-
-  @override
-  String get onboardBody3 => 'ログイン不要でOK。後でGoogle連携すれば自動で他端末と同期。';
-
-  @override
-  String get onboardTitle4 => '通知と統計';
-
-  @override
-  String get onboardBody4 => '締切通知、連続日数、実績 — 続ける人のためのツール。';
-
-  @override
-  String get onboardSkip => 'スキップ';
-
-  @override
-  String get onboardNext => '次へ';
 
   @override
   String get onboardStart => 'はじめる';
@@ -329,64 +196,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fontSizeXLarge => '特大';
 
   @override
-  String get defaultView => 'デフォルトビュー';
+  String get statusBarOngoing => '今日の残りを通知に表示';
 
   @override
-  String get viewDate => 'カレンダー';
+  String get statusBarOngoingSubtitle => '残りの件数と最初のタスクを音なしで表示します。';
 
   @override
-  String get viewAll => 'すべて';
-
-  @override
-  String get viewLists => 'タグ';
-
-  @override
-  String get completeMode => '完了処理';
-
-  @override
-  String get completeToggle => '状態切替';
-
-  @override
-  String get completeDelete => '即削除';
-
-  @override
-  String get statusBarOngoing => 'ステータスバー常時表示';
-
-  @override
-  String get statusBarOngoingSubtitle => '今日のタスク数をステータスバーに常時表示';
-
-  @override
-  String get achievements => '実績';
+  String get achievements => 'バッジ';
 
   @override
   String get actionCancel => 'キャンセル';
 
   @override
-  String get actionAdd => '追加';
-
-  @override
-  String get actionSave => '保存';
-
-  @override
-  String get migrateDialogTitle => '端末の予定を移動しますか?';
+  String get migrateDialogTitle => 'この端末のタスクを移しますか？';
 
   @override
   String migrateDialogBody(int count) {
-    return 'この端末に保存されている予定が $count 件あります。\nGoogleアカウントに移動すると他の端末でも同じ予定を見られます。';
+    return 'この端末にタスクが$count件あります。アカウントに移すと、ほかの端末でも見られます。';
   }
 
   @override
-  String get migrateDeclineButton => 'いいえ、ログインのみ';
+  String get migrateDeclineButton => '移さずにログイン';
 
   @override
   String get migrateAcceptButton => '移動する';
 
   @override
-  String get snackLoginSuccess => 'ログインしました。';
+  String get snackLoginSuccess => 'ログインしました';
 
   @override
   String snackLoginMigrated(int count) {
-    return 'ログインしました。予定 $count 件をGoogleアカウントに移動しました。';
+    return 'ログインし、タスク$count件を移しました';
   }
 
   @override
@@ -395,7 +235,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get snackLogoutSuccess => 'ログアウトしました。ローカル保存に戻ります。';
+  String get snackLogoutSuccess => 'ログアウトしました。これからはこの端末に保存します。';
 
   @override
   String snackLogoutFailed(String detail) {
@@ -449,11 +289,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get modelHardwareWarning =>
       '端末の性能によっては解析に数秒かかります。モデルが失敗した場合は基本ルールで代用します。';
-
-  @override
-  String smartParsingError(String detail) {
-    return '스마트 분석 오류: $detail';
-  }
 
   @override
   String get aiIntro => '入力した文を端末内のAIモデルが解析します。内容が端末の外に出ることはありません。';
@@ -552,4 +387,373 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiTestTagsLabel => 'タグ';
+
+  @override
+  String get tabPlan => 'カレンダー';
+
+  @override
+  String get tabLibrary => '一覧';
+
+  @override
+  String get tabRecord => '記録';
+
+  @override
+  String get tomorrow => '明日';
+
+  @override
+  String get yesterday => '昨日';
+
+  @override
+  String get now => '現在';
+
+  @override
+  String get goToday => '今日へ';
+
+  @override
+  String get time => '時刻';
+
+  @override
+  String get noTime => '時刻なし';
+
+  @override
+  String get clear => 'クリア';
+
+  @override
+  String get close => '閉じる';
+
+  @override
+  String get delete => '削除';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get undo => '元に戻す';
+
+  @override
+  String get retry => '再試行';
+
+  @override
+  String get show => '表示';
+
+  @override
+  String get hide => '閉じる';
+
+  @override
+  String get showAll => 'すべて表示';
+
+  @override
+  String get discard => '破棄';
+
+  @override
+  String get discardTitle => '入力した内容を破棄しますか？';
+
+  @override
+  String get keepWriting => '入力を続ける';
+
+  @override
+  String get composeHint => '明日15時に歯医者';
+
+  @override
+  String addAt(String when) {
+    return '$whenに追加';
+  }
+
+  @override
+  String addedNote(String when) {
+    return '$whenに追加しました';
+  }
+
+  @override
+  String doneNote(String title) {
+    return '完了: $title';
+  }
+
+  @override
+  String get deletedNote => '削除しました';
+
+  @override
+  String movedNote(String when) {
+    return '$whenに移しました';
+  }
+
+  @override
+  String get markDone => '完了';
+
+  @override
+  String get markOpen => '未完了に戻す';
+
+  @override
+  String get moveToday => '今日へ';
+
+  @override
+  String get moveTomorrow => '明日へ移す';
+
+  @override
+  String get anytime => 'いつでも';
+
+  @override
+  String get byTime => '時刻順';
+
+  @override
+  String doneCount(int count) {
+    return '完了 $count';
+  }
+
+  @override
+  String leftCount(int count) {
+    return '残り$count件';
+  }
+
+  @override
+  String allDone(int count) {
+    return '$count件すべて完了';
+  }
+
+  @override
+  String get nothingPlanned => '予定なし';
+
+  @override
+  String get dayEmptyToday => '今日のタスクはありません';
+
+  @override
+  String get dayEmpty => 'この日のタスクはありません';
+
+  @override
+  String get dayEmptyBody => '目盛りの空いた所をタップすると、その時刻で追加できます。';
+
+  @override
+  String overdueCount(int count) {
+    return '過去の日に残ったタスク $count件';
+  }
+
+  @override
+  String overdueMoved(int count) {
+    return '$count件を今日に移しました';
+  }
+
+  @override
+  String rulerLabel(int count) {
+    return '1日の目盛り、時刻のあるタスク $count件';
+  }
+
+  @override
+  String get rulerHint => '目盛りをドラッグして時刻を決めます。上の時刻をタップすると直接入力できます。';
+
+  @override
+  String get rulerHintBusy => '点はその日にあるタスクです。目盛りをドラッグして時刻を決めます。';
+
+  @override
+  String get loadFailed => 'タスクを読み込めませんでした';
+
+  @override
+  String get loadFailedBody => '接続を確認して、もう一度お試しください。';
+
+  @override
+  String get saveFailed => '変更がアカウントに保存されませんでした';
+
+  @override
+  String get thisWeekend => '今週末';
+
+  @override
+  String get nextMonday => '来週の月曜';
+
+  @override
+  String get previousMonth => '前の月';
+
+  @override
+  String get nextMonth => '次の月';
+
+  @override
+  String get noteAndSteps => 'メモ・手順';
+
+  @override
+  String get tagHint => 'タグを入力';
+
+  @override
+  String tagLimit(int count) {
+    return 'タグは$count個までです';
+  }
+
+  @override
+  String get recurrenceWeekdays => '平日';
+
+  @override
+  String get recurrenceYearly => '毎年';
+
+  @override
+  String recurrenceUntil(String when) {
+    return '$whenまで';
+  }
+
+  @override
+  String get reminder1day => '1日前';
+
+  @override
+  String reminderMinutes(int count) {
+    return '$count分前';
+  }
+
+  @override
+  String reminderOnDay(String time) {
+    return '当日 $time';
+  }
+
+  @override
+  String get reminderBlocked => '通知がオフです。端末の設定でBrioDoの通知をオンにしてください。';
+
+  @override
+  String channelReminder(String label) {
+    return 'リマインダー · $label';
+  }
+
+  @override
+  String get filterOpen => '未完了';
+
+  @override
+  String get filterDone => '完了';
+
+  @override
+  String get noDone => '完了したタスクはまだありません';
+
+  @override
+  String get noRepeating => '繰り返しのタスクはありません';
+
+  @override
+  String get recordThisWeek => '今週完了したタスク';
+
+  @override
+  String get sameAsLastWeek => '先週の同じ時点と同じ';
+
+  @override
+  String moreThanLastWeek(int count) {
+    return '先週の同じ時点より$count件多い';
+  }
+
+  @override
+  String lessThanLastWeek(int count) {
+    return '先週の同じ時点より$count件少ない';
+  }
+
+  @override
+  String get statsBest => '最長連続';
+
+  @override
+  String get recentWeeks => '最近の記録';
+
+  @override
+  String heatLabel(int weeks, int count) {
+    return '最近$weeks週間で$count件完了';
+  }
+
+  @override
+  String get doneHours => '完了した時間帯';
+
+  @override
+  String peakHour(String range, int count) {
+    return '$rangeが最多（$count件）';
+  }
+
+  @override
+  String get recordEmpty => 'まだ記録がありません';
+
+  @override
+  String get recordEmptyBody => 'タスクを完了すると、日付と時間帯ごとにここに記録されます。';
+
+  @override
+  String get badgeEarned => '獲得済み';
+
+  @override
+  String get badgeLocked => '未獲得';
+
+  @override
+  String badgeNew(String name) {
+    return '新しいバッジ: $name';
+  }
+
+  @override
+  String get look => '表示';
+
+  @override
+  String get tasks => 'タスク';
+
+  @override
+  String get fieldColor => '色';
+
+  @override
+  String get colorMint => 'ミント';
+
+  @override
+  String get colorSky => 'スカイ';
+
+  @override
+  String get colorIris => 'アイリス';
+
+  @override
+  String get colorPeach => 'ピーチ';
+
+  @override
+  String get colorStone => 'ストーン';
+
+  @override
+  String get completeDeletes => '完了したら削除';
+
+  @override
+  String get completeDeletesBody => 'オンにすると、完了したタスクは一覧にも記録にも残りません。';
+
+  @override
+  String get calendarDenied => 'カレンダーの権限がないためオンにできませんでした';
+
+  @override
+  String calendarFailed(String detail) {
+    return 'カレンダーに接続できませんでした: $detail';
+  }
+
+  @override
+  String get calendarLastFailed => '前回の書き出しに失敗しました。オフにしてからオンにすると再接続します。';
+
+  @override
+  String get importFailed => 'ログインしましたが、端末のタスクは移せませんでした。ログアウトするとそのまま残っています。';
+
+  @override
+  String get accountData => 'データ';
+
+  @override
+  String get deleteAccountTitle => 'アカウントとデータを削除';
+
+  @override
+  String get deleteAccountBody => 'アカウントに保存されたタスクとアカウントをすべて削除します。元に戻せません。';
+
+  @override
+  String get deleteAccountConfirm => 'すべて削除';
+
+  @override
+  String get deleteAccountDone => 'アカウントとデータを削除しました';
+
+  @override
+  String deleteAccountFailed(String detail) {
+    return '削除できませんでした: $detail';
+  }
+
+  @override
+  String get licenses => 'オープンソースライセンス';
+
+  @override
+  String get onboardExample => '金曜日 午後7時 家族と夕食';
+
+  @override
+  String get onboardTitle => '書けば、その時刻に置かれます';
+
+  @override
+  String get onboardBody => '日付と時刻を文に混ぜて書いてください。ログインは不要で、タスクはこの端末に保存されます。';
+
+  @override
+  String nextUp(String time, String title) {
+    return '次は$time $title';
+  }
+
+  @override
+  String badgesNew(int count) {
+    return '新しいバッジ $count個';
+  }
 }

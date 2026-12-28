@@ -9,9 +9,6 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => 'BrioDo';
-
-  @override
   String get today => '今天';
 
   @override
@@ -21,13 +18,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get account => '账户';
 
   @override
-  String get storage => '保存方式';
-
-  @override
-  String get notSignedIn => '未登录';
-
-  @override
-  String get notSignedInSubtitle => '事项仅保存在本机。使用 Google 登录可同步到云端。';
+  String get notSignedInSubtitle => '登录后可在其他设备上查看相同的待办。';
 
   @override
   String get signInWithGoogle => '使用 Google 登录';
@@ -36,10 +27,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get linkGoogle => '关联 Google 账户';
 
   @override
-  String get anonymousAccount => '匿名账户 (v1.1.17 之前的用户)';
+  String get anonymousAccount => '未命名账号';
 
   @override
-  String get anonymousSubtitle => '关联 Google 账户后可在其他设备使用。';
+  String get anonymousSubtitle => '关联 Google 账号后可在其他设备上使用。';
 
   @override
   String get signOut => '退出登录';
@@ -48,37 +39,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncedToCloud => '正在同步到 Google 账户';
 
   @override
-  String get syncedSubtitle => '在多台设备上查看相同的事项。';
+  String get syncedSubtitle => '在所有已登录设备上显示相同的待办。';
 
   @override
-  String get deviceOnly => '仅保存在本机';
-
-  @override
-  String get deviceOnlySubtitle => '不登录也可以添加和编辑事项。';
+  String get deviceOnly => '仅保存在此设备';
 
   @override
   String get notifications => '通知';
 
   @override
-  String get allDayReminderTime => '全天事项提醒时间';
+  String get allDayReminderTime => '无时间事项的提醒';
 
   @override
-  String get allDayReminderTimeSubtitle => '未设置时间的事项的提醒发送时刻';
+  String get allDayReminderTimeSubtitle => '开启提醒但没有时间的事项会在此时提醒。';
 
   @override
-  String get calendarSync => 'Google 日历同步';
+  String get calendarSync => '导出到 Google 日历';
 
   @override
-  String get calendarSyncSubtitle => '将事项与 Google 日历中的 BrioDo 日历双向同步';
+  String get calendarSyncSubtitle => '将添加或编辑的事项写入 BrioDo 日历。在日历中的修改不会同步回应用。';
 
   @override
-  String get calendarNoTimePolicy => '无时间的事项';
-
-  @override
-  String get calendarNoTimeAllday => '作为全天事件同步';
-
-  @override
-  String get calendarNoTimeSkip => '不同步';
+  String get calendarNoTimeAllday => '将无时间事项导出为全天日程';
 
   @override
   String get language => '语言';
@@ -87,48 +69,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get languageSystem => '跟随系统';
 
   @override
-  String get languageKorean => '한국어';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageJapanese => '日本語';
-
-  @override
-  String get languageChinese => '中文';
-
-  @override
-  String get noTodosToday => '今天没有事项\n点击 + 添加';
-
-  @override
-  String get noTodosOnDate => '这一天没有事项';
-
-  @override
-  String errorPrefix(String detail) {
-    return '错误: $detail';
-  }
-
-  @override
   String get addTodo => '新建事项';
 
   @override
   String get editTodo => '编辑事项';
 
   @override
-  String get fieldText => '内容';
-
-  @override
-  String get fieldTextHint => '例如: 运动 30 分钟';
-
-  @override
-  String get fieldNote => '备注 (可选)';
-
-  @override
-  String get fieldAllDay => '全天';
-
-  @override
-  String get fieldClearTime => '清除时间';
+  String get fieldNote => '备注';
 
   @override
   String get fieldPriority => '优先级';
@@ -137,13 +84,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fieldReminder => '提醒';
 
   @override
-  String get fieldTags => '标签 (逗号分隔)';
-
-  @override
-  String get fieldTagsHint => '例如: 运动, 健康';
-
-  @override
-  String get noTimeNoReminderHint => '未指定时间时,提醒可能无法被安排。';
+  String get fieldTags => '标签';
 
   @override
   String get priorityLow => '低';
@@ -173,13 +114,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminder1hour => '提前 1 小时';
 
   @override
-  String get fieldSubtasks => '子任务';
-
-  @override
   String get addSubtask => '添加子任务';
-
-  @override
-  String get subtaskHint => '输入后按 Enter';
 
   @override
   String get fieldRecurrence => '重复';
@@ -197,106 +132,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recurrenceMonthly => '每月';
 
   @override
-  String get recurrenceEnd => '重复结束日';
+  String get recurrenceEndNone => '无结束日期';
 
   @override
-  String get recurrenceEndNone => '无限期';
+  String get searchHint => '搜索内容、备注、标签';
 
   @override
-  String subtaskProgress(int done, int total) {
-    return '$done/$total';
+  String searchEmpty(String query) {
+    return '没有与“$query”匹配的事项';
   }
-
-  @override
-  String get search => '搜索';
-
-  @override
-  String get searchHint => '内容, 备注, 标签';
-
-  @override
-  String get searchEmpty => '没有结果';
-
-  @override
-  String get allView => '全部';
-
-  @override
-  String get lists => '标签';
-
-  @override
-  String get stats => '统计';
 
   @override
   String get filterAll => '全部';
 
   @override
-  String get filterMonth => '本月';
-
-  @override
-  String get filterWeek => '本周';
-
-  @override
-  String get noTodos => '没有事项';
-
-  @override
-  String get noTags => '暂无标签';
+  String get noTodos => '没有剩余待办';
 
   @override
   String todosCount(int count) {
-    return '$count 项';
+    return '$count项';
   }
-
-  @override
-  String get statsThisWeek => '本周';
-
-  @override
-  String get statsThisMonth => '本月';
 
   @override
   String get statsStreak => '连续';
 
   @override
-  String get statsTotal => '总完成';
-
-  @override
-  String get statsContribution => '近期活动';
-
-  @override
-  String get statsCompleted => '已完成';
+  String get statsTotal => '总计';
 
   @override
   String streakDays(int days) {
-    return '$days 天';
+    return '$days天';
   }
-
-  @override
-  String get onboardTitle1 => '欢迎使用 BrioDo';
-
-  @override
-  String get onboardBody1 => '贴在日历上的轻快待办应用。';
-
-  @override
-  String get onboardTitle2 => '日历就是清单';
-
-  @override
-  String get onboardBody2 => '通过日期旁的小点,一眼掌握节奏。';
-
-  @override
-  String get onboardTitle3 => '需要时再同步';
-
-  @override
-  String get onboardBody3 => '不登录也能使用,稍后用 Google 登录可在多设备同步。';
-
-  @override
-  String get onboardTitle4 => '提醒与统计';
-
-  @override
-  String get onboardBody4 => '截止提醒、连续天数、成就 — 给坚持者准备的工具。';
-
-  @override
-  String get onboardSkip => '跳过';
-
-  @override
-  String get onboardNext => '下一步';
 
   @override
   String get onboardStart => '开始使用';
@@ -329,64 +195,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fontSizeXLarge => '更大';
 
   @override
-  String get defaultView => '默认视图';
+  String get statusBarOngoing => '在通知栏显示今日待办';
 
   @override
-  String get viewDate => '日历';
+  String get statusBarOngoingSubtitle => '静默显示剩余数量和第一项。';
 
   @override
-  String get viewAll => '全部';
-
-  @override
-  String get viewLists => '标签';
-
-  @override
-  String get completeMode => '完成处理';
-
-  @override
-  String get completeToggle => '切换状态';
-
-  @override
-  String get completeDelete => '立即删除';
-
-  @override
-  String get statusBarOngoing => '状态栏常驻';
-
-  @override
-  String get statusBarOngoingSubtitle => '在状态栏持续显示今天的事项数量';
-
-  @override
-  String get achievements => '成就';
+  String get achievements => '徽章';
 
   @override
   String get actionCancel => '取消';
 
   @override
-  String get actionAdd => '添加';
-
-  @override
-  String get actionSave => '保存';
-
-  @override
-  String get migrateDialogTitle => '将本机事项迁移到云端?';
+  String get migrateDialogTitle => '要移动此设备上的待办吗？';
 
   @override
   String migrateDialogBody(int count) {
-    return '本机当前保存了 $count 个事项。\n迁移到 Google 账户后可在其他设备查看。';
+    return '此设备上有$count项待办。移到账号后可在其他设备上查看。';
   }
 
   @override
-  String get migrateDeclineButton => '否, 仅登录';
+  String get migrateDeclineButton => '不移动，直接登录';
 
   @override
   String get migrateAcceptButton => '迁移';
 
   @override
-  String get snackLoginSuccess => '已登录。';
+  String get snackLoginSuccess => '已登录';
 
   @override
   String snackLoginMigrated(int count) {
-    return '已登录。已将 $count 个事项迁移到 Google 账户。';
+    return '已登录并移动$count项待办';
   }
 
   @override
@@ -395,7 +234,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get snackLogoutSuccess => '已退出登录。回到本地存储。';
+  String get snackLogoutSuccess => '已退出登录。之后将保存在此设备。';
 
   @override
   String snackLogoutFailed(String detail) {
@@ -448,11 +287,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modelHardwareWarning => '根据设备性能，解析可能需要几秒钟。模型失败时会改用基本规则。';
-
-  @override
-  String smartParsingError(String detail) {
-    return '스마트 분석 오류: $detail';
-  }
 
   @override
   String get aiIntro => '由设备上的 AI 模型解析你输入的句子，内容不会离开设备。';
@@ -549,4 +383,373 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiTestTagsLabel => '标签';
+
+  @override
+  String get tabPlan => '日历';
+
+  @override
+  String get tabLibrary => '清单';
+
+  @override
+  String get tabRecord => '记录';
+
+  @override
+  String get tomorrow => '明天';
+
+  @override
+  String get yesterday => '昨天';
+
+  @override
+  String get now => '现在';
+
+  @override
+  String get goToday => '回到今天';
+
+  @override
+  String get time => '时间';
+
+  @override
+  String get noTime => '无时间';
+
+  @override
+  String get clear => '清除';
+
+  @override
+  String get close => '关闭';
+
+  @override
+  String get delete => '删除';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get undo => '撤销';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get show => '显示';
+
+  @override
+  String get hide => '收起';
+
+  @override
+  String get showAll => '查看全部';
+
+  @override
+  String get discard => '放弃';
+
+  @override
+  String get discardTitle => '要放弃已输入的内容吗？';
+
+  @override
+  String get keepWriting => '继续编辑';
+
+  @override
+  String get composeHint => '明天下午3点看牙';
+
+  @override
+  String addAt(String when) {
+    return '添加到$when';
+  }
+
+  @override
+  String addedNote(String when) {
+    return '已添加到$when';
+  }
+
+  @override
+  String doneNote(String title) {
+    return '已完成：$title';
+  }
+
+  @override
+  String get deletedNote => '已删除';
+
+  @override
+  String movedNote(String when) {
+    return '已移到$when';
+  }
+
+  @override
+  String get markDone => '完成';
+
+  @override
+  String get markOpen => '重新打开';
+
+  @override
+  String get moveToday => '移到今天';
+
+  @override
+  String get moveTomorrow => '移到明天';
+
+  @override
+  String get anytime => '任意时间';
+
+  @override
+  String get byTime => '按时间';
+
+  @override
+  String doneCount(int count) {
+    return '已完成 $count';
+  }
+
+  @override
+  String leftCount(int count) {
+    return '还剩$count项';
+  }
+
+  @override
+  String allDone(int count) {
+    return '$count项全部完成';
+  }
+
+  @override
+  String get nothingPlanned => '没有安排';
+
+  @override
+  String get dayEmptyToday => '今天没有待办';
+
+  @override
+  String get dayEmpty => '这一天没有待办';
+
+  @override
+  String get dayEmptyBody => '点按刻度尺的空白处，即可在该时间添加。';
+
+  @override
+  String overdueCount(int count) {
+    return '之前还剩$count项';
+  }
+
+  @override
+  String overdueMoved(int count) {
+    return '已将$count项移到今天';
+  }
+
+  @override
+  String rulerLabel(int count) {
+    return '一天的刻度尺，$count项有时间';
+  }
+
+  @override
+  String get rulerHint => '拖动刻度尺设定时间，点按上方时间可直接输入。';
+
+  @override
+  String get rulerHintBusy => '圆点是当天已有的事项。拖动刻度尺设定时间。';
+
+  @override
+  String get loadFailed => '无法加载待办';
+
+  @override
+  String get loadFailedBody => '请检查网络后重试。';
+
+  @override
+  String get saveFailed => '更改未能保存到你的账号';
+
+  @override
+  String get thisWeekend => '这个周末';
+
+  @override
+  String get nextMonday => '下周一';
+
+  @override
+  String get previousMonth => '上个月';
+
+  @override
+  String get nextMonth => '下个月';
+
+  @override
+  String get noteAndSteps => '备注和步骤';
+
+  @override
+  String get tagHint => '输入标签';
+
+  @override
+  String tagLimit(int count) {
+    return '最多$count个标签';
+  }
+
+  @override
+  String get recurrenceWeekdays => '工作日';
+
+  @override
+  String get recurrenceYearly => '每年';
+
+  @override
+  String recurrenceUntil(String when) {
+    return '直到$when';
+  }
+
+  @override
+  String get reminder1day => '1天前';
+
+  @override
+  String reminderMinutes(int count) {
+    return '$count分钟前';
+  }
+
+  @override
+  String reminderOnDay(String time) {
+    return '当天 $time';
+  }
+
+  @override
+  String get reminderBlocked => '通知已关闭。请在设备设置中为 BrioDo 开启通知。';
+
+  @override
+  String channelReminder(String label) {
+    return '提醒 · $label';
+  }
+
+  @override
+  String get filterOpen => '待办';
+
+  @override
+  String get filterDone => '已完成';
+
+  @override
+  String get noDone => '还没有已完成的事项';
+
+  @override
+  String get noRepeating => '没有重复事项';
+
+  @override
+  String get recordThisWeek => '本周完成';
+
+  @override
+  String get sameAsLastWeek => '与上周同期相同';
+
+  @override
+  String moreThanLastWeek(int count) {
+    return '比上周同期多$count项';
+  }
+
+  @override
+  String lessThanLastWeek(int count) {
+    return '比上周同期少$count项';
+  }
+
+  @override
+  String get statsBest => '最长连续';
+
+  @override
+  String get recentWeeks => '最近记录';
+
+  @override
+  String heatLabel(int weeks, int count) {
+    return '最近$weeks周完成$count项';
+  }
+
+  @override
+  String get doneHours => '完成的时段';
+
+  @override
+  String peakHour(String range, int count) {
+    return '$range 最多（$count项）';
+  }
+
+  @override
+  String get recordEmpty => '还没有记录';
+
+  @override
+  String get recordEmptyBody => '完成事项后，会按日期和时段记录在这里。';
+
+  @override
+  String get badgeEarned => '已获得';
+
+  @override
+  String get badgeLocked => '未获得';
+
+  @override
+  String badgeNew(String name) {
+    return '新徽章：$name';
+  }
+
+  @override
+  String get look => '外观';
+
+  @override
+  String get tasks => '待办';
+
+  @override
+  String get fieldColor => '颜色';
+
+  @override
+  String get colorMint => '薄荷';
+
+  @override
+  String get colorSky => '天蓝';
+
+  @override
+  String get colorIris => '鸢尾';
+
+  @override
+  String get colorPeach => '蜜桃';
+
+  @override
+  String get colorStone => '石灰';
+
+  @override
+  String get completeDeletes => '完成后直接删除';
+
+  @override
+  String get completeDeletesBody => '开启后，已完成的事项不会保留在清单和记录中。';
+
+  @override
+  String get calendarDenied => '没有日历权限，无法开启';
+
+  @override
+  String calendarFailed(String detail) {
+    return '无法连接日历：$detail';
+  }
+
+  @override
+  String get calendarLastFailed => '上次导出失败。关闭后重新开启即可重新连接。';
+
+  @override
+  String get importFailed => '已登录，但设备上的待办未能移动。退出登录后它们仍在。';
+
+  @override
+  String get accountData => '数据';
+
+  @override
+  String get deleteAccountTitle => '删除账号和数据';
+
+  @override
+  String get deleteAccountBody => '将删除账号中的所有待办以及账号本身，且无法撤销。';
+
+  @override
+  String get deleteAccountConfirm => '全部删除';
+
+  @override
+  String get deleteAccountDone => '账号和数据已删除';
+
+  @override
+  String deleteAccountFailed(String detail) {
+    return '无法删除：$detail';
+  }
+
+  @override
+  String get licenses => '开源许可';
+
+  @override
+  String get onboardExample => '周五晚上7点家庭聚餐';
+
+  @override
+  String get onboardTitle => '写下来，就排到对应时间';
+
+  @override
+  String get onboardBody => '把日期和时间直接写进句子里。无需登录，待办保存在此设备。';
+
+  @override
+  String nextUp(String time, String title) {
+    return '下一项 $time $title';
+  }
+
+  @override
+  String badgesNew(int count) {
+    return '$count枚新徽章';
+  }
 }

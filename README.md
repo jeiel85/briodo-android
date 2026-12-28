@@ -4,11 +4,9 @@
 
 # BrioDo
 
-### 활기차게, 해내다. — Do it with brio.
+**문장으로 적고 하루 눈금자에서 보는 할 일 앱**
 
-**AI와 Google 캘린더가 손잡은, 가장 빠른 할 일 앱**
-
-[![Version](https://img.shields.io/badge/version-2.1.0-6750a4?style=flat-square)](https://github.com/jeiel85/briodo-android/releases)
+[![Version](https://img.shields.io/badge/version-3.0.0-6750a4?style=flat-square)](https://github.com/jeiel85/briodo-android/releases)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter)](https://flutter.dev)
 [![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&logo=android)](https://play.google.com/store/apps/details?id=app.briodo)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
@@ -21,32 +19,28 @@
 
 ## BrioDo가 뭔가요
 
-자연어 한 줄을 던지면 날짜·시간·우선순위·태그를 알아서 채워주는 할 일 앱입니다. 기본은 규칙 기반 해석이고, 원하면 **기기 안에서 도는 AI 모델**을 받아 더 자유로운 문장도 해석합니다(입력 내용은 기기 밖으로 나가지 않습니다). 입력한 일정은 **Google 캘린더**와 양방향으로 동기화되고, 인터넷이 없어도 **오프라인 우선**으로 빠릿하게 동작합니다. 로그인 없이도 **게스트 모드**로 바로 사용할 수 있어요.
-
-> *"내일 오전 10시 팀 미팅"* → BrioDo가 알아서 **2026-05-26 10:00 / 우선순위: 보통 / 태그: #업무** 로 만들어 줍니다.
+날짜와 시각을 섞어 한 줄로 적으면 할 일이 하루 눈금자의 제 시각에 놓이는 앱입니다. *"내일 오전 10시 팀 미팅 !!"* 라고 적으면 날짜는 내일, 시각은 10:00, 우선순위는 높음으로 들어갑니다. 로그인하지 않으면 기기에만 저장하고, Google 계정으로 로그인하면 여러 기기에서 같은 할 일을 봅니다.
 
 ## 주요 기능
 
 | | |
 |---|---|
-| 🤖 **자연어 입력** | 한 줄 입력에서 날짜·태그·우선순위 추출 — 규칙 기반, 또는 기기 내 AI 모델(설정 → 자연어 해석에서 내려받기) |
-| 🎤 **음성 인식** | Android 네이티브 STT — 말로 던지면 할 일이 생성 |
-| 📅 **Google 캘린더 양방향 동기화** | 전용 "BrioDo" 캘린더로 깔끔하게 분리 |
-| 🌐 **오프라인 우선** | SQLite 로컬 캐시 → 온라인 복귀 시 자동 머지 |
-| 🏆 **38개 업적 시스템** | 할 일을 완료할수록 브리오 포인트 적립 |
-| 🔔 **알림 / 반복 일정** | 정각·10분 전·1시간 전 / 매일·매주·매월 |
-| 📊 **통계 & 컬렉션 뷰** | 주간·월간·연간 완료율, 연속 달성일 추적 |
-| 🏠 **홈 위젯 + 상태바 상주 알림** | 잠금화면에서도 오늘 할 일 한눈에 |
-| 🌍 **4개 언어** | 한국어 / English / 日本語 / 中文 |
-| 🎨 **테마 풀세트** | 다크 모드, 랜덤 테마, 폰트 / 색상 커스터마이징 |
+| **하루 눈금자** | 할 일을 제 시각에 세우고 지금을 바늘로 표시. 입력할 때는 끌어서 시각을 고름 |
+| **문장 입력** | 한국어·영어·일본어·중국어에서 날짜·시각·반복·우선순위·태그를 읽음. 잘못 읽은 것은 되돌림 |
+| **기기 내 AI 해석** | 원하면 모델을 받아 더 자유로운 문장을 기기 안에서 해석 |
+| **알림·반복** | 정각~하루 전 / 매일·평일·매주·매월·매년 |
+| **기록** | 끝낸 날과 시간대, 연속 일수, 태그별 수, 배지 |
+| **홈 위젯** | 오늘 남은 일과 추가 버튼 |
+| **Google Calendar 내보내기** | BrioDo 캘린더로 **한 방향**. 캘린더에서 고친 것은 가져오지 않음 |
 
 ## 스크린샷
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/01_today.png" width="200" alt="홈 뷰" /><br /><sub>홈 — 오늘</sub></td>
-    <td align="center"><img src="docs/screenshots/02_smart_input.png" width="200" alt="AI 입력" /><br /><sub>빠른 추가</sub></td>
-    <td align="center"><img src="docs/screenshots/05_growth.png" width="200" alt="성장" /><br /><sub>성장 / 통계</sub></td>
+    <td align="center"><img src="docs/screenshots/01_today.png" width="180" alt="오늘" /><br /><sub>오늘</sub></td>
+    <td align="center"><img src="docs/screenshots/02_smart_input.png" width="180" alt="입력" /><br /><sub>입력</sub></td>
+    <td align="center"><img src="docs/screenshots/03_calendar.png" width="180" alt="달력" /><br /><sub>달력</sub></td>
+    <td align="center"><img src="docs/screenshots/05_record.png" width="180" alt="기록" /><br /><sub>기록</sub></td>
   </tr>
 </table>
 
@@ -64,9 +58,9 @@
 - **Flutter 3.x** + **Dart 3.11**
 - **Riverpod 3** — 상태 관리
 - **Firebase** — Auth · Firestore · Analytics
-- **Google Calendar API** — 양방향 동기화
+- **Google Calendar API** — 한 방향 내보내기
 - **LiteRT-LM** (`litertlm-android`) — 기기 내 언어 모델로 자연어 → 구조화 데이터. 아래 "기기 내 AI" 참고
-- `flutter_local_notifications` · `home_widget` · `table_calendar` · `fl_chart`
+- `flutter_local_notifications` · `home_widget` · 글꼴 Pretendard(OFL)
 
 ## 기기 내 AI
 
@@ -116,31 +110,34 @@ Play 업로드는 GitHub Actions [`Play release`](.github/workflows/play-release
 
 ## 프로젝트 구조
 
+화면은 저장소를 직접 만지지 않습니다. `features → providers → data·services → domain` 한 방향으로만 기댑니다.
+
 ```
 lib/
-├── main.dart
-├── theme.dart
-├── data/          # 로컬 DB (SQLite) · Firestore 어댑터
-├── models/        # Task · Tag · Achievement · …
-├── providers/     # Riverpod providers
-├── screens/       # Today · Tasks · Collection · Settings
-├── services/      # 자연어 해석(ai/) · 모델 다운로드 · Calendar · Notifications · HomeWidget
-├── widgets/       # 재사용 UI
-└── l10n/          # ko / en / ja / zh
+├── core/       # 날짜 키, 색·글자(theme.dart), 공용 위젯(ui.dart)
+├── domain/     # Todo, 반복 규칙, 기록 계산. Flutter를 모른다
+├── data/       # 저장소(기기 SharedPreferences / Firestore), 계정, 배지 정의
+├── providers/  # Riverpod 상태. 할 일을 바꾸는 길은 todo_actions.dart 하나
+├── services/   # 문장 해석(ai/ 포함), 알림, 캘린더 내보내기, 홈 위젯, 모델 받기
+├── features/   # day · plan · library · record · compose · settings · onboarding · shell
+└── l10n/       # ko / en / ja / zh
 ```
+
+- 알림·홈 위젯·배지는 할 일을 바꾸는 쪽이 부르지 않고, 목록이 바뀌면 `features/shell/device_sync.dart`가 맞춥니다.
+- 색과 글자는 `core/theme.dart`에서만 정합니다. 주황(`now`)은 '지금'과 고르는 중인 시각에만 씁니다.
+- `flutter test tools/shots_test.dart`가 모든 화면을 `build/shots`에 그림으로 남깁니다. 아이콘은 `python tools/make_icons.py`로 다시 만듭니다.
 
 ## 라이선스
 
 [MIT License](LICENSE) © 2026 [jeiel85](https://github.com/jeiel85)
 
-## 문의 / 후원
+## 문의
 
 - **이슈 / 제안** — [GitHub Issues](https://github.com/jeiel85/briodo-android/issues)
 - **이메일** — jeiel85@gmail.com
-- **후원** — [Ko-fi](https://ko-fi.com/) (앱 내 링크 제공)
 
 ---
 
 <div align="center">
-<sub>Made with 💜 in Korea · Do it with brio.</sub>
+<sub>BrioDo</sub>
 </div>

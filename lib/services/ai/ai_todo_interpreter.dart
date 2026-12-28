@@ -176,6 +176,9 @@ class AiTodoInterpreter {
       time: time,
       tags: tags,
       priority: priority,
+      recurrence: rules.recurrence,
+      dayOfMonth: rules.dayOfMonth,
+      spans: rules.spans,
       byModel: true,
     );
   }

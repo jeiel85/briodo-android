@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="14dp"/>
+            <solid android:color="@color/widget_button"/>
+        </shape>
+    </item>
+    <item android:left="13dp" android:top="8dp" android:right="13dp" android:bottom="8dp" android:drawable="@drawable/widget_plus"/>
+</layer-list>

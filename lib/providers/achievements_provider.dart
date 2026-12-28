@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/achievements.dart';
-import '../models/achievement.dart';
-import '../models/todo.dart';
+import '../core/day.dart';
+import '../domain/achievement.dart';
+import '../domain/record.dart';
+import '../domain/todo.dart';
 import 'todos_provider.dart';
 
 /// 잠금 해제된 업적 ID 집합 + 임의 플래그 (검색 사용 등).
@@ -34,9 +36,9 @@ class AchievementsNotifier extends Notifier<AchievementState> {
 
   late SharedPreferences _prefs;
 
-  /// 새로 잠금 해제된 정의 알림용 — UI가 listen해서 스낵바 + 축하 애니메이션.
-  final _unlockController = StreamController<AchievementDef>.broadcast();
-  Stream<AchievementDef> get unlockStream => _unlockController.stream;
+  /// 한 번에 새로 받은 배지들. 셸이 듣고 알려 준다.
+  final _unlockController = StreamController<List<AchievementDef>>.broadcast();
+  Stream<List<AchievementDef>> get unlockStream => _unlockController.stream;
 
   @override
   AchievementState build() {
@@ -63,7 +65,7 @@ class AchievementsNotifier extends Notifier<AchievementState> {
     state = state.copyWith(flags: {...state.flags, key: true});
     await _persist();
     // 플래그 기반 업적도 즉시 체크.
-    final list = ref.read(todosStreamProvider).asData?.value ?? const <Todo>[];
+    final list = ref.read(todosListProvider);
     await checkAgainst(list);
   }
 
@@ -96,9 +98,7 @@ class AchievementsNotifier extends Notifier<AchievementState> {
           state.unlocked.length != next.length) {
         await _persist();
       }
-      for (final def in newlyUnlocked) {
-        _unlockController.add(def);
-      }
+      _unlockController.add(newlyUnlocked);
     }
     return newlyUnlocked;
   }
@@ -108,8 +108,8 @@ class AchievementsNotifier extends Notifier<AchievementState> {
     final today = DateTime(now.year, now.month, now.day);
     final todayKey = dateKey(today);
 
-    final weekStart = today.subtract(Duration(days: today.weekday - 1));
-    final weekEnd = weekStart.add(const Duration(days: 7));
+    final weekStart = weekStartOf(today);
+    final weekEnd = addDays(weekStart, 7);
 
     int totalCompleted = 0;
     int weekCompleted = 0;
@@ -150,41 +150,26 @@ class AchievementsNotifier extends Notifier<AchievementState> {
             (completedByPriority[t.priority] ?? 0) + 1;
         if (t.recurrence != 'none') completedRecurringCount += 1;
 
-        final d = parseDateKey(t.date);
+        // 일정 날짜가 아니라 실제로 끝낸 날로 센다.
+        final d = parseDateKey(t.doneKey);
         if (d.year == today.year && d.month == today.month) {
           monthCompleted += 1;
         }
         if (!d.isBefore(weekStart) && d.isBefore(weekEnd)) {
           weekCompleted += 1;
-          perfectWeekDays.add(t.date);
+          perfectWeekDays.add(t.doneKey);
         }
         if (d.weekday == DateTime.monday) {
           mondayCompletions += 1;
         }
-        if (t.date == todayKey) {
+        if (t.doneKey == todayKey) {
           todayCompleted += 1;
           todayTags.addAll(t.tags);
         }
       }
     }
 
-    // streak — 오늘부터 거꾸로 완료 todo가 있는 날 연속.
-    final dailyHas = <String, bool>{};
-    for (final t in todos) {
-      if (t.completed) dailyHas[t.date] = true;
-    }
-    int streak = 0;
-    for (var i = 0; i < 400; i++) {
-      final d = today.subtract(Duration(days: i));
-      if (dailyHas[dateKey(d)] == true) {
-        streak += 1;
-      } else if (i == 0) {
-        break;
-      } else {
-        break;
-      }
-    }
-
+    final streak = Record.of(todos, todayKey).streak;
     final perfectWeek = perfectWeekDays.length >= 7;
 
     final special = <String, bool>{

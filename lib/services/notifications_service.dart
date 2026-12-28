@@ -1,134 +1,126 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'dart:async';
+import 'dart:developer' as dev;
+import 'dart:ui' show Color;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-/// 로컬 알림 — Capacitor v1.1.17 채널 구조와 일관성 유지.
-/// 4개 채널을 우선순위별로 분리해 시스템 알림 음/진동/중요도가 자연스럽게 차이남.
+import '../core/day.dart';
+import '../domain/todo.dart';
+import '../l10n/app_localizations.dart';
+import '../providers/app_settings_provider.dart';
+
+/// [todo]의 알림이 울릴 시각. 알림이 없거나 이미 끝낸 일이면 null.
+/// 시각 없는 일은 설정의 종일 알림 시각에 울린다.
+DateTime? reminderTimeFor(Todo todo, AppSettings settings) {
+  if (todo.completed || todo.reminderOffset < 0) return null;
+  final day = tryParseDateKey(todo.date);
+  if (day == null) return null;
+  final minutes = minutesOf(todo.time);
+  if (minutes == null) {
+    return DateTime(day.year, day.month, day.day, settings.allDayReminderHour,
+        settings.allDayReminderMinute);
+  }
+  return DateTime(day.year, day.month, day.day, 0, minutes - todo.reminderOffset);
+}
+
+typedef PlannedReminder = ({DateTime when, String title, String body, String priority});
+
+/// 기기 알림. 채널 이름은 1.1.x부터 쓰던 것이라 바꾸지 않는다(사용자가 채널별로 정한 소리가 풀린다).
 class NotificationsService {
   NotificationsService._();
   static final instance = NotificationsService._();
 
-  final FlutterLocalNotificationsPlugin _plugin =
-      FlutterLocalNotificationsPlugin();
-  bool _initialized = false;
+  static const _ongoingId = 999999;
+  static const _ongoingChannel = 'briodo_ongoing';
 
-  static const String _channelUrgent = 'briodo_urgent';
-  static const String _channelHigh = 'briodo_high';
-  static const String _channelMedium = 'briodo_medium';
-  static const String _channelLow = 'briodo_low';
-  static const String _channelOngoing = 'briodo_ongoing';
-  static const int _ongoingId = 999999;
+  /// 안드로이드는 앱마다 예약 알람을 500개까지만 받는다. 가까운 것부터 이만큼만 걸고, 앱을 열 때마다 다시 채운다.
+  static const _maxScheduled = 200;
 
-  Future<void> init() async {
-    if (_initialized || kIsWeb) return;
-    if (defaultTargetPlatform != TargetPlatform.android &&
-        defaultTargetPlatform != TargetPlatform.iOS) {
-      return;
-    }
+  final _plugin = FlutterLocalNotificationsPlugin();
+  Future<bool>? _ready;
 
-    try {
-      tz_data.initializeTimeZones();
-      // 한국 기본 — 추후 사용자 설정으로 노출 예정.
-      tz.setLocalLocation(tz.getLocation('Asia/Seoul'));
+  /// 이 기기에 걸려 있는 알림. 처음에는 플러그인에게 물어 채운다.
+  Map<String, PlannedReminder?>? _scheduled;
+  Future<void> _queue = Future.value();
 
-      const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-      const ios = DarwinInitializationSettings(
-        requestAlertPermission: false,
-        requestBadgePermission: false,
-        requestSoundPermission: false,
-      );
-      await _plugin.initialize(
-        settings: const InitializationSettings(android: android, iOS: ios),
-      );
+  /// 알림을 눌러 들어온 할 일 id.
+  final _opened = StreamController<String>.broadcast();
+  Stream<String> get opened => _opened.stream;
 
-      if (defaultTargetPlatform == TargetPlatform.android) {
-        final androidImpl = _plugin
-            .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>();
-        if (androidImpl != null) {
-          await _createChannels(androidImpl);
+  bool get _supported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  Future<bool> _init() => _ready ??= () async {
+        if (!_supported) return false;
+        try {
+          await _plugin.initialize(
+            settings: const InitializationSettings(
+              android: AndroidInitializationSettings('@drawable/ic_notification'),
+              iOS: DarwinInitializationSettings(
+                requestAlertPermission: false,
+                requestBadgePermission: false,
+                requestSoundPermission: false,
+              ),
+            ),
+            onDidReceiveNotificationResponse: (r) {
+              final id = r.payload;
+              if (id != null && id.isNotEmpty) _opened.add(id);
+            },
+          );
+          return true;
+        } catch (e, s) {
+          dev.log('Notifications unavailable', error: e, stackTrace: s);
+          return false;
         }
-      }
-      _initialized = true;
-    } catch (_) {
-      // 테스트 환경이나 플러그인 미등록 환경에서는 조용히 무시.
-    }
+      }();
+
+  /// 알림을 눌러 앱이 켜졌으면 그 할 일의 id.
+  Future<String?> launchedFrom() async {
+    if (!await _init()) return null;
+    final d = await _plugin.getNotificationAppLaunchDetails();
+    return d?.didNotificationLaunchApp == true
+        ? d!.notificationResponse?.payload
+        : null;
   }
 
-  Future<void> _createChannels(
-      AndroidFlutterLocalNotificationsPlugin androidImpl) async {
-    final channels = <AndroidNotificationChannel>[
-      const AndroidNotificationChannel(
-        _channelUrgent,
-        '긴급',
-        description: '긴급 우선순위 일정 알림',
-        importance: Importance.max,
-      ),
-      const AndroidNotificationChannel(
-        _channelHigh,
-        '높음',
-        description: '높음 우선순위 일정 알림',
-        importance: Importance.high,
-      ),
-      const AndroidNotificationChannel(
-        _channelMedium,
-        '보통',
-        description: '보통 우선순위 일정 알림',
-        importance: Importance.defaultImportance,
-      ),
-      const AndroidNotificationChannel(
-        _channelLow,
-        '낮음',
-        description: '낮음 우선순위 일정 알림',
-        importance: Importance.low,
-      ),
-      const AndroidNotificationChannel(
-        _channelOngoing,
-        '상시 표시',
-        description: '상태바에 오늘 할 일 개수 상주 표시',
-        importance: Importance.min,
-        showBadge: false,
-      ),
-    ];
-    for (final c in channels) {
-      await androidImpl.createNotificationChannel(c);
+  /// 설정한 언어로 채널 이름을 붙인다.
+  Future<void> createChannels(AppLocalizations l) async {
+    if (!await _init()) return;
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) return;
+    for (final p in const ['urgent', 'high', 'medium', 'low']) {
+      await android.createNotificationChannel(AndroidNotificationChannel(
+        'briodo_$p',
+        l.channelReminder(_label(l, p)),
+        importance: _importance(p),
+      ));
     }
+    await android.createNotificationChannel(AndroidNotificationChannel(
+      _ongoingChannel,
+      l.statusBarOngoing,
+      importance: Importance.min,
+      showBadge: false,
+    ));
   }
 
-  /// POST_NOTIFICATIONS 권한 확인/요청.
-  /// 반환: 사용자가 허용했는지.
   Future<bool> requestPermission() async {
-    if (kIsWeb) return false;
+    if (!await _init()) return false;
     if (defaultTargetPlatform == TargetPlatform.android) {
-      final status = await Permission.notification.request();
-      return status.isGranted;
+      return (await Permission.notification.request()).isGranted;
     }
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      final iosImpl = _plugin
-          .resolvePlatformSpecificImplementation<
-              IOSFlutterLocalNotificationsPlugin>();
-      final granted = await iosImpl?.requestPermissions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-      return granted ?? false;
-    }
-    return false;
+    final ios = _plugin.resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>();
+    return await ios?.requestPermissions(alert: true, badge: true, sound: true) ??
+        false;
   }
 
-  Future<bool> isPermissionGranted() async {
-    if (kIsWeb) return false;
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return Permission.notification.isGranted;
-    }
-    return true;
-  }
-
-  /// todo id를 32비트 정수로 해싱 — 알림 ID로 사용.
-  int notificationIdFor(String todoId) {
+  static int notificationIdFor(String todoId) {
     var h = 0;
     for (final code in todoId.codeUnits) {
       h = (h * 31 + code) & 0x7fffffff;
@@ -136,139 +128,136 @@ class NotificationsService {
     return h;
   }
 
-  /// 특정 일자/시각에 한 번 발송.
-  Future<void> scheduleTodo({
-    required String todoId,
-    required String title,
-    required String body,
-    required DateTime when,
-    required String priority,
-  }) async {
-    if (!_initialized) await init();
-    if (!_initialized) return;
-    final channelId = _channelFor(priority);
-    final importance = _importanceFor(priority);
+  /// 걸려 있는 알림을 [todos]에 맞춘다. 다른 기기에서 고친 일도 여기서 따라온다.
+  Future<void> sync(List<Todo> todos, AppSettings settings, AppLocalizations l) =>
+      _queue = _queue.then((_) async {
+        if (!await _init()) return;
+        try {
+          await _sync(plan(todos, settings, DateTime.now()), l);
+        } catch (e, s) {
+          // 다음 변경 때 처음부터 다시 맞춘다.
+          _scheduled = null;
+          dev.log('Reminder sync failed', error: e, stackTrace: s);
+        }
+      });
 
-    final details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        channelId,
-        _channelName(channelId),
-        importance: importance,
-        priority: _androidPriorityFor(priority),
-        category: AndroidNotificationCategory.reminder,
-      ),
-      iOS: const DarwinNotificationDetails(),
-    );
-
-    await _plugin.zonedSchedule(
-      id: notificationIdFor(todoId),
-      title: title,
-      body: body,
-      scheduledDate: tz.TZDateTime.from(when, tz.local),
-      notificationDetails: details,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      payload: todoId,
-    );
+  @visibleForTesting
+  static Map<String, PlannedReminder> plan(
+    List<Todo> todos,
+    AppSettings settings,
+    DateTime now,
+  ) {
+    final upcoming = <(String, PlannedReminder)>[
+      for (final t in todos)
+        if (reminderTimeFor(t, settings) case final at?
+            when at.isAfter(now))
+          (
+            t.id,
+            (
+              when: at,
+              title: t.text,
+              body: t.description.isEmpty ? t.time : t.description,
+              priority: t.priority,
+            ),
+          ),
+    ]..sort((a, b) => a.$2.when.compareTo(b.$2.when));
+    return {for (final (id, p) in upcoming.take(_maxScheduled)) id: p};
   }
 
-  Future<void> cancel(String todoId) async {
-    if (!_initialized) await init();
-    if (!_initialized) return;
-    await _plugin.cancel(id: notificationIdFor(todoId));
-  }
-
-  Future<void> cancelAll() async {
-    if (!_initialized) await init();
-    if (!_initialized) return;
-    await _plugin.cancelAll();
-  }
-
-  /// 상태바 상주 알림. 사용자가 끌 때까지 계속 표시.
-  /// activeCount/firstLine을 업데이트하면 같은 ID로 갱신.
-  Future<void> showOngoing({
-    required int activeCount,
-    required String firstLine,
-  }) async {
-    if (!_initialized) await init();
-    if (!_initialized) return;
-    final body = firstLine.isEmpty ? '오늘 할 일이 없어요' : firstLine;
-    final title = activeCount > 0 ? '오늘 할 일 $activeCount개' : '오늘은 비어있어요';
-    await _plugin.show(
-      id: _ongoingId,
-      title: title,
-      body: body,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelOngoing,
-          '상시 표시',
-          importance: Importance.min,
-          priority: Priority.min,
-          ongoing: true,
-          autoCancel: false,
-          showWhen: false,
-          onlyAlertOnce: true,
-          category: AndroidNotificationCategory.status,
+  Future<void> _sync(Map<String, PlannedReminder> wanted, AppLocalizations l) async {
+    final current = _scheduled ??= {
+      for (final p in await _plugin.pendingNotificationRequests())
+        if ((p.payload ?? '').isNotEmpty) p.payload!: null,
+    };
+    for (final id in current.keys.toList()) {
+      if (wanted.containsKey(id)) continue;
+      await _plugin.cancel(id: notificationIdFor(id));
+      current.remove(id);
+    }
+    // 안드로이드 12에서는 사용자가 정확한 알람을 끌 수 있고, 그러면 정확한 예약이 모두 거절된다.
+    // 몇 분 늦더라도 울리는 쪽을 고른다.
+    final exact = await _plugin
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>()
+            ?.canScheduleExactNotifications() ??
+        true;
+    for (final MapEntry(key: id, value: p) in wanted.entries) {
+      if (current[id] == p) continue;
+      await _plugin.zonedSchedule(
+        id: notificationIdFor(id),
+        title: p.title,
+        body: p.body,
+        // 한 번 울리는 알림이라 순간만 맞으면 된다. UTC로 넘기면 시간대 표를 읽지 않아도 된다.
+        scheduledDate: tz.TZDateTime.from(p.when, tz.UTC),
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            'briodo_${_known(p.priority)}',
+            l.channelReminder(_label(l, p.priority)),
+            importance: _importance(p.priority),
+            priority: switch (p.priority) {
+              'urgent' => Priority.max,
+              'high' => Priority.high,
+              'low' => Priority.low,
+              _ => Priority.defaultPriority,
+            },
+            category: AndroidNotificationCategory.reminder,
+            color: const Color(0xFF0F2A20),
+          ),
+          iOS: const DarwinNotificationDetails(),
         ),
-      ),
-    );
-  }
-
-  Future<void> cancelOngoing() async {
-    if (!_initialized) await init();
-    if (!_initialized) return;
-    await _plugin.cancel(id: _ongoingId);
-  }
-
-  String _channelFor(String priority) {
-    switch (priority) {
-      case 'urgent':
-        return _channelUrgent;
-      case 'high':
-        return _channelHigh;
-      case 'low':
-        return _channelLow;
-      case 'medium':
-      default:
-        return _channelMedium;
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: id,
+      );
+      current[id] = p;
     }
   }
 
-  String _channelName(String id) {
-    switch (id) {
-      case _channelUrgent:
-        return '긴급';
-      case _channelHigh:
-        return '높음';
-      case _channelLow:
-        return '낮음';
-      default:
-        return '보통';
+  /// 상태바에 오늘 남은 일을 띄워 둔다. [open]이 null이면 거둔다.
+  Future<void> syncOngoing(List<Todo>? open, AppLocalizations l) async {
+    if (!await _init()) return;
+    try {
+      if (open == null) return await _plugin.cancel(id: _ongoingId);
+      await _plugin.show(
+        id: _ongoingId,
+        title: open.isEmpty ? l.dayEmptyToday : l.leftCount(open.length),
+        body: open.isEmpty
+            ? null
+            : [open.first.time, open.first.text].where((s) => s.isNotEmpty).join('  '),
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            _ongoingChannel,
+            l.statusBarOngoing,
+            importance: Importance.min,
+            priority: Priority.min,
+            ongoing: true,
+            autoCancel: false,
+            showWhen: false,
+            onlyAlertOnce: true,
+            category: AndroidNotificationCategory.status,
+          ),
+        ),
+      );
+    } catch (e, s) {
+      dev.log('Ongoing notification failed', error: e, stackTrace: s);
     }
   }
 
-  Importance _importanceFor(String priority) {
-    switch (priority) {
-      case 'urgent':
-        return Importance.max;
-      case 'high':
-        return Importance.high;
-      case 'low':
-        return Importance.low;
-      default:
-        return Importance.defaultImportance;
-    }
-  }
+  static String _known(String p) =>
+      const {'urgent', 'high', 'low'}.contains(p) ? p : 'medium';
 
-  Priority _androidPriorityFor(String priority) {
-    switch (priority) {
-      case 'urgent':
-        return Priority.max;
-      case 'high':
-        return Priority.high;
-      case 'low':
-        return Priority.low;
-      default:
-        return Priority.defaultPriority;
-    }
-  }
+  static String _label(AppLocalizations l, String p) => switch (p) {
+        'urgent' => l.priorityUrgent,
+        'high' => l.priorityHigh,
+        'low' => l.priorityLow,
+        _ => l.priorityMedium,
+      };
+
+  static Importance _importance(String p) => switch (p) {
+        'urgent' => Importance.max,
+        'high' => Importance.high,
+        'low' => Importance.low,
+        _ => Importance.defaultImportance,
+      };
 }
