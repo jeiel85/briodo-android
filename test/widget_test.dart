@@ -3,9 +3,11 @@ import 'dart:ui' show Tristate;
 import 'package:briodo/data/todos_repository.dart';
 import 'package:briodo/features/day/day_ruler.dart';
 import 'package:briodo/features/day/todo_row.dart';
+import 'package:briodo/features/onboarding/onboarding_screen.dart';
 import 'package:briodo/features/settings/settings_screen.dart';
 import 'package:briodo/features/shell/app_shell.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -161,6 +163,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(prefs.getString('todos.local.v1'), contains('"recurrenceAnchor":31'));
     await settleTimers(tester);
+  });
+
+  testWidgets('첫 화면도 상태바와 아래 막대를 비워 화면 색을 끝까지 채운다', (tester) async {
+    await pumpApp(tester, await prefsWith(const []), home: OnboardingScreen(onDone: () {}));
+    final style = SystemChrome.latestStyle!;
+    expect((style.statusBarColor, style.systemNavigationBarColor),
+        (Colors.transparent, Colors.transparent));
   });
 
   testWidgets('지난 날에 남은 일을 한 번에 오늘로 옮긴다', (tester) async {
