@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# 에뮬레이터에서 디버그 APK를 켜 할 일을 하나 적고, 다시 켜도 남아 있는지 본다. 화면은 shots/에 남긴다.
+# 에뮬레이터에서 릴리스 APK를 켜 할 일을 하나 적고, 다시 켜도 남아 있는지 본다. 화면은 shots/에 남긴다.
 set -euo pipefail
 PKG=app.briodo
 mkdir -p shots
-adb install -r build/app/outputs/flutter-apk/app-debug.apk
+APK=build/app/outputs/flutter-apk/app-release.apk
+adb install -r $APK
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 # 광고 식별자 권한은 라이브러리가 다시 들여올 수 있다.
 adb shell dumpsys package $PKG > shots/package.txt
@@ -30,13 +31,24 @@ for n in re.findall(r"<node [^>]*>", sys.stdin.read()):
   done
   echo "::error::화면에서 '$1'을(를) 찾지 못했습니다"; shot missing; dump > shots/missing.xml; exit 1
 }
+# 예약된 알림이 있는지 본다.
+alarm() {
+  for _ in $(seq 1 10); do
+    adb shell dumpsys alarm > shots/alarm.txt
+    if grep -q "$PKG/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" shots/alarm.txt; then return; fi
+    sleep 2
+  done
+  echo "::error::$1"; adb logcat -d > shots/logcat.txt; exit 1
+}
 launch() { adb shell am start -W -n $PKG/.MainActivity "$@" > /dev/null; sleep 8; }
 
 launch; shot 1-onboarding
 tap "Get started"; shot 2-day
 tap "New item"
 adb shell input text "Dentist%stomorrow%s3pm"; sleep 2; shot 3-compose
+tap "Reminder"; tap "At time"; shot 3-reminder
 tap "Add for Tomorrow 15:00"; shot 4-added
+alarm "알림을 켜고 할 일을 적었는데 예약되지 않았습니다"
 tap "Calendar"; shot 5-calendar
 tap "Library"; shot 6-library
 adb shell am force-stop $PKG
@@ -55,5 +67,8 @@ for _ in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 500 200; done; sleep
 tap "Privacy policy"; sleep 3; shot 9-policy
 adb shell dumpsys activity activities > shots/activities.txt
 if grep -m1 topResumedActivity shots/activities.txt | grep "$PKG/"; then echo "::error::방침 링크가 열리지 않았습니다"; exit 1; fi
+# 업데이트하면 예약이 지워지고, 알림 라이브러리가 저장해 둔 내용을 읽어 다시 건다.
+adb install -r $APK
+alarm "업데이트 뒤 알림이 다시 예약되지 않았습니다"
 adb logcat -d > shots/logcat.txt
 if grep -E "FATAL EXCEPTION|E/flutter|MissingPluginException" shots/logcat.txt; then echo "::error::로그에 오류가 있습니다"; exit 1; fi
