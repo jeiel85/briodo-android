@@ -167,7 +167,7 @@ class NotificationsService {
   Future<void> _sync(Map<String, PlannedReminder> wanted, AppLocalizations l) async {
     final current = _scheduled ??= {
       for (final p in await _plugin.pendingNotificationRequests())
-        if (p.payload case final id? when id.isNotEmpty) id: null,
+        if ((p.payload ?? '').isNotEmpty) p.payload!: null,
     };
     for (final id in current.keys.toList()) {
       if (wanted.containsKey(id)) continue;

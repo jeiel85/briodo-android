@@ -1,0 +1,5 @@
+• Rebuilt from scratch. Tasks sit at their time on a one-day ruler, and you drag the ruler to set a time.
+• Dates and times are highlighted as you type, and one tap undoes a wrong guess.
+• New: weekday and yearly repeats, and a reminder one day before.
+• The home widget lists today's tasks and has an add button.
+• Fixed: tasks on the device could be lost when signing in, and monthly repeats on the 31st drifted to the 28th.
