@@ -31,7 +31,7 @@ launch() { adb shell am start -W -n $PKG/.MainActivity "$@" > /dev/null; sleep 8
 
 launch; shot 1-onboarding
 tap "Get started"; shot 2-day
-tap "Add a task"
+tap "New item"
 adb shell input text "Dentist%stomorrow%s3pm"; sleep 2; shot 3-compose
 tap "Add for Tomorrow 15:00"; shot 4-added
 tap "Calendar"; shot 5-calendar
