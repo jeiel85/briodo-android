@@ -176,6 +176,8 @@ class AiTodoInterpreter {
       time: time,
       tags: tags,
       priority: priority,
+      recurrence: rules.recurrence,
+      spans: rules.spans,
       byModel: true,
     );
   }

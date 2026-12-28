@@ -14,7 +14,7 @@ class AppSettings {
     this.calendarSyncNoTime = 'allday',
     this.statusBarOngoingEnabled = false,
     this.themeMode = 'system',
-    this.accentTheme = 'mono',
+    this.accentTheme = 'emerald',
     this.fontScale = 1.0,
     this.defaultView = 'date',
     this.completeMode = 'toggle',
@@ -28,7 +28,7 @@ class AppSettings {
   final int allDayReminderHour;
   final int allDayReminderMinute;
 
-  /// Google Calendar 양방향 동기화 활성화
+  /// Google Calendar의 BrioDo 캘린더로 내보내기 (한 방향)
   final bool calendarSyncEnabled;
 
   /// 시간 없는(종일) todo를 캘린더에 어떻게 보낼지 ('allday' | 'skip')
@@ -128,7 +128,7 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
       calendarSyncNoTime: _prefs.getString(_keyCalNoTime) ?? 'allday',
       statusBarOngoingEnabled: _prefs.getBool(_keyOngoing) ?? false,
       themeMode: _prefs.getString(_keyThemeMode) ?? 'system',
-      accentTheme: _prefs.getString(_keyAccentTheme) ?? 'mono',
+      accentTheme: _prefs.getString(_keyAccentTheme) ?? 'emerald',
       fontScale: _prefs.getDouble(_keyFontScale) ?? 1.0,
       defaultView: _prefs.getString(_keyDefaultView) ?? 'date',
       completeMode: _prefs.getString(_keyCompleteMode) ?? 'toggle',

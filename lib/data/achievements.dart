@@ -1,4 +1,4 @@
-import '../models/achievement.dart';
+import '../domain/achievement.dart';
 
 /// Capacitor v1.1.17의 78개 업적 중 핵심 38개를 옮긴 정의.
 /// AI 카테고리는 v1.3.0에서 드롭. 나머지는 점진 확장 가능.

@@ -9,9 +9,6 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appTitle => 'BrioDo';
-
-  @override
   String get today => '오늘';
 
   @override
@@ -21,13 +18,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get account => '계정';
 
   @override
-  String get storage => '저장 방식';
-
-  @override
-  String get notSignedIn => '로그인 안 됨';
-
-  @override
-  String get notSignedInSubtitle => '일정은 이 기기에만 저장됩니다. Google 로그인 시 동기화 가능.';
+  String get notSignedInSubtitle => '로그인하면 다른 기기에서도 같은 할 일을 볼 수 있어요.';
 
   @override
   String get signInWithGoogle => 'Google 계정으로 로그인';
@@ -36,10 +27,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get linkGoogle => 'Google 계정 연결';
 
   @override
-  String get anonymousAccount => '익명 계정 (v1.1.17 이전 사용자)';
+  String get anonymousAccount => '이름 없는 계정';
 
   @override
-  String get anonymousSubtitle => 'Google 계정으로 연결하면 다른 기기에서도 사용할 수 있어요.';
+  String get anonymousSubtitle => 'Google 계정에 연결하면 다른 기기에서도 쓸 수 있어요.';
 
   @override
   String get signOut => '로그아웃';
@@ -48,38 +39,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get syncedToCloud => 'Google 계정에 동기화 중';
 
   @override
-  String get syncedSubtitle => '여러 기기에서 같은 일정을 볼 수 있어요.';
+  String get syncedSubtitle => '로그인한 모든 기기에서 같은 할 일을 봐요.';
 
   @override
   String get deviceOnly => '이 기기에만 저장';
 
   @override
-  String get deviceOnlySubtitle => '로그인하지 않아도 일정 추가/편집이 가능합니다.';
-
-  @override
   String get notifications => '알림';
 
   @override
-  String get allDayReminderTime => '종일 일정 알림 시각';
+  String get allDayReminderTime => '시각 없는 일의 알림';
 
   @override
-  String get allDayReminderTimeSubtitle => '시간이 지정되지 않은 일정의 알림이 발송될 시각';
+  String get allDayReminderTimeSubtitle => '알림을 켠 일 가운데 시각이 없는 것은 이때 울려요.';
 
   @override
-  String get calendarSync => 'Google Calendar 동기화';
+  String get calendarSync => 'Google Calendar로 내보내기';
 
   @override
   String get calendarSyncSubtitle =>
-      '할 일을 Google Calendar에 BrioDo 캘린더로 양방향 동기화';
+      '추가하거나 고친 일을 BrioDo 캘린더에 넣어요. 캘린더에서 고친 내용은 앱으로 가져오지 않아요.';
 
   @override
-  String get calendarNoTimePolicy => '시간 없는 일정';
-
-  @override
-  String get calendarNoTimeAllday => '종일 일정으로 동기화';
-
-  @override
-  String get calendarNoTimeSkip => '동기화 안 함';
+  String get calendarNoTimeAllday => '시각 없는 일도 종일 일정으로 내보내기';
 
   @override
   String get language => '언어';
@@ -88,48 +70,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get languageSystem => '시스템 기본';
 
   @override
-  String get languageKorean => '한국어';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageJapanese => '日本語';
-
-  @override
-  String get languageChinese => '中文';
-
-  @override
-  String get noTodosToday => '오늘 할 일이 없어요\n+ 버튼으로 추가하세요';
-
-  @override
-  String get noTodosOnDate => '이 날짜에 할 일이 없어요';
-
-  @override
-  String errorPrefix(String detail) {
-    return '오류: $detail';
-  }
-
-  @override
   String get addTodo => '할 일 추가';
 
   @override
   String get editTodo => '할 일 편집';
 
   @override
-  String get fieldText => '내용';
-
-  @override
-  String get fieldTextHint => '예: 운동 30분';
-
-  @override
-  String get fieldNote => '메모 (선택)';
-
-  @override
-  String get fieldAllDay => '종일';
-
-  @override
-  String get fieldClearTime => '시간 지우기';
+  String get fieldNote => '메모';
 
   @override
   String get fieldPriority => '우선순위';
@@ -138,13 +85,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fieldReminder => '알림';
 
   @override
-  String get fieldTags => '태그 (쉼표 구분)';
-
-  @override
-  String get fieldTagsHint => '예: 운동, 건강';
-
-  @override
-  String get noTimeNoReminderHint => '시간 미지정 시 일정 시각이 없어 알림이 예약되지 않을 수 있어요.';
+  String get fieldTags => '태그';
 
   @override
   String get priorityLow => '낮음';
@@ -174,13 +115,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reminder1hour => '1시간 전';
 
   @override
-  String get fieldSubtasks => '하위 작업';
-
-  @override
   String get addSubtask => '하위 작업 추가';
-
-  @override
-  String get subtaskHint => '내용 입력 후 Enter';
 
   @override
   String get fieldRecurrence => '반복';
@@ -198,48 +133,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recurrenceMonthly => '매월';
 
   @override
-  String get recurrenceEnd => '반복 종료일';
+  String get recurrenceEndNone => '끝나는 날 없음';
 
   @override
-  String get recurrenceEndNone => '무기한';
+  String get searchHint => '내용, 메모, 태그 검색';
 
   @override
-  String subtaskProgress(int done, int total) {
-    return '$done/$total';
+  String searchEmpty(String query) {
+    return '‘$query’에 맞는 일이 없어요';
   }
-
-  @override
-  String get search => '검색';
-
-  @override
-  String get searchHint => '내용, 메모, 태그';
-
-  @override
-  String get searchEmpty => '결과가 없어요';
-
-  @override
-  String get allView => '전체 보기';
-
-  @override
-  String get lists => '태그별';
-
-  @override
-  String get stats => '통계';
 
   @override
   String get filterAll => '전체';
 
   @override
-  String get filterMonth => '이번 달';
-
-  @override
-  String get filterWeek => '이번 주';
-
-  @override
-  String get noTodos => '할 일이 없어요';
-
-  @override
-  String get noTags => '태그가 없어요';
+  String get noTodos => '남은 일이 없어요';
 
   @override
   String todosCount(int count) {
@@ -247,57 +155,15 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get statsThisWeek => '이번 주';
-
-  @override
-  String get statsThisMonth => '이번 달';
-
-  @override
   String get statsStreak => '연속';
 
   @override
-  String get statsTotal => '전체 완료';
-
-  @override
-  String get statsContribution => '최근 활동';
-
-  @override
-  String get statsCompleted => '완료';
+  String get statsTotal => '모두';
 
   @override
   String streakDays(int days) {
     return '$days일';
   }
-
-  @override
-  String get onboardTitle1 => 'BrioDo에 오신 걸 환영해요';
-
-  @override
-  String get onboardBody1 => '캘린더 위에 그대로 펼쳐지는, 가볍고 빠른 할 일 앱.';
-
-  @override
-  String get onboardTitle2 => '캘린더가 곧 목록';
-
-  @override
-  String get onboardBody2 => '월/주 보기에서 일정 옆 dot 한 번에 흐름을 확인하세요.';
-
-  @override
-  String get onboardTitle3 => '원할 때만 동기화';
-
-  @override
-  String get onboardBody3 => '로그인 없이도 OK. 나중에 Google 로그인하면 다른 기기와 자동으로 이어집니다.';
-
-  @override
-  String get onboardTitle4 => '알림과 통계';
-
-  @override
-  String get onboardBody4 => '마감 알림, 연속일, 업적 — 꾸준한 사람을 위한 도구를 곁들였어요.';
-
-  @override
-  String get onboardSkip => '건너뛰기';
-
-  @override
-  String get onboardNext => '다음';
 
   @override
   String get onboardStart => '시작하기';
@@ -330,64 +196,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fontSizeXLarge => '더 크게';
 
   @override
-  String get defaultView => '기본 화면';
+  String get statusBarOngoing => '오늘 남은 일을 알림창에 띄우기';
 
   @override
-  String get viewDate => '캘린더';
+  String get statusBarOngoingSubtitle => '남은 수와 가장 먼저 할 일을 소리 없이 보여 줘요.';
 
   @override
-  String get viewAll => '전체';
-
-  @override
-  String get viewLists => '태그';
-
-  @override
-  String get completeMode => '완료 처리';
-
-  @override
-  String get completeToggle => '상태 전환';
-
-  @override
-  String get completeDelete => '즉시 삭제';
-
-  @override
-  String get statusBarOngoing => '상태바 상주 알림';
-
-  @override
-  String get statusBarOngoingSubtitle => '오늘 할 일 개수를 상태바에 계속 표시';
-
-  @override
-  String get achievements => '업적';
+  String get achievements => '배지';
 
   @override
   String get actionCancel => '취소';
 
   @override
-  String get actionAdd => '추가';
-
-  @override
-  String get actionSave => '저장';
-
-  @override
-  String get migrateDialogTitle => '기기 일정을 옮길까요?';
+  String get migrateDialogTitle => '이 기기의 할 일을 옮길까요?';
 
   @override
   String migrateDialogBody(int count) {
-    return '현재 기기에 저장된 일정 $count개가 있어요.\nGoogle 계정으로 옮기면 다른 기기에서도 같은 일정을 볼 수 있습니다.';
+    return '이 기기에 할 일 $count개가 있어요. 계정으로 옮기면 다른 기기에서도 볼 수 있어요.';
   }
 
   @override
-  String get migrateDeclineButton => '아니요, 그냥 로그인';
+  String get migrateDeclineButton => '옮기지 않고 로그인';
 
   @override
   String get migrateAcceptButton => '옮기기';
 
   @override
-  String get snackLoginSuccess => '로그인됐어요.';
+  String get snackLoginSuccess => '로그인했어요';
 
   @override
   String snackLoginMigrated(int count) {
-    return '로그인됐어요. 일정 $count개를 Google 계정으로 옮겼습니다.';
+    return '로그인하고 할 일 $count개를 옮겼어요';
   }
 
   @override
@@ -396,7 +235,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get snackLogoutSuccess => '로그아웃됐어요. 다시 로컬 저장으로 돌아갑니다.';
+  String get snackLogoutSuccess => '로그아웃했어요. 이제 이 기기에 저장해요.';
 
   @override
   String snackLogoutFailed(String detail) {
@@ -451,11 +290,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get modelHardwareWarning =>
       '기기 성능에 따라 해석에 몇 초가 걸릴 수 있어요. 모델이 실패하면 기본 규칙으로 대신해요.';
-
-  @override
-  String smartParsingError(String detail) {
-    return '스마트 분석 오류: $detail';
-  }
 
   @override
   String get aiIntro => '입력한 문장을 기기 안의 AI 모델이 해석해요. 내용은 기기 밖으로 나가지 않아요.';
@@ -552,4 +386,374 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiTestTagsLabel => '태그';
+
+  @override
+  String get tabPlan => '달력';
+
+  @override
+  String get tabLibrary => '모음';
+
+  @override
+  String get tabRecord => '기록';
+
+  @override
+  String get tomorrow => '내일';
+
+  @override
+  String get yesterday => '어제';
+
+  @override
+  String get now => '지금';
+
+  @override
+  String get goToday => '오늘로';
+
+  @override
+  String get time => '시각';
+
+  @override
+  String get noTime => '시각 없음';
+
+  @override
+  String get clear => '지우기';
+
+  @override
+  String get close => '닫기';
+
+  @override
+  String get delete => '삭제';
+
+  @override
+  String get save => '저장';
+
+  @override
+  String get undo => '실행 취소';
+
+  @override
+  String get retry => '다시 시도';
+
+  @override
+  String get show => '보기';
+
+  @override
+  String get hide => '접기';
+
+  @override
+  String get showAll => '모두 보기';
+
+  @override
+  String get discard => '버리기';
+
+  @override
+  String get discardTitle => '적던 내용을 버릴까요?';
+
+  @override
+  String get keepWriting => '계속 쓰기';
+
+  @override
+  String get composeHint => '내일 3시 치과';
+
+  @override
+  String addAt(String when) {
+    return '$when에 추가';
+  }
+
+  @override
+  String addedNote(String when) {
+    return '$when에 추가했어요';
+  }
+
+  @override
+  String doneNote(String title) {
+    return '끝냄: $title';
+  }
+
+  @override
+  String get deletedNote => '삭제했어요';
+
+  @override
+  String movedNote(String when) {
+    return '$when 할 일로 옮겼어요';
+  }
+
+  @override
+  String get markDone => '끝냄';
+
+  @override
+  String get markOpen => '다시 하기';
+
+  @override
+  String get moveToday => '오늘로';
+
+  @override
+  String get moveTomorrow => '내일로 옮기기';
+
+  @override
+  String get anytime => '아무 때나';
+
+  @override
+  String get byTime => '시각 순';
+
+  @override
+  String doneCount(int count) {
+    return '끝낸 일 $count';
+  }
+
+  @override
+  String leftCount(int count) {
+    return '$count개 남음';
+  }
+
+  @override
+  String allDone(int count) {
+    return '$count개 모두 끝냄';
+  }
+
+  @override
+  String get nothingPlanned => '적어 둔 일 없음';
+
+  @override
+  String get dayEmptyToday => '오늘은 할 일이 없어요';
+
+  @override
+  String get dayEmpty => '이날은 할 일이 없어요';
+
+  @override
+  String get dayEmptyBody => '눈금자의 빈 곳을 누르면 그 시각으로 적을 수 있어요.';
+
+  @override
+  String overdueCount(int count) {
+    return '지난 날에 남은 일 $count개';
+  }
+
+  @override
+  String overdueMoved(int count) {
+    return '$count개를 오늘로 옮겼어요';
+  }
+
+  @override
+  String rulerLabel(int count) {
+    return '하루 눈금자, 시각이 정해진 일 $count개';
+  }
+
+  @override
+  String get rulerHint => '눈금자를 끌어 시각을 정하세요. 위의 시각을 누르면 직접 입력해요.';
+
+  @override
+  String get rulerHintBusy => '점은 그날 이미 있는 일이에요. 눈금자를 끌어 시각을 정하세요.';
+
+  @override
+  String get loadFailed => '할 일을 불러오지 못했어요';
+
+  @override
+  String get loadFailedBody => '인터넷 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get saveFailed => '변경한 내용이 계정에 저장되지 않았어요';
+
+  @override
+  String get thisWeekend => '이번 주말';
+
+  @override
+  String get nextMonday => '다음 주 월요일';
+
+  @override
+  String get previousMonth => '이전 달';
+
+  @override
+  String get nextMonth => '다음 달';
+
+  @override
+  String get noteAndSteps => '메모·하위 작업';
+
+  @override
+  String get tagHint => '태그 입력';
+
+  @override
+  String tagLimit(int count) {
+    return '태그는 $count개까지 붙일 수 있어요';
+  }
+
+  @override
+  String get recurrenceWeekdays => '평일마다';
+
+  @override
+  String get recurrenceYearly => '매년';
+
+  @override
+  String recurrenceUntil(String when) {
+    return '$when까지';
+  }
+
+  @override
+  String get reminder1day => '하루 전';
+
+  @override
+  String reminderMinutes(int count) {
+    return '$count분 전';
+  }
+
+  @override
+  String reminderOnDay(String time) {
+    return '그날 $time';
+  }
+
+  @override
+  String get reminderBlocked => '알림이 꺼져 있어요. 기기 설정에서 BrioDo 알림을 켜세요.';
+
+  @override
+  String channelReminder(String label) {
+    return '알림 · $label';
+  }
+
+  @override
+  String get filterOpen => '남은 일';
+
+  @override
+  String get filterDone => '끝낸 일';
+
+  @override
+  String get noDone => '아직 끝낸 일이 없어요';
+
+  @override
+  String get noRepeating => '반복하는 일이 없어요';
+
+  @override
+  String get recordThisWeek => '이번 주에 끝낸 일';
+
+  @override
+  String get sameAsLastWeek => '지난주 이맘때와 같음';
+
+  @override
+  String moreThanLastWeek(int count) {
+    return '지난주 이맘때보다 $count개 많음';
+  }
+
+  @override
+  String lessThanLastWeek(int count) {
+    return '지난주 이맘때보다 $count개 적음';
+  }
+
+  @override
+  String get statsBest => '가장 긴 연속';
+
+  @override
+  String get recentWeeks => '최근 활동';
+
+  @override
+  String heatLabel(int weeks, int count) {
+    return '최근 $weeks주 동안 $count개 끝냄';
+  }
+
+  @override
+  String get doneHours => '끝낸 시간대';
+
+  @override
+  String peakHour(String range, int count) {
+    return '$range에 가장 많이 끝냄 ($count개)';
+  }
+
+  @override
+  String get recordEmpty => '아직 기록이 없어요';
+
+  @override
+  String get recordEmptyBody => '할 일을 끝내면 날짜와 시간대별로 여기에 쌓여요.';
+
+  @override
+  String get badgeEarned => '받은 배지';
+
+  @override
+  String get badgeLocked => '아직 받지 않은 배지';
+
+  @override
+  String badgeNew(String name) {
+    return '새 배지: $name';
+  }
+
+  @override
+  String get look => '화면';
+
+  @override
+  String get tasks => '할 일';
+
+  @override
+  String get fieldColor => '색';
+
+  @override
+  String get colorMint => '민트';
+
+  @override
+  String get colorSky => '하늘';
+
+  @override
+  String get colorIris => '아이리스';
+
+  @override
+  String get colorPeach => '복숭아';
+
+  @override
+  String get colorStone => '돌';
+
+  @override
+  String get completeDeletes => '끝내면 바로 삭제';
+
+  @override
+  String get completeDeletesBody => '켜면 끝낸 일이 목록과 기록에 남지 않아요.';
+
+  @override
+  String get calendarDenied => '캘린더 권한을 받지 못해 켜지 못했어요';
+
+  @override
+  String calendarFailed(String detail) {
+    return '캘린더를 연결하지 못했어요: $detail';
+  }
+
+  @override
+  String get calendarLastFailed => '마지막 내보내기가 실패했어요. 껐다가 다시 켜면 다시 연결해요.';
+
+  @override
+  String get importFailed => '로그인했지만 기기의 할 일은 옮기지 못했어요. 로그아웃하면 그대로 남아 있어요.';
+
+  @override
+  String get accountData => '데이터';
+
+  @override
+  String get deleteAccountTitle => '계정과 데이터 삭제';
+
+  @override
+  String get deleteAccountBody => '계정에 저장된 할 일을 모두 지우고 계정을 없애요. 되돌릴 수 없어요.';
+
+  @override
+  String get deleteAccountConfirm => '모두 삭제';
+
+  @override
+  String get deleteAccountDone => '계정과 데이터를 삭제했어요';
+
+  @override
+  String deleteAccountFailed(String detail) {
+    return '삭제하지 못했어요: $detail';
+  }
+
+  @override
+  String get licenses => '오픈소스 라이선스';
+
+  @override
+  String get onboardExample => '금요일 저녁 7시 가족 식사';
+
+  @override
+  String get onboardTitle => '적으면 제시각에 놓여요';
+
+  @override
+  String get onboardBody =>
+      '날짜와 시각을 문장에 섞어 쓰세요. 로그인하지 않아도 쓸 수 있고, 할 일은 이 기기에 저장돼요.';
+
+  @override
+  String nextUp(String time, String title) {
+    return '다음 $time $title';
+  }
+
+  @override
+  String badgesNew(int count) {
+    return '새 배지 $count개';
+  }
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launch_background">#1C4333</color>
+    <color name="widget_background">#1C4333</color>
+    <color name="widget_ink">#A5E6C6</color>
+    <color name="widget_ink_dim">#CCA5E6C6</color>
+    <color name="widget_button">#A5E6C6</color>
+    <color name="widget_on_button">#0F2A20</color>
+</resources>

@@ -102,12 +102,6 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
-  /// No description provided for @appTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'BrioDo'**
-  String get appTitle;
-
   /// No description provided for @today.
   ///
   /// In ko, this message translates to:
@@ -126,22 +120,10 @@ abstract class AppLocalizations {
   /// **'계정'**
   String get account;
 
-  /// No description provided for @storage.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장 방식'**
-  String get storage;
-
-  /// No description provided for @notSignedIn.
-  ///
-  /// In ko, this message translates to:
-  /// **'로그인 안 됨'**
-  String get notSignedIn;
-
   /// No description provided for @notSignedInSubtitle.
   ///
   /// In ko, this message translates to:
-  /// **'일정은 이 기기에만 저장됩니다. Google 로그인 시 동기화 가능.'**
+  /// **'로그인하면 다른 기기에서도 같은 할 일을 볼 수 있어요.'**
   String get notSignedInSubtitle;
 
   /// No description provided for @signInWithGoogle.
@@ -159,13 +141,13 @@ abstract class AppLocalizations {
   /// No description provided for @anonymousAccount.
   ///
   /// In ko, this message translates to:
-  /// **'익명 계정 (v1.1.17 이전 사용자)'**
+  /// **'이름 없는 계정'**
   String get anonymousAccount;
 
   /// No description provided for @anonymousSubtitle.
   ///
   /// In ko, this message translates to:
-  /// **'Google 계정으로 연결하면 다른 기기에서도 사용할 수 있어요.'**
+  /// **'Google 계정에 연결하면 다른 기기에서도 쓸 수 있어요.'**
   String get anonymousSubtitle;
 
   /// No description provided for @signOut.
@@ -183,7 +165,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncedSubtitle.
   ///
   /// In ko, this message translates to:
-  /// **'여러 기기에서 같은 일정을 볼 수 있어요.'**
+  /// **'로그인한 모든 기기에서 같은 할 일을 봐요.'**
   String get syncedSubtitle;
 
   /// No description provided for @deviceOnly.
@@ -191,12 +173,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이 기기에만 저장'**
   String get deviceOnly;
-
-  /// No description provided for @deviceOnlySubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'로그인하지 않아도 일정 추가/편집이 가능합니다.'**
-  String get deviceOnlySubtitle;
 
   /// No description provided for @notifications.
   ///
@@ -207,44 +183,32 @@ abstract class AppLocalizations {
   /// No description provided for @allDayReminderTime.
   ///
   /// In ko, this message translates to:
-  /// **'종일 일정 알림 시각'**
+  /// **'시각 없는 일의 알림'**
   String get allDayReminderTime;
 
   /// No description provided for @allDayReminderTimeSubtitle.
   ///
   /// In ko, this message translates to:
-  /// **'시간이 지정되지 않은 일정의 알림이 발송될 시각'**
+  /// **'알림을 켠 일 가운데 시각이 없는 것은 이때 울려요.'**
   String get allDayReminderTimeSubtitle;
 
   /// No description provided for @calendarSync.
   ///
   /// In ko, this message translates to:
-  /// **'Google Calendar 동기화'**
+  /// **'Google Calendar로 내보내기'**
   String get calendarSync;
 
   /// No description provided for @calendarSyncSubtitle.
   ///
   /// In ko, this message translates to:
-  /// **'할 일을 Google Calendar에 BrioDo 캘린더로 양방향 동기화'**
+  /// **'추가하거나 고친 일을 BrioDo 캘린더에 넣어요. 캘린더에서 고친 내용은 앱으로 가져오지 않아요.'**
   String get calendarSyncSubtitle;
-
-  /// No description provided for @calendarNoTimePolicy.
-  ///
-  /// In ko, this message translates to:
-  /// **'시간 없는 일정'**
-  String get calendarNoTimePolicy;
 
   /// No description provided for @calendarNoTimeAllday.
   ///
   /// In ko, this message translates to:
-  /// **'종일 일정으로 동기화'**
+  /// **'시각 없는 일도 종일 일정으로 내보내기'**
   String get calendarNoTimeAllday;
-
-  /// No description provided for @calendarNoTimeSkip.
-  ///
-  /// In ko, this message translates to:
-  /// **'동기화 안 함'**
-  String get calendarNoTimeSkip;
 
   /// No description provided for @language.
   ///
@@ -258,48 +222,6 @@ abstract class AppLocalizations {
   /// **'시스템 기본'**
   String get languageSystem;
 
-  /// No description provided for @languageKorean.
-  ///
-  /// In ko, this message translates to:
-  /// **'한국어'**
-  String get languageKorean;
-
-  /// No description provided for @languageEnglish.
-  ///
-  /// In ko, this message translates to:
-  /// **'English'**
-  String get languageEnglish;
-
-  /// No description provided for @languageJapanese.
-  ///
-  /// In ko, this message translates to:
-  /// **'日本語'**
-  String get languageJapanese;
-
-  /// No description provided for @languageChinese.
-  ///
-  /// In ko, this message translates to:
-  /// **'中文'**
-  String get languageChinese;
-
-  /// No description provided for @noTodosToday.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘 할 일이 없어요\n+ 버튼으로 추가하세요'**
-  String get noTodosToday;
-
-  /// No description provided for @noTodosOnDate.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 날짜에 할 일이 없어요'**
-  String get noTodosOnDate;
-
-  /// No description provided for @errorPrefix.
-  ///
-  /// In ko, this message translates to:
-  /// **'오류: {detail}'**
-  String errorPrefix(String detail);
-
   /// No description provided for @addTodo.
   ///
   /// In ko, this message translates to:
@@ -312,35 +234,11 @@ abstract class AppLocalizations {
   /// **'할 일 편집'**
   String get editTodo;
 
-  /// No description provided for @fieldText.
-  ///
-  /// In ko, this message translates to:
-  /// **'내용'**
-  String get fieldText;
-
-  /// No description provided for @fieldTextHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'예: 운동 30분'**
-  String get fieldTextHint;
-
   /// No description provided for @fieldNote.
   ///
   /// In ko, this message translates to:
-  /// **'메모 (선택)'**
+  /// **'메모'**
   String get fieldNote;
-
-  /// No description provided for @fieldAllDay.
-  ///
-  /// In ko, this message translates to:
-  /// **'종일'**
-  String get fieldAllDay;
-
-  /// No description provided for @fieldClearTime.
-  ///
-  /// In ko, this message translates to:
-  /// **'시간 지우기'**
-  String get fieldClearTime;
 
   /// No description provided for @fieldPriority.
   ///
@@ -357,20 +255,8 @@ abstract class AppLocalizations {
   /// No description provided for @fieldTags.
   ///
   /// In ko, this message translates to:
-  /// **'태그 (쉼표 구분)'**
+  /// **'태그'**
   String get fieldTags;
-
-  /// No description provided for @fieldTagsHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'예: 운동, 건강'**
-  String get fieldTagsHint;
-
-  /// No description provided for @noTimeNoReminderHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'시간 미지정 시 일정 시각이 없어 알림이 예약되지 않을 수 있어요.'**
-  String get noTimeNoReminderHint;
 
   /// No description provided for @priorityLow.
   ///
@@ -426,23 +312,11 @@ abstract class AppLocalizations {
   /// **'1시간 전'**
   String get reminder1hour;
 
-  /// No description provided for @fieldSubtasks.
-  ///
-  /// In ko, this message translates to:
-  /// **'하위 작업'**
-  String get fieldSubtasks;
-
   /// No description provided for @addSubtask.
   ///
   /// In ko, this message translates to:
   /// **'하위 작업 추가'**
   String get addSubtask;
-
-  /// No description provided for @subtaskHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'내용 입력 후 Enter'**
-  String get subtaskHint;
 
   /// No description provided for @fieldRecurrence.
   ///
@@ -474,59 +348,23 @@ abstract class AppLocalizations {
   /// **'매월'**
   String get recurrenceMonthly;
 
-  /// No description provided for @recurrenceEnd.
-  ///
-  /// In ko, this message translates to:
-  /// **'반복 종료일'**
-  String get recurrenceEnd;
-
   /// No description provided for @recurrenceEndNone.
   ///
   /// In ko, this message translates to:
-  /// **'무기한'**
+  /// **'끝나는 날 없음'**
   String get recurrenceEndNone;
-
-  /// No description provided for @subtaskProgress.
-  ///
-  /// In ko, this message translates to:
-  /// **'{done}/{total}'**
-  String subtaskProgress(int done, int total);
-
-  /// No description provided for @search.
-  ///
-  /// In ko, this message translates to:
-  /// **'검색'**
-  String get search;
 
   /// No description provided for @searchHint.
   ///
   /// In ko, this message translates to:
-  /// **'내용, 메모, 태그'**
+  /// **'내용, 메모, 태그 검색'**
   String get searchHint;
 
   /// No description provided for @searchEmpty.
   ///
   /// In ko, this message translates to:
-  /// **'결과가 없어요'**
-  String get searchEmpty;
-
-  /// No description provided for @allView.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체 보기'**
-  String get allView;
-
-  /// No description provided for @lists.
-  ///
-  /// In ko, this message translates to:
-  /// **'태그별'**
-  String get lists;
-
-  /// No description provided for @stats.
-  ///
-  /// In ko, this message translates to:
-  /// **'통계'**
-  String get stats;
+  /// **'‘{query}’에 맞는 일이 없어요'**
+  String searchEmpty(String query);
 
   /// No description provided for @filterAll.
   ///
@@ -534,47 +372,17 @@ abstract class AppLocalizations {
   /// **'전체'**
   String get filterAll;
 
-  /// No description provided for @filterMonth.
-  ///
-  /// In ko, this message translates to:
-  /// **'이번 달'**
-  String get filterMonth;
-
-  /// No description provided for @filterWeek.
-  ///
-  /// In ko, this message translates to:
-  /// **'이번 주'**
-  String get filterWeek;
-
   /// No description provided for @noTodos.
   ///
   /// In ko, this message translates to:
-  /// **'할 일이 없어요'**
+  /// **'남은 일이 없어요'**
   String get noTodos;
-
-  /// No description provided for @noTags.
-  ///
-  /// In ko, this message translates to:
-  /// **'태그가 없어요'**
-  String get noTags;
 
   /// No description provided for @todosCount.
   ///
   /// In ko, this message translates to:
   /// **'{count}개'**
   String todosCount(int count);
-
-  /// No description provided for @statsThisWeek.
-  ///
-  /// In ko, this message translates to:
-  /// **'이번 주'**
-  String get statsThisWeek;
-
-  /// No description provided for @statsThisMonth.
-  ///
-  /// In ko, this message translates to:
-  /// **'이번 달'**
-  String get statsThisMonth;
 
   /// No description provided for @statsStreak.
   ///
@@ -585,86 +393,14 @@ abstract class AppLocalizations {
   /// No description provided for @statsTotal.
   ///
   /// In ko, this message translates to:
-  /// **'전체 완료'**
+  /// **'모두'**
   String get statsTotal;
-
-  /// No description provided for @statsContribution.
-  ///
-  /// In ko, this message translates to:
-  /// **'최근 활동'**
-  String get statsContribution;
-
-  /// No description provided for @statsCompleted.
-  ///
-  /// In ko, this message translates to:
-  /// **'완료'**
-  String get statsCompleted;
 
   /// No description provided for @streakDays.
   ///
   /// In ko, this message translates to:
   /// **'{days}일'**
   String streakDays(int days);
-
-  /// No description provided for @onboardTitle1.
-  ///
-  /// In ko, this message translates to:
-  /// **'BrioDo에 오신 걸 환영해요'**
-  String get onboardTitle1;
-
-  /// No description provided for @onboardBody1.
-  ///
-  /// In ko, this message translates to:
-  /// **'캘린더 위에 그대로 펼쳐지는, 가볍고 빠른 할 일 앱.'**
-  String get onboardBody1;
-
-  /// No description provided for @onboardTitle2.
-  ///
-  /// In ko, this message translates to:
-  /// **'캘린더가 곧 목록'**
-  String get onboardTitle2;
-
-  /// No description provided for @onboardBody2.
-  ///
-  /// In ko, this message translates to:
-  /// **'월/주 보기에서 일정 옆 dot 한 번에 흐름을 확인하세요.'**
-  String get onboardBody2;
-
-  /// No description provided for @onboardTitle3.
-  ///
-  /// In ko, this message translates to:
-  /// **'원할 때만 동기화'**
-  String get onboardTitle3;
-
-  /// No description provided for @onboardBody3.
-  ///
-  /// In ko, this message translates to:
-  /// **'로그인 없이도 OK. 나중에 Google 로그인하면 다른 기기와 자동으로 이어집니다.'**
-  String get onboardBody3;
-
-  /// No description provided for @onboardTitle4.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림과 통계'**
-  String get onboardTitle4;
-
-  /// No description provided for @onboardBody4.
-  ///
-  /// In ko, this message translates to:
-  /// **'마감 알림, 연속일, 업적 — 꾸준한 사람을 위한 도구를 곁들였어요.'**
-  String get onboardBody4;
-
-  /// No description provided for @onboardSkip.
-  ///
-  /// In ko, this message translates to:
-  /// **'건너뛰기'**
-  String get onboardSkip;
-
-  /// No description provided for @onboardNext.
-  ///
-  /// In ko, this message translates to:
-  /// **'다음'**
-  String get onboardNext;
 
   /// No description provided for @onboardStart.
   ///
@@ -726,64 +462,22 @@ abstract class AppLocalizations {
   /// **'더 크게'**
   String get fontSizeXLarge;
 
-  /// No description provided for @defaultView.
-  ///
-  /// In ko, this message translates to:
-  /// **'기본 화면'**
-  String get defaultView;
-
-  /// No description provided for @viewDate.
-  ///
-  /// In ko, this message translates to:
-  /// **'캘린더'**
-  String get viewDate;
-
-  /// No description provided for @viewAll.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체'**
-  String get viewAll;
-
-  /// No description provided for @viewLists.
-  ///
-  /// In ko, this message translates to:
-  /// **'태그'**
-  String get viewLists;
-
-  /// No description provided for @completeMode.
-  ///
-  /// In ko, this message translates to:
-  /// **'완료 처리'**
-  String get completeMode;
-
-  /// No description provided for @completeToggle.
-  ///
-  /// In ko, this message translates to:
-  /// **'상태 전환'**
-  String get completeToggle;
-
-  /// No description provided for @completeDelete.
-  ///
-  /// In ko, this message translates to:
-  /// **'즉시 삭제'**
-  String get completeDelete;
-
   /// No description provided for @statusBarOngoing.
   ///
   /// In ko, this message translates to:
-  /// **'상태바 상주 알림'**
+  /// **'오늘 남은 일을 알림창에 띄우기'**
   String get statusBarOngoing;
 
   /// No description provided for @statusBarOngoingSubtitle.
   ///
   /// In ko, this message translates to:
-  /// **'오늘 할 일 개수를 상태바에 계속 표시'**
+  /// **'남은 수와 가장 먼저 할 일을 소리 없이 보여 줘요.'**
   String get statusBarOngoingSubtitle;
 
   /// No description provided for @achievements.
   ///
   /// In ko, this message translates to:
-  /// **'업적'**
+  /// **'배지'**
   String get achievements;
 
   /// No description provided for @actionCancel.
@@ -792,34 +486,22 @@ abstract class AppLocalizations {
   /// **'취소'**
   String get actionCancel;
 
-  /// No description provided for @actionAdd.
-  ///
-  /// In ko, this message translates to:
-  /// **'추가'**
-  String get actionAdd;
-
-  /// No description provided for @actionSave.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장'**
-  String get actionSave;
-
   /// No description provided for @migrateDialogTitle.
   ///
   /// In ko, this message translates to:
-  /// **'기기 일정을 옮길까요?'**
+  /// **'이 기기의 할 일을 옮길까요?'**
   String get migrateDialogTitle;
 
   /// No description provided for @migrateDialogBody.
   ///
   /// In ko, this message translates to:
-  /// **'현재 기기에 저장된 일정 {count}개가 있어요.\nGoogle 계정으로 옮기면 다른 기기에서도 같은 일정을 볼 수 있습니다.'**
+  /// **'이 기기에 할 일 {count}개가 있어요. 계정으로 옮기면 다른 기기에서도 볼 수 있어요.'**
   String migrateDialogBody(int count);
 
   /// No description provided for @migrateDeclineButton.
   ///
   /// In ko, this message translates to:
-  /// **'아니요, 그냥 로그인'**
+  /// **'옮기지 않고 로그인'**
   String get migrateDeclineButton;
 
   /// No description provided for @migrateAcceptButton.
@@ -831,13 +513,13 @@ abstract class AppLocalizations {
   /// No description provided for @snackLoginSuccess.
   ///
   /// In ko, this message translates to:
-  /// **'로그인됐어요.'**
+  /// **'로그인했어요'**
   String get snackLoginSuccess;
 
   /// No description provided for @snackLoginMigrated.
   ///
   /// In ko, this message translates to:
-  /// **'로그인됐어요. 일정 {count}개를 Google 계정으로 옮겼습니다.'**
+  /// **'로그인하고 할 일 {count}개를 옮겼어요'**
   String snackLoginMigrated(int count);
 
   /// No description provided for @snackLoginFailed.
@@ -849,7 +531,7 @@ abstract class AppLocalizations {
   /// No description provided for @snackLogoutSuccess.
   ///
   /// In ko, this message translates to:
-  /// **'로그아웃됐어요. 다시 로컬 저장으로 돌아갑니다.'**
+  /// **'로그아웃했어요. 이제 이 기기에 저장해요.'**
   String get snackLogoutSuccess;
 
   /// No description provided for @snackLogoutFailed.
@@ -947,12 +629,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'기기 성능에 따라 해석에 몇 초가 걸릴 수 있어요. 모델이 실패하면 기본 규칙으로 대신해요.'**
   String get modelHardwareWarning;
-
-  /// No description provided for @smartParsingError.
-  ///
-  /// In ko, this message translates to:
-  /// **'스마트 분석 오류: {detail}'**
-  String smartParsingError(String detail);
 
   /// No description provided for @aiIntro.
   ///
@@ -1121,6 +797,648 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'태그'**
   String get aiTestTagsLabel;
+
+  /// No description provided for @tabPlan.
+  ///
+  /// In ko, this message translates to:
+  /// **'달력'**
+  String get tabPlan;
+
+  /// No description provided for @tabLibrary.
+  ///
+  /// In ko, this message translates to:
+  /// **'모음'**
+  String get tabLibrary;
+
+  /// No description provided for @tabRecord.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록'**
+  String get tabRecord;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In ko, this message translates to:
+  /// **'내일'**
+  String get tomorrow;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In ko, this message translates to:
+  /// **'어제'**
+  String get yesterday;
+
+  /// No description provided for @now.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금'**
+  String get now;
+
+  /// No description provided for @goToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘로'**
+  String get goToday;
+
+  /// No description provided for @time.
+  ///
+  /// In ko, this message translates to:
+  /// **'시각'**
+  String get time;
+
+  /// No description provided for @noTime.
+  ///
+  /// In ko, this message translates to:
+  /// **'시각 없음'**
+  String get noTime;
+
+  /// No description provided for @clear.
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get clear;
+
+  /// No description provided for @close.
+  ///
+  /// In ko, this message translates to:
+  /// **'닫기'**
+  String get close;
+
+  /// No description provided for @delete.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제'**
+  String get delete;
+
+  /// No description provided for @save.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장'**
+  String get save;
+
+  /// No description provided for @undo.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 취소'**
+  String get undo;
+
+  /// No description provided for @retry.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 시도'**
+  String get retry;
+
+  /// No description provided for @show.
+  ///
+  /// In ko, this message translates to:
+  /// **'보기'**
+  String get show;
+
+  /// No description provided for @hide.
+  ///
+  /// In ko, this message translates to:
+  /// **'접기'**
+  String get hide;
+
+  /// No description provided for @showAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 보기'**
+  String get showAll;
+
+  /// No description provided for @discard.
+  ///
+  /// In ko, this message translates to:
+  /// **'버리기'**
+  String get discard;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'적던 내용을 버릴까요?'**
+  String get discardTitle;
+
+  /// No description provided for @keepWriting.
+  ///
+  /// In ko, this message translates to:
+  /// **'계속 쓰기'**
+  String get keepWriting;
+
+  /// No description provided for @composeHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'내일 3시 치과'**
+  String get composeHint;
+
+  /// No description provided for @addAt.
+  ///
+  /// In ko, this message translates to:
+  /// **'{when}에 추가'**
+  String addAt(String when);
+
+  /// No description provided for @addedNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'{when}에 추가했어요'**
+  String addedNote(String when);
+
+  /// No description provided for @doneNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'끝냄: {title}'**
+  String doneNote(String title);
+
+  /// No description provided for @deletedNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제했어요'**
+  String get deletedNote;
+
+  /// No description provided for @movedNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'{when} 할 일로 옮겼어요'**
+  String movedNote(String when);
+
+  /// No description provided for @markDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'끝냄'**
+  String get markDone;
+
+  /// No description provided for @markOpen.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 하기'**
+  String get markOpen;
+
+  /// No description provided for @moveToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘로'**
+  String get moveToday;
+
+  /// No description provided for @moveTomorrow.
+  ///
+  /// In ko, this message translates to:
+  /// **'내일로 옮기기'**
+  String get moveTomorrow;
+
+  /// No description provided for @anytime.
+  ///
+  /// In ko, this message translates to:
+  /// **'아무 때나'**
+  String get anytime;
+
+  /// No description provided for @byTime.
+  ///
+  /// In ko, this message translates to:
+  /// **'시각 순'**
+  String get byTime;
+
+  /// No description provided for @doneCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'끝낸 일 {count}'**
+  String doneCount(int count);
+
+  /// No description provided for @leftCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 남음'**
+  String leftCount(int count);
+
+  /// No description provided for @allDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 모두 끝냄'**
+  String allDone(int count);
+
+  /// No description provided for @nothingPlanned.
+  ///
+  /// In ko, this message translates to:
+  /// **'적어 둔 일 없음'**
+  String get nothingPlanned;
+
+  /// No description provided for @dayEmptyToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 할 일이 없어요'**
+  String get dayEmptyToday;
+
+  /// No description provided for @dayEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'이날은 할 일이 없어요'**
+  String get dayEmpty;
+
+  /// No description provided for @dayEmptyBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈금자의 빈 곳을 누르면 그 시각으로 적을 수 있어요.'**
+  String get dayEmptyBody;
+
+  /// No description provided for @overdueCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 날에 남은 일 {count}개'**
+  String overdueCount(int count);
+
+  /// No description provided for @overdueMoved.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개를 오늘로 옮겼어요'**
+  String overdueMoved(int count);
+
+  /// No description provided for @rulerLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'하루 눈금자, 시각이 정해진 일 {count}개'**
+  String rulerLabel(int count);
+
+  /// No description provided for @rulerHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈금자를 끌어 시각을 정하세요. 위의 시각을 누르면 직접 입력해요.'**
+  String get rulerHint;
+
+  /// No description provided for @rulerHintBusy.
+  ///
+  /// In ko, this message translates to:
+  /// **'점은 그날 이미 있는 일이에요. 눈금자를 끌어 시각을 정하세요.'**
+  String get rulerHintBusy;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일을 불러오지 못했어요'**
+  String get loadFailed;
+
+  /// No description provided for @loadFailedBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'인터넷 연결을 확인하고 다시 시도하세요.'**
+  String get loadFailedBody;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'변경한 내용이 계정에 저장되지 않았어요'**
+  String get saveFailed;
+
+  /// No description provided for @thisWeekend.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주말'**
+  String get thisWeekend;
+
+  /// No description provided for @nextMonday.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 주 월요일'**
+  String get nextMonday;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In ko, this message translates to:
+  /// **'이전 달'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 달'**
+  String get nextMonth;
+
+  /// No description provided for @noteAndSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'메모·하위 작업'**
+  String get noteAndSteps;
+
+  /// No description provided for @tagHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그 입력'**
+  String get tagHint;
+
+  /// No description provided for @tagLimit.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그는 {count}개까지 붙일 수 있어요'**
+  String tagLimit(int count);
+
+  /// No description provided for @recurrenceWeekdays.
+  ///
+  /// In ko, this message translates to:
+  /// **'평일마다'**
+  String get recurrenceWeekdays;
+
+  /// No description provided for @recurrenceYearly.
+  ///
+  /// In ko, this message translates to:
+  /// **'매년'**
+  String get recurrenceYearly;
+
+  /// No description provided for @recurrenceUntil.
+  ///
+  /// In ko, this message translates to:
+  /// **'{when}까지'**
+  String recurrenceUntil(String when);
+
+  /// No description provided for @reminder1day.
+  ///
+  /// In ko, this message translates to:
+  /// **'하루 전'**
+  String get reminder1day;
+
+  /// No description provided for @reminderMinutes.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}분 전'**
+  String reminderMinutes(int count);
+
+  /// No description provided for @reminderOnDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'그날 {time}'**
+  String reminderOnDay(String time);
+
+  /// No description provided for @reminderBlocked.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림이 꺼져 있어요. 기기 설정에서 BrioDo 알림을 켜세요.'**
+  String get reminderBlocked;
+
+  /// No description provided for @channelReminder.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 · {label}'**
+  String channelReminder(String label);
+
+  /// No description provided for @filterOpen.
+  ///
+  /// In ko, this message translates to:
+  /// **'남은 일'**
+  String get filterOpen;
+
+  /// No description provided for @filterDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'끝낸 일'**
+  String get filterDone;
+
+  /// No description provided for @noDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 끝낸 일이 없어요'**
+  String get noDone;
+
+  /// No description provided for @noRepeating.
+  ///
+  /// In ko, this message translates to:
+  /// **'반복하는 일이 없어요'**
+  String get noRepeating;
+
+  /// No description provided for @recordThisWeek.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주에 끝낸 일'**
+  String get recordThisWeek;
+
+  /// No description provided for @sameAsLastWeek.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난주 이맘때와 같음'**
+  String get sameAsLastWeek;
+
+  /// No description provided for @moreThanLastWeek.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난주 이맘때보다 {count}개 많음'**
+  String moreThanLastWeek(int count);
+
+  /// No description provided for @lessThanLastWeek.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난주 이맘때보다 {count}개 적음'**
+  String lessThanLastWeek(int count);
+
+  /// No description provided for @statsBest.
+  ///
+  /// In ko, this message translates to:
+  /// **'가장 긴 연속'**
+  String get statsBest;
+
+  /// No description provided for @recentWeeks.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 활동'**
+  String get recentWeeks;
+
+  /// No description provided for @heatLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 {weeks}주 동안 {count}개 끝냄'**
+  String heatLabel(int weeks, int count);
+
+  /// No description provided for @doneHours.
+  ///
+  /// In ko, this message translates to:
+  /// **'끝낸 시간대'**
+  String get doneHours;
+
+  /// No description provided for @peakHour.
+  ///
+  /// In ko, this message translates to:
+  /// **'{range}에 가장 많이 끝냄 ({count}개)'**
+  String peakHour(String range, int count);
+
+  /// No description provided for @recordEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 기록이 없어요'**
+  String get recordEmpty;
+
+  /// No description provided for @recordEmptyBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일을 끝내면 날짜와 시간대별로 여기에 쌓여요.'**
+  String get recordEmptyBody;
+
+  /// No description provided for @badgeEarned.
+  ///
+  /// In ko, this message translates to:
+  /// **'받은 배지'**
+  String get badgeEarned;
+
+  /// No description provided for @badgeLocked.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 받지 않은 배지'**
+  String get badgeLocked;
+
+  /// No description provided for @badgeNew.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 배지: {name}'**
+  String badgeNew(String name);
+
+  /// No description provided for @look.
+  ///
+  /// In ko, this message translates to:
+  /// **'화면'**
+  String get look;
+
+  /// No description provided for @tasks.
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일'**
+  String get tasks;
+
+  /// No description provided for @fieldColor.
+  ///
+  /// In ko, this message translates to:
+  /// **'색'**
+  String get fieldColor;
+
+  /// No description provided for @colorMint.
+  ///
+  /// In ko, this message translates to:
+  /// **'민트'**
+  String get colorMint;
+
+  /// No description provided for @colorSky.
+  ///
+  /// In ko, this message translates to:
+  /// **'하늘'**
+  String get colorSky;
+
+  /// No description provided for @colorIris.
+  ///
+  /// In ko, this message translates to:
+  /// **'아이리스'**
+  String get colorIris;
+
+  /// No description provided for @colorPeach.
+  ///
+  /// In ko, this message translates to:
+  /// **'복숭아'**
+  String get colorPeach;
+
+  /// No description provided for @colorStone.
+  ///
+  /// In ko, this message translates to:
+  /// **'돌'**
+  String get colorStone;
+
+  /// No description provided for @completeDeletes.
+  ///
+  /// In ko, this message translates to:
+  /// **'끝내면 바로 삭제'**
+  String get completeDeletes;
+
+  /// No description provided for @completeDeletesBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜면 끝낸 일이 목록과 기록에 남지 않아요.'**
+  String get completeDeletesBody;
+
+  /// No description provided for @calendarDenied.
+  ///
+  /// In ko, this message translates to:
+  /// **'캘린더 권한을 받지 못해 켜지 못했어요'**
+  String get calendarDenied;
+
+  /// No description provided for @calendarFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'캘린더를 연결하지 못했어요: {detail}'**
+  String calendarFailed(String detail);
+
+  /// No description provided for @calendarLastFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 내보내기가 실패했어요. 껐다가 다시 켜면 다시 연결해요.'**
+  String get calendarLastFailed;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그인했지만 기기의 할 일은 옮기지 못했어요. 로그아웃하면 그대로 남아 있어요.'**
+  String get importFailed;
+
+  /// No description provided for @accountData.
+  ///
+  /// In ko, this message translates to:
+  /// **'데이터'**
+  String get accountData;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정과 데이터 삭제'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정에 저장된 할 일을 모두 지우고 계정을 없애요. 되돌릴 수 없어요.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 삭제'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정과 데이터를 삭제했어요'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제하지 못했어요: {detail}'**
+  String deleteAccountFailed(String detail);
+
+  /// No description provided for @licenses.
+  ///
+  /// In ko, this message translates to:
+  /// **'오픈소스 라이선스'**
+  String get licenses;
+
+  /// No description provided for @onboardExample.
+  ///
+  /// In ko, this message translates to:
+  /// **'금요일 저녁 7시 가족 식사'**
+  String get onboardExample;
+
+  /// No description provided for @onboardTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'적으면 제시각에 놓여요'**
+  String get onboardTitle;
+
+  /// No description provided for @onboardBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜와 시각을 문장에 섞어 쓰세요. 로그인하지 않아도 쓸 수 있고, 할 일은 이 기기에 저장돼요.'**
+  String get onboardBody;
+
+  /// No description provided for @nextUp.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 {time} {title}'**
+  String nextUp(String time, String title);
+
+  /// No description provided for @badgesNew.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 배지 {count}개'**
+  String badgesNew(int count);
 }
 
 class _AppLocalizationsDelegate

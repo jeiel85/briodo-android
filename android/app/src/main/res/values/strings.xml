@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">오늘 할 일 N개를 한 눈에</string>
+    <string name="widget_description">오늘 남은 할 일과 추가 버튼</string>
+    <string name="widget_add">할 일 추가</string>
 </resources>

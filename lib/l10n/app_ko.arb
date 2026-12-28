@@ -1,57 +1,31 @@
 {
   "@@locale": "ko",
-  "appTitle": "BrioDo",
   "today": "오늘",
   "settings": "설정",
   "account": "계정",
-  "storage": "저장 방식",
-  "notSignedIn": "로그인 안 됨",
-  "notSignedInSubtitle": "일정은 이 기기에만 저장됩니다. Google 로그인 시 동기화 가능.",
+  "notSignedInSubtitle": "로그인하면 다른 기기에서도 같은 할 일을 볼 수 있어요.",
   "signInWithGoogle": "Google 계정으로 로그인",
   "linkGoogle": "Google 계정 연결",
-  "anonymousAccount": "익명 계정 (v1.1.17 이전 사용자)",
-  "anonymousSubtitle": "Google 계정으로 연결하면 다른 기기에서도 사용할 수 있어요.",
+  "anonymousAccount": "이름 없는 계정",
+  "anonymousSubtitle": "Google 계정에 연결하면 다른 기기에서도 쓸 수 있어요.",
   "signOut": "로그아웃",
   "syncedToCloud": "Google 계정에 동기화 중",
-  "syncedSubtitle": "여러 기기에서 같은 일정을 볼 수 있어요.",
+  "syncedSubtitle": "로그인한 모든 기기에서 같은 할 일을 봐요.",
   "deviceOnly": "이 기기에만 저장",
-  "deviceOnlySubtitle": "로그인하지 않아도 일정 추가/편집이 가능합니다.",
   "notifications": "알림",
-  "allDayReminderTime": "종일 일정 알림 시각",
-  "allDayReminderTimeSubtitle": "시간이 지정되지 않은 일정의 알림이 발송될 시각",
-  "calendarSync": "Google Calendar 동기화",
-  "calendarSyncSubtitle": "할 일을 Google Calendar에 BrioDo 캘린더로 양방향 동기화",
-  "calendarNoTimePolicy": "시간 없는 일정",
-  "calendarNoTimeAllday": "종일 일정으로 동기화",
-  "calendarNoTimeSkip": "동기화 안 함",
+  "allDayReminderTime": "시각 없는 일의 알림",
+  "allDayReminderTimeSubtitle": "알림을 켠 일 가운데 시각이 없는 것은 이때 울려요.",
+  "calendarSync": "Google Calendar로 내보내기",
+  "calendarSyncSubtitle": "추가하거나 고친 일을 BrioDo 캘린더에 넣어요. 캘린더에서 고친 내용은 앱으로 가져오지 않아요.",
+  "calendarNoTimeAllday": "시각 없는 일도 종일 일정으로 내보내기",
   "language": "언어",
   "languageSystem": "시스템 기본",
-  "languageKorean": "한국어",
-  "languageEnglish": "English",
-  "languageJapanese": "日本語",
-  "languageChinese": "中文",
-  "noTodosToday": "오늘 할 일이 없어요\n+ 버튼으로 추가하세요",
-  "noTodosOnDate": "이 날짜에 할 일이 없어요",
-  "errorPrefix": "오류: {detail}",
-  "@errorPrefix": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "addTodo": "할 일 추가",
   "editTodo": "할 일 편집",
-  "fieldText": "내용",
-  "fieldTextHint": "예: 운동 30분",
-  "fieldNote": "메모 (선택)",
-  "fieldAllDay": "종일",
-  "fieldClearTime": "시간 지우기",
+  "fieldNote": "메모",
   "fieldPriority": "우선순위",
   "fieldReminder": "알림",
-  "fieldTags": "태그 (쉼표 구분)",
-  "fieldTagsHint": "예: 운동, 건강",
-  "noTimeNoReminderHint": "시간 미지정 시 일정 시각이 없어 알림이 예약되지 않을 수 있어요.",
+  "fieldTags": "태그",
   "priorityLow": "낮음",
   "priorityMedium": "보통",
   "priorityHigh": "높음",
@@ -61,38 +35,24 @@
   "reminder10min": "10분 전",
   "reminder30min": "30분 전",
   "reminder1hour": "1시간 전",
-  "fieldSubtasks": "하위 작업",
   "addSubtask": "하위 작업 추가",
-  "subtaskHint": "내용 입력 후 Enter",
   "fieldRecurrence": "반복",
   "recurrenceNone": "반복 안 함",
   "recurrenceDaily": "매일",
   "recurrenceWeekly": "매주",
   "recurrenceMonthly": "매월",
-  "recurrenceEnd": "반복 종료일",
-  "recurrenceEndNone": "무기한",
-  "subtaskProgress": "{done}/{total}",
-  "@subtaskProgress": {
+  "recurrenceEndNone": "끝나는 날 없음",
+  "searchHint": "내용, 메모, 태그 검색",
+  "searchEmpty": "‘{query}’에 맞는 일이 없어요",
+  "@searchEmpty": {
     "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
+      "query": {
+        "type": "String"
       }
     }
   },
-  "search": "검색",
-  "searchHint": "내용, 메모, 태그",
-  "searchEmpty": "결과가 없어요",
-  "allView": "전체 보기",
-  "lists": "태그별",
-  "stats": "통계",
   "filterAll": "전체",
-  "filterMonth": "이번 달",
-  "filterWeek": "이번 주",
-  "noTodos": "할 일이 없어요",
-  "noTags": "태그가 없어요",
+  "noTodos": "남은 일이 없어요",
   "todosCount": "{count}개",
   "@todosCount": {
     "placeholders": {
@@ -101,12 +61,8 @@
       }
     }
   },
-  "statsThisWeek": "이번 주",
-  "statsThisMonth": "이번 달",
   "statsStreak": "연속",
-  "statsTotal": "전체 완료",
-  "statsContribution": "최근 활동",
-  "statsCompleted": "완료",
+  "statsTotal": "모두",
   "streakDays": "{days}일",
   "@streakDays": {
     "placeholders": {
@@ -115,16 +71,6 @@
       }
     }
   },
-  "onboardTitle1": "BrioDo에 오신 걸 환영해요",
-  "onboardBody1": "캘린더 위에 그대로 펼쳐지는, 가볍고 빠른 할 일 앱.",
-  "onboardTitle2": "캘린더가 곧 목록",
-  "onboardBody2": "월/주 보기에서 일정 옆 dot 한 번에 흐름을 확인하세요.",
-  "onboardTitle3": "원할 때만 동기화",
-  "onboardBody3": "로그인 없이도 OK. 나중에 Google 로그인하면 다른 기기와 자동으로 이어집니다.",
-  "onboardTitle4": "알림과 통계",
-  "onboardBody4": "마감 알림, 연속일, 업적 — 꾸준한 사람을 위한 도구를 곁들였어요.",
-  "onboardSkip": "건너뛰기",
-  "onboardNext": "다음",
   "onboardStart": "시작하기",
   "themeMode": "테마",
   "themeSystem": "시스템 기본",
@@ -135,21 +81,12 @@
   "fontSizeMedium": "기본",
   "fontSizeLarge": "크게",
   "fontSizeXLarge": "더 크게",
-  "defaultView": "기본 화면",
-  "viewDate": "캘린더",
-  "viewAll": "전체",
-  "viewLists": "태그",
-  "completeMode": "완료 처리",
-  "completeToggle": "상태 전환",
-  "completeDelete": "즉시 삭제",
-  "statusBarOngoing": "상태바 상주 알림",
-  "statusBarOngoingSubtitle": "오늘 할 일 개수를 상태바에 계속 표시",
-  "achievements": "업적",
+  "statusBarOngoing": "오늘 남은 일을 알림창에 띄우기",
+  "statusBarOngoingSubtitle": "남은 수와 가장 먼저 할 일을 소리 없이 보여 줘요.",
+  "achievements": "배지",
   "actionCancel": "취소",
-  "actionAdd": "추가",
-  "actionSave": "저장",
-  "migrateDialogTitle": "기기 일정을 옮길까요?",
-  "migrateDialogBody": "현재 기기에 저장된 일정 {count}개가 있어요.\nGoogle 계정으로 옮기면 다른 기기에서도 같은 일정을 볼 수 있습니다.",
+  "migrateDialogTitle": "이 기기의 할 일을 옮길까요?",
+  "migrateDialogBody": "이 기기에 할 일 {count}개가 있어요. 계정으로 옮기면 다른 기기에서도 볼 수 있어요.",
   "@migrateDialogBody": {
     "placeholders": {
       "count": {
@@ -157,10 +94,10 @@
       }
     }
   },
-  "migrateDeclineButton": "아니요, 그냥 로그인",
+  "migrateDeclineButton": "옮기지 않고 로그인",
   "migrateAcceptButton": "옮기기",
-  "snackLoginSuccess": "로그인됐어요.",
-  "snackLoginMigrated": "로그인됐어요. 일정 {count}개를 Google 계정으로 옮겼습니다.",
+  "snackLoginSuccess": "로그인했어요",
+  "snackLoginMigrated": "로그인하고 할 일 {count}개를 옮겼어요",
   "@snackLoginMigrated": {
     "placeholders": {
       "count": {
@@ -176,7 +113,7 @@
       }
     }
   },
-  "snackLogoutSuccess": "로그아웃됐어요. 다시 로컬 저장으로 돌아갑니다.",
+  "snackLogoutSuccess": "로그아웃했어요. 이제 이 기기에 저장해요.",
   "snackLogoutFailed": "로그아웃 실패: {detail}",
   "@snackLogoutFailed": {
     "placeholders": {
@@ -210,27 +147,47 @@
   "modelDeleteButton": "모델 삭제",
   "modelDownloadCancelButton": "받기 취소",
   "modelHardwareWarning": "기기 성능에 따라 해석에 몇 초가 걸릴 수 있어요. 모델이 실패하면 기본 규칙으로 대신해요.",
-  "smartParsingError": "스마트 분석 오류: {detail}",
-  "@smartParsingError": {
+  "aiIntro": "입력한 문장을 기기 안의 AI 모델이 해석해요. 내용은 기기 밖으로 나가지 않아요.",
+  "aiModelChoose": "모델",
+  "aiModelLightDesc": "가볍고 빠름 · {size}",
+  "@aiModelLightDesc": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "aiModelAccurateDesc": "더 정확함 · {size} · 램 8GB 이상 권장",
+  "@aiModelAccurateDesc": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "aiModelCustom": "직접 입력",
+  "aiModelCustomDesc": ".litertlm 파일 주소로 받기",
+  "modelStatusVerifying": "파일 확인 중…",
+  "modelDownloadButtonSized": "모델 받기 ({size})",
+  "@modelDownloadButtonSized": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "modelDownloadNote": "Wi-Fi에서 받는 것을 권장해요. 받는 동안 앱을 닫지 마세요.",
+  "modelDeleteConfirmTitle": "모델을 삭제할까요?",
+  "modelDeleteConfirmBody": "기기에서 모델 파일을 지워요. 다시 쓰려면 새로 받아야 해요.",
+  "modelErrInvalidUrl": ".litertlm 파일 주소를 입력하세요.",
+  "modelErrHttp": "서버에서 파일을 받지 못했어요 ({detail}).",
+  "@modelErrHttp": {
     "placeholders": {
       "detail": {
         "type": "String"
       }
     }
   },
-  "aiIntro": "입력한 문장을 기기 안의 AI 모델이 해석해요. 내용은 기기 밖으로 나가지 않아요.",
-  "aiModelChoose": "모델",
-  "aiModelLightDesc": "가볍고 빠름 · {size}",
-  "aiModelAccurateDesc": "더 정확함 · {size} · 램 8GB 이상 권장",
-  "aiModelCustom": "직접 입력",
-  "aiModelCustomDesc": ".litertlm 파일 주소로 받기",
-  "modelStatusVerifying": "파일 확인 중…",
-  "modelDownloadButtonSized": "모델 받기 ({size})",
-  "modelDownloadNote": "Wi-Fi에서 받는 것을 권장해요. 받는 동안 앱을 닫지 마세요.",
-  "modelDeleteConfirmTitle": "모델을 삭제할까요?",
-  "modelDeleteConfirmBody": "기기에서 모델 파일을 지워요. 다시 쓰려면 새로 받아야 해요.",
-  "modelErrInvalidUrl": ".litertlm 파일 주소를 입력하세요.",
-  "modelErrHttp": "서버에서 파일을 받지 못했어요 ({detail}).",
   "modelErrNetwork": "연결이 끊겼어요. 다시 누르면 이어서 받아요.",
   "modelErrChecksum": "받은 파일이 손상되어 지웠어요. 다시 받아 주세요.",
   "modelErrStorage": "파일을 저장하지 못했어요. 저장 공간을 확인하세요.",
@@ -239,38 +196,6 @@
   "aiTestRun": "해석해 보기",
   "aiTestRunning": "해석 중…",
   "aiTestTook": "{seconds}초 걸림",
-  "aiTestFailed": "모델이 해석하지 못해 기본 규칙 결과를 보여 드려요 ({detail}).",
-  "aiErrUnsupported": "이 기기에서는 AI 모델을 실행할 수 없어요.",
-  "aiInterpreted": "AI 해석",
-  "aiTestTitleLabel": "제목",
-  "@aiModelLightDesc": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "@aiModelAccurateDesc": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "@modelDownloadButtonSized": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "@modelErrHttp": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "@aiTestTook": {
     "placeholders": {
       "seconds": {
@@ -278,6 +203,7 @@
       }
     }
   },
+  "aiTestFailed": "모델이 해석하지 못해 기본 규칙 결과를 보여 드려요 ({detail}).",
   "@aiTestFailed": {
     "placeholders": {
       "detail": {
@@ -285,7 +211,294 @@
       }
     }
   },
+  "aiErrUnsupported": "이 기기에서는 AI 모델을 실행할 수 없어요.",
+  "aiInterpreted": "AI 해석",
+  "aiTestTitleLabel": "제목",
   "aiTestDateLabel": "날짜",
   "aiTestTimeLabel": "시간",
-  "aiTestTagsLabel": "태그"
+  "aiTestTagsLabel": "태그",
+  "tabPlan": "달력",
+  "tabLibrary": "모음",
+  "tabRecord": "기록",
+  "tomorrow": "내일",
+  "yesterday": "어제",
+  "now": "지금",
+  "goToday": "오늘로",
+  "time": "시각",
+  "noTime": "시각 없음",
+  "clear": "지우기",
+  "close": "닫기",
+  "delete": "삭제",
+  "save": "저장",
+  "undo": "실행 취소",
+  "retry": "다시 시도",
+  "show": "보기",
+  "hide": "접기",
+  "showAll": "모두 보기",
+  "discard": "버리기",
+  "discardTitle": "적던 내용을 버릴까요?",
+  "keepWriting": "계속 쓰기",
+  "composeHint": "내일 3시 치과",
+  "addAt": "{when}에 추가",
+  "@addAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "addedNote": "{when}에 추가했어요",
+  "@addedNote": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "doneNote": "끝냄: {title}",
+  "@doneNote": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deletedNote": "삭제했어요",
+  "movedNote": "{when} 할 일로 옮겼어요",
+  "@movedNote": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "markDone": "끝냄",
+  "markOpen": "다시 하기",
+  "moveToday": "오늘로",
+  "moveTomorrow": "내일로 옮기기",
+  "anytime": "아무 때나",
+  "byTime": "시각 순",
+  "doneCount": "끝낸 일 {count}",
+  "@doneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leftCount": "{count}개 남음",
+  "@leftCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allDone": "{count}개 모두 끝냄",
+  "@allDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nothingPlanned": "적어 둔 일 없음",
+  "dayEmptyToday": "오늘은 할 일이 없어요",
+  "dayEmpty": "이날은 할 일이 없어요",
+  "dayEmptyBody": "눈금자의 빈 곳을 누르면 그 시각으로 적을 수 있어요.",
+  "overdueCount": "지난 날에 남은 일 {count}개",
+  "@overdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overdueMoved": "{count}개를 오늘로 옮겼어요",
+  "@overdueMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulerLabel": "하루 눈금자, 시각이 정해진 일 {count}개",
+  "@rulerLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulerHint": "눈금자를 끌어 시각을 정하세요. 위의 시각을 누르면 직접 입력해요.",
+  "rulerHintBusy": "점은 그날 이미 있는 일이에요. 눈금자를 끌어 시각을 정하세요.",
+  "loadFailed": "할 일을 불러오지 못했어요",
+  "loadFailedBody": "인터넷 연결을 확인하고 다시 시도하세요.",
+  "saveFailed": "변경한 내용이 계정에 저장되지 않았어요",
+  "thisWeekend": "이번 주말",
+  "nextMonday": "다음 주 월요일",
+  "previousMonth": "이전 달",
+  "nextMonth": "다음 달",
+  "noteAndSteps": "메모·하위 작업",
+  "tagHint": "태그 입력",
+  "tagLimit": "태그는 {count}개까지 붙일 수 있어요",
+  "@tagLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recurrenceWeekdays": "평일마다",
+  "recurrenceYearly": "매년",
+  "recurrenceUntil": "{when}까지",
+  "@recurrenceUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "reminder1day": "하루 전",
+  "reminderMinutes": "{count}분 전",
+  "@reminderMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderOnDay": "그날 {time}",
+  "@reminderOnDay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBlocked": "알림이 꺼져 있어요. 기기 설정에서 BrioDo 알림을 켜세요.",
+  "channelReminder": "알림 · {label}",
+  "@channelReminder": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "filterOpen": "남은 일",
+  "filterDone": "끝낸 일",
+  "noDone": "아직 끝낸 일이 없어요",
+  "noRepeating": "반복하는 일이 없어요",
+  "recordThisWeek": "이번 주에 끝낸 일",
+  "sameAsLastWeek": "지난주 이맘때와 같음",
+  "moreThanLastWeek": "지난주 이맘때보다 {count}개 많음",
+  "@moreThanLastWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lessThanLastWeek": "지난주 이맘때보다 {count}개 적음",
+  "@lessThanLastWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsBest": "가장 긴 연속",
+  "recentWeeks": "최근 활동",
+  "heatLabel": "최근 {weeks}주 동안 {count}개 끝냄",
+  "@heatLabel": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doneHours": "끝낸 시간대",
+  "peakHour": "{range}에 가장 많이 끝냄 ({count}개)",
+  "@peakHour": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordEmpty": "아직 기록이 없어요",
+  "recordEmptyBody": "할 일을 끝내면 날짜와 시간대별로 여기에 쌓여요.",
+  "badgeEarned": "받은 배지",
+  "badgeLocked": "아직 받지 않은 배지",
+  "badgeNew": "새 배지: {name}",
+  "@badgeNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "look": "화면",
+  "tasks": "할 일",
+  "fieldColor": "색",
+  "colorMint": "민트",
+  "colorSky": "하늘",
+  "colorIris": "아이리스",
+  "colorPeach": "복숭아",
+  "colorStone": "돌",
+  "completeDeletes": "끝내면 바로 삭제",
+  "completeDeletesBody": "켜면 끝낸 일이 목록과 기록에 남지 않아요.",
+  "calendarDenied": "캘린더 권한을 받지 못해 켜지 못했어요",
+  "calendarFailed": "캘린더를 연결하지 못했어요: {detail}",
+  "@calendarFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarLastFailed": "마지막 내보내기가 실패했어요. 껐다가 다시 켜면 다시 연결해요.",
+  "importFailed": "로그인했지만 기기의 할 일은 옮기지 못했어요. 로그아웃하면 그대로 남아 있어요.",
+  "accountData": "데이터",
+  "deleteAccountTitle": "계정과 데이터 삭제",
+  "deleteAccountBody": "계정에 저장된 할 일을 모두 지우고 계정을 없애요. 되돌릴 수 없어요.",
+  "deleteAccountConfirm": "모두 삭제",
+  "deleteAccountDone": "계정과 데이터를 삭제했어요",
+  "deleteAccountFailed": "삭제하지 못했어요: {detail}",
+  "@deleteAccountFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "licenses": "오픈소스 라이선스",
+  "onboardExample": "금요일 저녁 7시 가족 식사",
+  "onboardTitle": "적으면 제시각에 놓여요",
+  "onboardBody": "날짜와 시각을 문장에 섞어 쓰세요. 로그인하지 않아도 쓸 수 있고, 할 일은 이 기기에 저장돼요.",
+  "nextUp": "다음 {time} {title}",
+  "@nextUp": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "badgesNew": "새 배지 {count}개",
+  "@badgesNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

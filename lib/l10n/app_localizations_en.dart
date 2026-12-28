@@ -9,9 +9,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'BrioDo';
-
-  @override
   String get today => 'Today';
 
   @override
@@ -21,14 +18,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get account => 'Account';
 
   @override
-  String get storage => 'Storage';
-
-  @override
-  String get notSignedIn => 'Not signed in';
-
-  @override
   String get notSignedInSubtitle =>
-      'Items are stored on this device only. Sign in with Google to sync.';
+      'Sign in to see the same tasks on your other devices.';
 
   @override
   String get signInWithGoogle => 'Sign in with Google';
@@ -37,11 +28,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkGoogle => 'Link Google account';
 
   @override
-  String get anonymousAccount => 'Anonymous account (pre-v1.1.17 user)';
+  String get anonymousAccount => 'Unnamed account';
 
   @override
   String get anonymousSubtitle =>
-      'Link a Google account to use BrioDo on other devices.';
+      'Link a Google account to use it on other devices.';
 
   @override
   String get signOut => 'Sign out';
@@ -50,40 +41,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncedToCloud => 'Syncing to Google account';
 
   @override
-  String get syncedSubtitle => 'Your items are available on all your devices.';
+  String get syncedSubtitle => 'The same tasks on every device you sign in to.';
 
   @override
   String get deviceOnly => 'Saved on this device only';
 
   @override
-  String get deviceOnlySubtitle =>
-      'You can add and edit items without signing in.';
-
-  @override
   String get notifications => 'Notifications';
 
   @override
-  String get allDayReminderTime => 'All-day reminder time';
+  String get allDayReminderTime => 'Reminder for untimed tasks';
 
   @override
   String get allDayReminderTimeSubtitle =>
-      'When to send reminders for items without a set time';
+      'Tasks with a reminder but no time go off at this hour.';
 
   @override
-  String get calendarSync => 'Google Calendar sync';
+  String get calendarSync => 'Export to Google Calendar';
 
   @override
   String get calendarSyncSubtitle =>
-      'Two-way sync of items with the BrioDo calendar in Google';
+      'Tasks you add or edit go to a BrioDo calendar. Changes made in the calendar don’t come back to the app.';
 
   @override
-  String get calendarNoTimePolicy => 'Items without a time';
-
-  @override
-  String get calendarNoTimeAllday => 'Sync as all-day events';
-
-  @override
-  String get calendarNoTimeSkip => 'Don\'t sync';
+  String get calendarNoTimeAllday => 'Export untimed tasks as all-day events';
 
   @override
   String get language => 'Language';
@@ -92,48 +73,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSystem => 'System default';
 
   @override
-  String get languageKorean => '한국어';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageJapanese => '日本語';
-
-  @override
-  String get languageChinese => '中文';
-
-  @override
-  String get noTodosToday => 'Nothing to do today\nTap + to add';
-
-  @override
-  String get noTodosOnDate => 'Nothing on this date';
-
-  @override
-  String errorPrefix(String detail) {
-    return 'Error: $detail';
-  }
-
-  @override
   String get addTodo => 'New item';
 
   @override
   String get editTodo => 'Edit item';
 
   @override
-  String get fieldText => 'Title';
-
-  @override
-  String get fieldTextHint => 'e.g. 30 min workout';
-
-  @override
-  String get fieldNote => 'Note (optional)';
-
-  @override
-  String get fieldAllDay => 'All-day';
-
-  @override
-  String get fieldClearTime => 'Clear time';
+  String get fieldNote => 'Note';
 
   @override
   String get fieldPriority => 'Priority';
@@ -142,14 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldReminder => 'Reminder';
 
   @override
-  String get fieldTags => 'Tags (comma-separated)';
-
-  @override
-  String get fieldTagsHint => 'e.g. workout, health';
-
-  @override
-  String get noTimeNoReminderHint =>
-      'Without a specific time, the reminder may not be scheduled.';
+  String get fieldTags => 'Tags';
 
   @override
   String get priorityLow => 'Low';
@@ -179,13 +118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminder1hour => '1 hour before';
 
   @override
-  String get fieldSubtasks => 'Subtasks';
-
-  @override
   String get addSubtask => 'Add subtask';
-
-  @override
-  String get subtaskHint => 'Type and press Enter';
 
   @override
   String get fieldRecurrence => 'Repeat';
@@ -203,110 +136,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recurrenceMonthly => 'Monthly';
 
   @override
-  String get recurrenceEnd => 'Repeat until';
+  String get recurrenceEndNone => 'No end date';
 
   @override
-  String get recurrenceEndNone => 'Forever';
+  String get searchHint => 'Search text, notes, tags';
 
   @override
-  String subtaskProgress(int done, int total) {
-    return '$done/$total';
+  String searchEmpty(String query) {
+    return 'Nothing matches “$query”';
   }
-
-  @override
-  String get search => 'Search';
-
-  @override
-  String get searchHint => 'title, note, tag';
-
-  @override
-  String get searchEmpty => 'No results';
-
-  @override
-  String get allView => 'All';
-
-  @override
-  String get lists => 'Tags';
-
-  @override
-  String get stats => 'Stats';
 
   @override
   String get filterAll => 'All';
 
   @override
-  String get filterMonth => 'This month';
-
-  @override
-  String get filterWeek => 'This week';
-
-  @override
-  String get noTodos => 'Nothing here';
-
-  @override
-  String get noTags => 'No tags yet';
+  String get noTodos => 'Nothing left to do';
 
   @override
   String todosCount(int count) {
-    return '$count items';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+    );
+    return '$_temp0';
   }
-
-  @override
-  String get statsThisWeek => 'This week';
-
-  @override
-  String get statsThisMonth => 'This month';
 
   @override
   String get statsStreak => 'Streak';
 
   @override
-  String get statsTotal => 'Total done';
-
-  @override
-  String get statsContribution => 'Recent activity';
-
-  @override
-  String get statsCompleted => 'completed';
+  String get statsTotal => 'All time';
 
   @override
   String streakDays(int days) {
-    return '$days days';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
-
-  @override
-  String get onboardTitle1 => 'Welcome to BrioDo';
-
-  @override
-  String get onboardBody1 =>
-      'A light, fast to-do app that lives right on your calendar.';
-
-  @override
-  String get onboardTitle2 => 'Calendar IS the list';
-
-  @override
-  String get onboardBody2 =>
-      'See at a glance — dots on dates show your flow across weeks.';
-
-  @override
-  String get onboardTitle3 => 'Sync only when you want';
-
-  @override
-  String get onboardBody3 =>
-      'Use it without signing in. Add a Google account later and it picks up where you left off.';
-
-  @override
-  String get onboardTitle4 => 'Reminders & stats';
-
-  @override
-  String get onboardBody4 =>
-      'Due-time reminders, streaks, achievements — tools for people who stick with it.';
-
-  @override
-  String get onboardSkip => 'Skip';
-
-  @override
-  String get onboardNext => 'Next';
 
   @override
   String get onboardStart => 'Get started';
@@ -339,65 +211,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fontSizeXLarge => 'Extra large';
 
   @override
-  String get defaultView => 'Default view';
-
-  @override
-  String get viewDate => 'Calendar';
-
-  @override
-  String get viewAll => 'All';
-
-  @override
-  String get viewLists => 'Tags';
-
-  @override
-  String get completeMode => 'On complete';
-
-  @override
-  String get completeToggle => 'Toggle state';
-
-  @override
-  String get completeDelete => 'Delete immediately';
-
-  @override
-  String get statusBarOngoing => 'Status-bar ongoing';
+  String get statusBarOngoing => 'Keep today’s tasks in notifications';
 
   @override
   String get statusBarOngoingSubtitle =>
-      'Keep today\'s count pinned to the status bar';
+      'Silently shows what’s left and what’s first.';
 
   @override
-  String get achievements => 'Achievements';
+  String get achievements => 'Badges';
 
   @override
   String get actionCancel => 'Cancel';
 
   @override
-  String get actionAdd => 'Add';
-
-  @override
-  String get actionSave => 'Save';
-
-  @override
-  String get migrateDialogTitle => 'Move items to the cloud?';
+  String get migrateDialogTitle => 'Move the tasks on this device?';
 
   @override
   String migrateDialogBody(int count) {
-    return 'There are $count items saved on this device.\nMove them to your Google account to view them on other devices.';
+    return 'There are $count tasks on this device. Move them to your account to see them on other devices.';
   }
 
   @override
-  String get migrateDeclineButton => 'No, just sign in';
+  String get migrateDeclineButton => 'Sign in without moving';
 
   @override
   String get migrateAcceptButton => 'Move them';
 
   @override
-  String get snackLoginSuccess => 'Signed in.';
+  String get snackLoginSuccess => 'Signed in';
 
   @override
   String snackLoginMigrated(int count) {
-    return 'Signed in. Moved $count items to your Google account.';
+    return 'Signed in and moved $count tasks';
   }
 
   @override
@@ -406,7 +251,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get snackLogoutSuccess => 'Signed out. Back to local storage.';
+  String get snackLogoutSuccess =>
+      'Signed out. Tasks are now saved on this device.';
 
   @override
   String snackLogoutFailed(String detail) {
@@ -461,11 +307,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get modelHardwareWarning =>
       'Parsing can take a few seconds depending on the device. If the model fails, the built-in rules are used instead.';
-
-  @override
-  String smartParsingError(String detail) {
-    return 'Smart parsing error: $detail';
-  }
 
   @override
   String get aiIntro =>
@@ -567,4 +408,383 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiTestTagsLabel => 'Tags';
+
+  @override
+  String get tabPlan => 'Calendar';
+
+  @override
+  String get tabLibrary => 'Library';
+
+  @override
+  String get tabRecord => 'Record';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get now => 'Now';
+
+  @override
+  String get goToday => 'Go to today';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get noTime => 'No time';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get hide => 'Hide';
+
+  @override
+  String get showAll => 'Show all';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get discardTitle => 'Discard what you wrote?';
+
+  @override
+  String get keepWriting => 'Keep writing';
+
+  @override
+  String get composeHint => 'Dentist tomorrow 3pm';
+
+  @override
+  String addAt(String when) {
+    return 'Add for $when';
+  }
+
+  @override
+  String addedNote(String when) {
+    return 'Added for $when';
+  }
+
+  @override
+  String doneNote(String title) {
+    return 'Done: $title';
+  }
+
+  @override
+  String get deletedNote => 'Deleted';
+
+  @override
+  String movedNote(String when) {
+    return 'Moved to $when';
+  }
+
+  @override
+  String get markDone => 'Done';
+
+  @override
+  String get markOpen => 'Reopen';
+
+  @override
+  String get moveToday => 'Move to today';
+
+  @override
+  String get moveTomorrow => 'Move to tomorrow';
+
+  @override
+  String get anytime => 'Anytime';
+
+  @override
+  String get byTime => 'By time';
+
+  @override
+  String doneCount(int count) {
+    return 'Done $count';
+  }
+
+  @override
+  String leftCount(int count) {
+    return '$count left';
+  }
+
+  @override
+  String allDone(int count) {
+    return 'All $count done';
+  }
+
+  @override
+  String get nothingPlanned => 'Nothing planned';
+
+  @override
+  String get dayEmptyToday => 'Nothing to do today';
+
+  @override
+  String get dayEmpty => 'Nothing on this day';
+
+  @override
+  String get dayEmptyBody =>
+      'Tap an empty spot on the ruler to add something at that time.';
+
+  @override
+  String overdueCount(int count) {
+    return '$count left from earlier days';
+  }
+
+  @override
+  String overdueMoved(int count) {
+    return 'Moved $count to today';
+  }
+
+  @override
+  String rulerLabel(int count) {
+    return 'Day ruler, $count timed';
+  }
+
+  @override
+  String get rulerHint =>
+      'Drag along the ruler to set the time, or tap the time above to type it.';
+
+  @override
+  String get rulerHintBusy =>
+      'Dots are tasks already on that day. Drag along the ruler to set the time.';
+
+  @override
+  String get loadFailed => 'Couldn’t load your tasks';
+
+  @override
+  String get loadFailedBody => 'Check your connection and try again.';
+
+  @override
+  String get saveFailed => 'Your last change wasn’t saved to your account';
+
+  @override
+  String get thisWeekend => 'This weekend';
+
+  @override
+  String get nextMonday => 'Next Monday';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get noteAndSteps => 'Note & steps';
+
+  @override
+  String get tagHint => 'Type a tag';
+
+  @override
+  String tagLimit(int count) {
+    return 'Up to $count tags';
+  }
+
+  @override
+  String get recurrenceWeekdays => 'Weekdays';
+
+  @override
+  String get recurrenceYearly => 'Every year';
+
+  @override
+  String recurrenceUntil(String when) {
+    return 'Until $when';
+  }
+
+  @override
+  String get reminder1day => '1 day before';
+
+  @override
+  String reminderMinutes(int count) {
+    return '$count min before';
+  }
+
+  @override
+  String reminderOnDay(String time) {
+    return '$time that day';
+  }
+
+  @override
+  String get reminderBlocked =>
+      'Notifications are off. Turn them on for BrioDo in your device settings.';
+
+  @override
+  String channelReminder(String label) {
+    return 'Reminders · $label';
+  }
+
+  @override
+  String get filterOpen => 'To do';
+
+  @override
+  String get filterDone => 'Done';
+
+  @override
+  String get noDone => 'Nothing done yet';
+
+  @override
+  String get noRepeating => 'No repeating tasks';
+
+  @override
+  String get recordThisWeek => 'Done this week';
+
+  @override
+  String get sameAsLastWeek => 'Same as this point last week';
+
+  @override
+  String moreThanLastWeek(int count) {
+    return '$count more than this point last week';
+  }
+
+  @override
+  String lessThanLastWeek(int count) {
+    return '$count fewer than this point last week';
+  }
+
+  @override
+  String get statsBest => 'Longest streak';
+
+  @override
+  String get recentWeeks => 'Recent activity';
+
+  @override
+  String heatLabel(int weeks, int count) {
+    return '$count done in the last $weeks weeks';
+  }
+
+  @override
+  String get doneHours => 'Hours you finish things';
+
+  @override
+  String peakHour(String range, int count) {
+    return 'Most often $range ($count)';
+  }
+
+  @override
+  String get recordEmpty => 'No record yet';
+
+  @override
+  String get recordEmptyBody =>
+      'Finish a task and it shows up here by day and hour.';
+
+  @override
+  String get badgeEarned => 'Earned';
+
+  @override
+  String get badgeLocked => 'Not earned yet';
+
+  @override
+  String badgeNew(String name) {
+    return 'New badge: $name';
+  }
+
+  @override
+  String get look => 'Appearance';
+
+  @override
+  String get tasks => 'Tasks';
+
+  @override
+  String get fieldColor => 'Color';
+
+  @override
+  String get colorMint => 'Mint';
+
+  @override
+  String get colorSky => 'Sky';
+
+  @override
+  String get colorIris => 'Iris';
+
+  @override
+  String get colorPeach => 'Peach';
+
+  @override
+  String get colorStone => 'Stone';
+
+  @override
+  String get completeDeletes => 'Delete when done';
+
+  @override
+  String get completeDeletesBody =>
+      'Finished tasks won’t stay in your list or record.';
+
+  @override
+  String get calendarDenied => 'Couldn’t turn this on without calendar access';
+
+  @override
+  String calendarFailed(String detail) {
+    return 'Couldn’t connect the calendar: $detail';
+  }
+
+  @override
+  String get calendarLastFailed =>
+      'The last export failed. Turn this off and on to reconnect.';
+
+  @override
+  String get importFailed =>
+      'Signed in, but the tasks on this device weren’t moved. They’re still here if you sign out.';
+
+  @override
+  String get accountData => 'Data';
+
+  @override
+  String get deleteAccountTitle => 'Delete account and data';
+
+  @override
+  String get deleteAccountBody =>
+      'This deletes every task stored in your account, and the account itself. It can’t be undone.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete everything';
+
+  @override
+  String get deleteAccountDone => 'Account and data deleted';
+
+  @override
+  String deleteAccountFailed(String detail) {
+    return 'Couldn’t delete: $detail';
+  }
+
+  @override
+  String get licenses => 'Open-source licenses';
+
+  @override
+  String get onboardExample => 'Family dinner Friday 7pm';
+
+  @override
+  String get onboardTitle => 'Write it, and it lands on its time';
+
+  @override
+  String get onboardBody =>
+      'Put the day and time right in the sentence. No sign-in needed; tasks are saved on this device.';
+
+  @override
+  String nextUp(String time, String title) {
+    return 'Next $time $title';
+  }
+
+  @override
+  String badgesNew(int count) {
+    return '$count new badges';
+  }
 }
